@@ -7,6 +7,14 @@ All notable changes to potlibc are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `h3bkmp` and `h3bkmp3` Hessian-vector products now agree with a central
+  difference of the force at the symmetric collinear H3 saddle. The London
+  term had squared the absolute value of an exchange gap. That gap is zero
+  when two bonds match, and the zero subgradient of `abs` then dropped the
+  mixed second derivative. The energy and the gradient are unchanged.
+
 ### Added
 
 - Citation metadata in `CITATION.cff` (CFF 1.2.0), `codemeta.json`

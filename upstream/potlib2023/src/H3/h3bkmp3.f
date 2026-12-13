@@ -430,9 +430,10 @@ c     dimension dJ1(3),dJ2(3),dJ3(3)
          j(i)  = half*(E1(i) - E3(i)) 
       end do   
       sumQ  =   q(1) + q(2) + q(3)
-      sumJ  =   dabs( j(2)-j(1) )**2 
-     .        + dabs( j(3)-j(2) )**2 
-     .        + dabs( j(3)-j(1) )**2 
+c     Square the signed gaps. abs(x)**2 drops the second derivative at 0.
+      sumJ  =   ( j(2)-j(1) )**2 
+     .        + ( j(3)-j(2) )**2 
+     .        + ( j(3)-j(1) )**2 
       Jt     = half*sumJ + eps2
       rootJt = dsqrt(Jt)
       Vlon   = sumQ - rootJt   

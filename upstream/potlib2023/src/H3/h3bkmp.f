@@ -440,9 +440,10 @@ C        call triplet(r(i),etrip,2)
 C     end do   
 702   CONTINUE
       sumQ  =   q(1) + q(2) + q(3)
-      sumJ  =   abs( j(2)-j(1) )**2 
-     .        + abs( j(3)-j(2) )**2 
-     .        + abs( j(3)-j(1) )**2 
+C     Square the signed gaps. abs(x)**2 drops the second derivative at 0.
+      sumJ  =   ( j(2)-j(1) )**2 
+     .        + ( j(3)-j(2) )**2 
+     .        + ( j(3)-j(1) )**2 
       Jt     = half*sumJ + eps2
       rootJt = sqrt(Jt)
       Vlon   = sumQ - rootJt   

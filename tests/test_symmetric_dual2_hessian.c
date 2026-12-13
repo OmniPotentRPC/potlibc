@@ -105,6 +105,30 @@ static int check_hessian(
     return 1;
 }
 
+static int check_collinear_saddle(const char *surface)
+{
+    potlibc_handle *handle = NULL;
+    double saddle[coordinates];
+    double separation;
+    char label[64];
+
+    if (potlibc_create(surface, &handle) != POTLIBC_SUCCESS ||
+        !find_lsth_saddle(handle, &separation)) {
+        fprintf(stderr, "%s: failed to locate collinear saddle\n", surface);
+        potlibc_destroy(handle);
+        return 0;
+    }
+    collinear(separation, saddle);
+    printf("%s saddle separation %.16e\n", surface, separation);
+    snprintf(label, sizeof(label), "%s saddle", surface);
+    if (!check_hessian(label, handle, saddle)) {
+        potlibc_destroy(handle);
+        return 0;
+    }
+    potlibc_destroy(handle);
+    return 1;
+}
+
 static int check_surface(
     const char *surface, const char *label, const double x[coordinates])
 {
@@ -188,5 +212,9 @@ int main(int argc, char **argv)
         return 1;
     }
     potlibc_destroy(lsth);
+    if (!check_collinear_saddle("h3bkmp") ||
+        !check_collinear_saddle("h3bkmp3")) {
+        return 1;
+    }
     return 0;
 }

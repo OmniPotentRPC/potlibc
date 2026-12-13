@@ -15,8 +15,11 @@ documented local corrections below:
 `h3lsth.f` and the twelve `ALC/chc*.f` surfaces calculate the squared
 permutation factor directly from its signed value. This preserves the
 second derivative at a zero of that factor while retaining the deposited
-absolute value for odd powers. The checked-in hashes below record these
-local corrections.
+absolute value for odd powers. `h3bkmp.f` and `h3bkmp3.f` square the
+signed London exchange gaps in the same way. Squaring the absolute
+value agrees for the energy and the gradient, and it drops the second
+derivative where a gap is zero, which is the symmetric collinear
+saddle. The checked-in hashes below record these local corrections.
 
 | Repository path | SHA-256 |
 | --- | --- |
@@ -336,8 +339,8 @@ local corrections.
 | `upstream/potlib2023/src/H3/a4.f` | `8a275694b7857d1fd21dd7d987d586c841b96e21b89cd7a1d48da488c6def2e9` |
 | `upstream/potlib2023/src/H3/cci.f` | `63c7b99ff21a4245168c2121d35d8fc0e4ae97f6cd4dace790ed0080dfd122ba` |
 | `upstream/potlib2023/src/H3/h3_bh.f` | `2d4f881f5dc60b454956d1709d8350006a396efe1ccc1bba23f342455aca4388` |
-| `upstream/potlib2023/src/H3/h3bkmp.f` | `b7f210c0d48e2619b54e32a2165c1d0d6434c4f92f000f3e978d1fc07f0c3faa` |
-| `upstream/potlib2023/src/H3/h3bkmp3.f` | `dbaee728a5f68405a43c9ec5a8b712bed608f63d6376e53e057791bdbfc30b37` |
+| `upstream/potlib2023/src/H3/h3bkmp.f` | `03353447ea52cd33dfac57b098b6d6821d0817c1b4809b1034c0486292687756` |
+| `upstream/potlib2023/src/H3/h3bkmp3.f` | `b7bbc16b7c8348856241e98e0e12fb08754b4412b8b8f17c9680b15ff9925e3e` |
 | `upstream/potlib2023/src/H3/h3dmbe.f` | `82ba6f38557e8a6b30d9ea7fd291a76d48a1e69a8069d2692fbaa85ae2a7f017` |
 | `upstream/potlib2023/src/H3/h3dmbe2001.f` | `33d53191b07fabaee7b0b45a398d6147e508c0e547e8fcf02ee569a88a710821` |
 | `upstream/potlib2023/src/H3/h3dmbev.f` | `48802a8b2b7cecba8085cd6948422ed81a93e0167b5772d90402724afcac624d` |

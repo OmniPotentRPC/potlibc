@@ -66,7 +66,7 @@ symmetric_dual2_hessian_test = executable(
   dependencies: libm,
 )
 test(
-  'LSTH symmetric dual2 Hessians',
+  'H3 collinear dual2 Hessians',
   symmetric_dual2_hessian_test,
   env: test_env,
 )
