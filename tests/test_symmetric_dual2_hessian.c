@@ -25,7 +25,7 @@ static void collinear(double separation, double x[coordinates])
     x[6] = separation;
 }
 
-static int find_lsth_saddle(potlibc_handle *handle, double *separation)
+static int find_collinear_saddle(potlibc_handle *handle, double *separation)
 {
     const double step = 1.0e-5;
     double x[coordinates];
@@ -113,7 +113,7 @@ static int check_collinear_saddle(const char *surface)
     char label[64];
 
     if (potlibc_create(surface, &handle) != POTLIBC_SUCCESS ||
-        !find_lsth_saddle(handle, &separation)) {
+        !find_collinear_saddle(handle, &separation)) {
         fprintf(stderr, "%s: failed to locate collinear saddle\n", surface);
         potlibc_destroy(handle);
         return 0;
@@ -192,7 +192,7 @@ int main(int argc, char **argv)
         return 1;
     }
     if (potlibc_create("h3lsth", &lsth) != POTLIBC_SUCCESS ||
-        !find_lsth_saddle(lsth, &separation)) {
+        !find_collinear_saddle(lsth, &separation)) {
         fprintf(stderr, "h3lsth: failed to locate collinear saddle\n");
         potlibc_destroy(lsth);
         return 1;
