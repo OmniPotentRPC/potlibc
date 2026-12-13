@@ -22,7 +22,7 @@ version: 0.2.2
 date-released: 2026-11-22
 license: BSD-3-Clause
 repository-code: https://github.com/OmniPotentRPC/potlibc
-url: https://omnipotentrpc.github.io/potlibc/
+url: https://potlibc.rgoswami.me/
 keywords:
   - potential energy surfaces
   - POTLIB

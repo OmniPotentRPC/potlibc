@@ -9,7 +9,7 @@ without a global lock or an ELF namespace per handle. Coordinates are Bohr,
 energies Hartree, and forces Hartree/Bohr.
 
 The full user guide, generated C API reference, and exhaustive surface catalog
-are published at <https://omnipotentrpc.github.io/potlibc/>. The current
+are published at <https://potlibc.rgoswami.me/>. The current
 per-handle loader requires Linux.
 
 ```sh

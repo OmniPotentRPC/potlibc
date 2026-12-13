@@ -8,7 +8,7 @@
   "dateModified": "2026-11-22",
   "license": "https://spdx.org/licenses/BSD-3-Clause",
   "codeRepository": "https://github.com/OmniPotentRPC/potlibc",
-  "url": "https://omnipotentrpc.github.io/potlibc/",
+  "url": "https://potlibc.rgoswami.me/",
   "readme": "https://github.com/OmniPotentRPC/potlibc/blob/main/README.md",
   "programmingLanguage": ["C", "Fortran", "Python"],
   "operatingSystem": "Linux",

@@ -30,7 +30,7 @@ intersphinx_mapping = {
 
 html_theme = "shibuya"
 html_title = "potlibc"
-html_baseurl = "https://omnipotentrpc.github.io/potlibc/"
+html_baseurl = "https://potlibc.rgoswami.me/"
 templates_path = ["_templates"]
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
@@ -50,7 +50,7 @@ html_theme_options = {
                 },
                 {
                     "title": "potlibc",
-                    "url": "https://omnipotentrpc.github.io/potlibc/",
+                    "url": "https://potlibc.rgoswami.me/",
                     "summary": "C ABI for the PotLib 2023 surface catalog",
                 },
             ],
