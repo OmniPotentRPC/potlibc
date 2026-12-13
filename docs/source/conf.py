@@ -31,6 +31,7 @@ intersphinx_mapping = {
 html_theme = "shibuya"
 html_title = "potlibc"
 html_baseurl = "https://omnipotentrpc.github.io/potlibc/"
+templates_path = ["_templates"]
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_theme_options = {
