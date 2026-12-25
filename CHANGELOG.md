@@ -228,6 +228,15 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `nich4` gives the same energy, to 0.002 kcal/mol at the geometries of the
+  deposit, for every order of the four hydrogens. Its bend term took three
+  points by atom number, which is the wrong hand in about half of the
+  combinations it averages, and the energy of the authors' along-surface saddle
+  point changed by up to 0.83 kcal/mol. Both saddle points and both wells of
+  CH3 + H keep their published energies. Intact CH4 does not: its energy falls
+  by 0.011 kcal/mol far from the metal and by 0.037 adsorbed, and the largest
+  force at the authors' free CH4 rises from 2e-6 to 6.9e-4 hartree/bohr. The
+  result now differs from the deposited code.
 
 ## [0.2.2] - 2026-11-22
 
