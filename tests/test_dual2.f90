@@ -5,7 +5,7 @@ program test_dual2
   use dual2_mod
   implicit none
 
-  type(dual2) :: x, y, z
+  type(dual2) :: x, y, z, matrix(2,2)
 
   x = dual2(0d0, 1d0, -2d0, 3d0)
   z = sqrt(x)
@@ -95,7 +95,37 @@ program test_dual2
   if (z%a /= 0d0 .or. z%b /= 0d0 .or. z%ab /= 0d0) &
     error stop "exp constant tangent is nonzero"
 
+  ! The eigenvalues are -5 and 5 with the derivatives (3*3+4*4)/5 of the radius
+  matrix(1,1) = dual2(3d0, 3d0, 0d0, 0d0)
+  matrix(2,2) = -matrix(1,1)
+  matrix(1,2) = dual2(4d0, 0d0, 5d0, 0d0)
+  matrix(2,1) = matrix(1,2)
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  call expect_near(z, -5d0, -1.8d0, -4d0, 1.44d0, "lowest of two states")
+  matrix%re = 0d0
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  if (z%re /= 0d0 .or. ieee_is_finite(z%a) .or. ieee_is_finite(z%b) .or. &
+      ieee_is_finite(z%ab)) error stop "a crossing has a derivative"
+  matrix(2,2) = dual2(0d0, 3d0, 0d0, 0d0)
+  matrix(1,2) = dual2(0d0, 0d0, 0d0, 0d0)
+  matrix(2,1) = matrix(1,2)
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  call expect_near(z, 0d0, 3d0, 0d0, 0d0, "states that change alike")
+
 contains
+
+  subroutine expect_near(value, re, a, b, ab, label)
+    type(dual2), intent(in) :: value
+    double precision, intent(in) :: re, a, b, ab
+    character(len=*), intent(in) :: label
+
+    if (.not. maxval(abs([value%re - re, value%a - a, value%b - b, &
+        value%ab - ab])) < 1d-14) then
+      write(*, '(a,4(1x,es24.16))') trim(label), value%re, value%a, &
+        value%b, value%ab
+      error stop "eigenvalue mismatch"
+    end if
+  end subroutine expect_near
 
   subroutine expect(value, re, a, b, ab, label)
     type(dual2), intent(in) :: value

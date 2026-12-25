@@ -25,6 +25,16 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_get_reference_geometry()` gives the reference geometry of a surface
   with its description and its place in the deposit, or says that there is none.
   `data/surfaces.json` holds the same charges, spins and geometries.
+- The catalog and the accuracy guide say where equal atoms have different roles,
+  so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
+  `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
+  `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- A test compares every surface with energies of the original Fortran, compiled
+  outside potlibc.
+- The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
+  their Morse term between carbon and fluorine or oxygen uses the C-H length, and
+  why potlibc keeps it. Those of the first two name the paper with the published
+  saddle points, which their headers do not cite.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
@@ -38,6 +48,12 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `ch4f-so` uses its own parameters. It had read `CONST-noso` from
+  `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
+  millihartree away.
+- `h3dmbev` computes its damping factors before the first evaluation, and now
+  returns the same energies as `h3dmbe`. They had been 0.016 to 0.03 hartree too
+  high.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
@@ -228,6 +244,24 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `ch4o98` and `ch4o95-2001` return the same energy for every order of the
+  methane hydrogens. The deposited code depends on the handedness of that order
+  and gives two energies, 3.57 kcal/mol apart near the saddle point of CH4 + O.
+  The surfaces now use the handedness test of `ch4o98-2001`. The result differs
+  from the deposited code for left-handed orders, and where carbon has passed
+  through the plane of three hydrogens.
+- `ch4f-so` and `ch4f-noso` return the same energy for every order of the
+  methane hydrogens. The deposited code gives two energies, up to 0.12 kcal/mol
+  apart on the product side of CH4 + F. The surfaces now use the handedness test
+  of `ch4o98-2001`. The result differs from the deposited code for left-handed
+  orders, and where carbon has passed through the plane of three hydrogens.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno` and `h3plusunod` return the ground
+  state of H3+, the lowest eigenvalue of the 3x3 diabatic matrix that the
+  deposited files give. They had returned the first diagonal element, whose
+  energy changed when the third hydrogen was exchanged with another one. Forces
+  and Hessian-vector products follow. The two KBNN surfaces return
+  `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
+  bohr, where two states meet and the energy has no gradient.
 - `nich4` gives the same energy, to 0.002 kcal/mol at the geometries of the
   deposit, for every order of the four hydrogens. Its bend term took three
   points by atom number, which is the wrong hand in about half of the

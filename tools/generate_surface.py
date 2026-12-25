@@ -10,6 +10,7 @@ import re
 import struct
 import sys
 import tarfile
+import textwrap
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,15 @@ except ImportError:
 
 PAIR_FAMILIES = {"3-XS", "3-1S"}
 DISTANCE_FAMILIES = {"3-1V", "3-2V"}
+# Surfaces whose source gives the elements of a diabatic matrix and no state.
+# NSURF counts the elements of the upper triangle by columns. The library
+# returns the lowest eigenvalue.
+DIABATIC_STATES = {
+    "h3pluskbnn": 3,
+    "h3pluskbnnd": 3,
+    "h3plusuno": 3,
+    "h3plusunod": 3,
+}
 POTLIB_FAMILY = "POTLIB-2001"
 FIXED_SUFFIXES = {".f", ".F"}
 ACTIVE_CALL = r"(?im)^(?![c*!])([ \t]*call\s+{}\s*(?:\([^)]*\))?[^\n]*)$"
@@ -163,25 +173,25 @@ def _embed_parameter_files(
                 )
                 contents = chosen.read_text(encoding="latin-1").splitlines()
             if contents is None:
-                for archive in sorted(source_directory.glob("*.tar")):
+                # The header names the archive that belongs to this source.
+                declared = {
+                    path
+                    for item in record["external_data_files"]
+                    for path in item["resolved_paths"]
+                }
+                for archive in sorted(
+                    source_directory.glob("*.tar"),
+                    key=lambda path: (
+                        path.relative_to(vendor).as_posix() not in declared, path
+                    ),
+                ):
                     with tarfile.open(archive) as package:
                         members = [
                             member for member in package.getmembers()
                             if Path(member.name).name.lower().startswith(name.lower())
                         ]
-                        preferred = [
-                            member for member in members
-                            if (
-                                ("noso" in record["id"] and "noso" in member.name)
-                                or (
-                                    record["id"].endswith("-so")
-                                    and member.name.endswith("-so")
-                                )
-                            )
-                        ]
-                        selected = (preferred or members)
-                        if selected:
-                            extracted = package.extractfile(selected[0])
+                        if members:
+                            extracted = package.extractfile(members[0])
                             if extracted is not None:
                                 contents = extracted.read().decode(
                                     "latin-1"
@@ -1740,7 +1750,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     return transformed_source, transformed_utility
 
 
-def _distance_call(plan: SurfacePlan) -> str:
+def _distance_call(plan: SurfacePlan, nsurf: str = "1") -> str:
     arguments = plan.entry_arguments
     triatomic_order = _internal_distance_order(plan)
     if triatomic_order is None:
@@ -1770,13 +1780,51 @@ def _distance_call(plan: SurfacePlan) -> str:
         elif argument in {"nt", "n", "ni", "nvals"}:
             actual.append("1")
         elif argument in {"nsurf", "ndum"}:
-            actual.append("1")
+            actual.append(nsurf)
         else:
             raise ValueError(
                 f"{plan.record['id']}: unresolved distance argument {argument!r}"
             )
     declarations += [f"  call zpot({','.join(actual)})", "  value=energies(1)"]
     return "\n".join(declarations)
+
+
+def _diabatic_matrix(plan: SurfacePlan) -> str:
+    """Give the subroutine that fills the diabatic matrix of the source."""
+    if plan.record["id"] not in DIABATIC_STATES:
+        return ""
+    states = DIABATIC_STATES[plan.record["id"]]
+    return f"""\
+
+subroutine potlibc_generated_diabats(coords,matrix,natoms)
+  use dual2_mod
+  implicit none
+  integer, intent(in) :: natoms
+  type(dual2), intent(in) :: coords(natoms,3)
+  type(dual2), intent(out) :: matrix({states},{states})
+  integer :: row,column,nsurf
+  interface
+    function distance3(left,right) result(distance)
+      use dual2_mod
+      type(dual2), intent(in) :: left(3),right(3)
+      type(dual2) :: distance
+    end function distance3
+  end interface
+  nsurf=0
+  do column=1,{states}
+    do row=1,column
+      nsurf=nsurf+1
+      call element(matrix(row,column))
+      matrix(column,row)=matrix(row,column)
+    end do
+  end do
+contains
+  subroutine element(value)
+    type(dual2), intent(out) :: value
+{textwrap.indent(_distance_call(plan, "nsurf"), "  ")}
+  end subroutine element
+end subroutine potlibc_generated_diabats
+"""
 
 
 def _initialization_name(plan: SurfacePlan) -> str | None:
@@ -2096,6 +2144,12 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   end do
   call {entry}()
   value=energy"""
+    elif plan.record["id"] in DIABATIC_STATES:
+        states = DIABATIC_STATES[plan.record["id"]]
+        body = f"""\
+  type(dual2) :: matrix({states},{states})
+  call potlibc_generated_diabats(coords,matrix,natoms)
+  value=lowest_eigenvalue(matrix,maxval(abs(coords%a)),maxval(abs(coords%b)))"""
     elif plan.strategy == "distance-batch":
         body = _distance_call(plan)
     elif plan.strategy == "section2-surf":
@@ -2854,7 +2908,7 @@ subroutine potlibc_generated_restore()
   call potlibc_state_restore()
 end subroutine potlibc_generated_restore
 
-{_energy_bridge(plan)}
+{_energy_bridge(plan)}{_diabatic_matrix(plan)}
 {first_call}"""
 
 

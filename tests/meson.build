@@ -215,6 +215,13 @@ test(
 )
 
 test(
+  'ground state of H3+',
+  python,
+  args: [files('test_h3plus.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],
@@ -241,6 +248,14 @@ test(
   python,
   args: [files('test_reference_energies.py'), vendor],
   env: test_env,
+)
+
+test(
+  'original energies across the catalog',
+  python,
+  args: [files('test_deposit_energies.py'), surface_test_cases],
+  env: test_env,
+  timeout: 600,
 )
 
 test(

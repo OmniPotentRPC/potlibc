@@ -9002,7 +9002,7 @@
         "coordinates": "X(9,3) Coordinates in Ang Energy in kcal **************************************************************",
         "reference": "Arindam Chakraborty, Yan Zhao, Hai Lin, and Donald G. Truhlar, J. Chem. Phys., 124, 044315 (2006)",
         "dois": [],
-        "note": "The deposited source gives a reaction energy of -1.09 kcal/mol for H + C2H6 -> H2 + C2H5, between its own minima. The publication, J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 kcal/mol. The difference comes from the published code: potlibc returns its values unchanged."
+        "note": "The deposited source gives a reaction energy of -1.09 kcal/mol for H + C2H6 -> H2 + C2H5, between its own minima. The publication, J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 kcal/mol. The difference comes from the published code: potlibc returns its values unchanged. The two carbons have fixed roles: atom 5, with atoms 6 to 8, is the methyl group that reacts with atom 9. At the saddle point, trading it with the other methyl group changes the energy by 130 kcal/mol. The hydrogens within a methyl group can stand in any order there, and in strongly distorted shapes their order changes the energy by at most 0.07 kcal/mol."
       },
       "atom_count": {
         "kind": "fixed",
@@ -9558,7 +9558,7 @@
         "coordinates": "",
         "reference": "",
         "dois": [],
-        "note": "The deposited source gives a reaction energy of -1.09 kcal/mol for H + C2H6 -> H2 + C2H5, between its own minima. The publication, J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 kcal/mol. The difference comes from the published code: potlibc returns its values unchanged."
+        "note": "The deposited source gives a reaction energy of -1.09 kcal/mol for H + C2H6 -> H2 + C2H5, between its own minima. The publication, J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 kcal/mol. The difference comes from the published code: potlibc returns its values unchanged. The two carbons have fixed roles: atom 5, with atoms 6 to 8, is the methyl group that reacts with atom 9. At the saddle point, trading it with the other methyl group changes the energy by 130 kcal/mol. The hydrogens within a methyl group can stand in any order there, and in strongly distorted shapes their order changes the energy by at most 0.07 kcal/mol."
       },
       "atom_count": {
         "kind": "fixed",
@@ -19170,7 +19170,7 @@
     },
     {
       "path": "src/CH4F/ch4f-noso.f",
-      "sha256": "a617d12bb120f4259cc321dbf107344c9c3d4e5a4245c2b8d90c43d35792e5cc",
+      "sha256": "84000a8e00d5c0a1242c986970de66771a4c2d4237ff51f7450241c9eca77c4f",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [
@@ -19201,7 +19201,8 @@
         "formula": "CH4F",
         "coordinates": "",
         "reference": "Espinosa-Garcia, J.; Corchado, J.C. J. Phys. Chem., 100 (1996) 16561",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, up to 0.12 kcal/mol apart on the product side. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by less than 0.001 hartree/bohr. The Morse term between carbon and fluorine uses the C-H length r0ch, 1.094 angstrom, although the parameter file also gives a C-F length r0cb of 1.320 angstrom. potlibc keeps r0ch, because only r0ch gives the published saddle point. The surface is published in C. Rangel, M. Navarrete and J. Espinosa-Garcia, J. Phys. Chem. A 109, 1441 (2005), doi:10.1021/jp044765v. The paper of 1996 that the header cites is about H + CH4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -19372,7 +19373,7 @@
     },
     {
       "path": "src/CH4F/ch4f-so.f",
-      "sha256": "971c2c46e5e2d616e552f91e294acdafd117e7b9900e5da784e0d925033d98a7",
+      "sha256": "93c55e75e16748190864d045ec44e9b36978b917760e7dc84aa2327eddba8a75",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [
@@ -19403,7 +19404,8 @@
         "formula": "CH4F",
         "coordinates": "",
         "reference": "Espinosa-Garcia, J.; Corchado, J.C. J. Phys. Chem., 100 (1996) 16561",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, up to 0.12 kcal/mol apart on the product side. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by less than 0.001 hartree/bohr. The Morse term between carbon and fluorine uses the C-H length r0ch, 1.094 angstrom, although the parameter file also gives a C-F length r0cb of 1.320 angstrom. potlibc keeps r0ch, because only r0ch gives the published saddle point. The surface is published in C. Rangel, M. Navarrete and J. Espinosa-Garcia, J. Phys. Chem. A 109, 1441 (2005), doi:10.1021/jp044765v. The paper of 1996 that the header cites is about H + CH4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -20273,7 +20275,7 @@
     },
     {
       "path": "src/CH4O/ch4o95-2001.f",
-      "sha256": "132a3f56f02e18978b9c5bbd2a367286e601e67d65923914accb9d30c83802d0",
+      "sha256": "3db79ae3b8e42b71b75f822231cdc9c173791ccd28d3dc2ff14db9192d64a445",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [],
@@ -20284,7 +20286,8 @@
         "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, 3.57 kcal/mol apart near the saddle point. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by up to 0.02 hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001. The Morse term between carbon and oxygen uses the C-H length r0ch, 1.094 angstrom, although the source also sets a C-O length r0cb of 2.136 angstrom. potlibc keeps r0ch. That the authors fitted with it is inferred, because the supporting information of the 1998 paper was not available: r0ch gives a barrier of 12.9 kcal/mol, close to the 13.0 of ch4o98-2001, and r0cb would give 38."
       },
       "atom_count": {
         "kind": "fixed",
@@ -20607,7 +20610,7 @@
     },
     {
       "path": "src/CH4O/ch4o98.f",
-      "sha256": "80ca867ddf59958ed1061de0250f335945e427258430f36766434076a8dcf25e",
+      "sha256": "7b8111f36f0ea32b0ad0024714345fef4bbfecb65a5c53ca95fe5f71fbb1628b",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [],
@@ -20618,7 +20621,8 @@
         "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, 3.57 kcal/mol apart near the saddle point. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by up to 0.02 hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001. The Morse term between carbon and oxygen uses the C-H length r0ch, 1.094 angstrom, although the source also sets a C-O length r0cb of 2.136 angstrom. potlibc keeps r0ch. That the authors fitted with it is inferred, because the supporting information of the 1998 paper was not available: r0ch gives a barrier of 12.9 kcal/mol, close to the 13.0 of ch4o98-2001, and r0cb would give 38."
       },
       "atom_count": {
         "kind": "fixed",
@@ -21494,7 +21498,7 @@
         "coordinates": "",
         "reference": "T. Joseph, R. Steckler, and D. G. Truhlar J. Chem. Phys. Vol. 87, p. 7036, 1987",
         "dois": [],
-        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth."
+        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth. Atom 1 is the hydrogen that forms H-H with atom 6, as the source states. With another methane hydrogen in its place the energy rises by 0.64 kcal/mol at the saddle point and by 8.9 kcal/mol in the products."
       },
       "atom_count": {
         "kind": "fixed",
@@ -21736,7 +21740,7 @@
         "coordinates": "",
         "reference": "T. Joseph, R. Steckler, and D. G. Truhlar J. Chem. Phys. Vol. 87, p. 7036, 1987",
         "dois": [],
-        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth."
+        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth. Atom 1 is the hydrogen that forms H-H with atom 6, as the source states. With another methane hydrogen in its place the energy rises by 0.64 kcal/mol at the saddle point and by 8.9 kcal/mol in the products."
       },
       "atom_count": {
         "kind": "fixed",
@@ -22434,7 +22438,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "M. J. T. Jordan, R. G. Gilbert, J. Chem. Phys., Vol. 102, p. 5669, 1995.",
-        "dois": []
+        "dois": [],
+        "note": "The energy depends on the order of the methane hydrogens. The authors state in the file that it contains a bug related to the ordering of the H atoms and that a corrected version replaced it on 9/8/2011. potlibc returns the values of the deposit. Trading two of these hydrogens changes the energy by 0.5 kcal/mol in the reactants, 2.3 at the saddle point and 3.2 in the products. The order is right when (a - C) . [(b - C) x (d - C)] is positive, with a, b and d the atoms 3, 4 and 5, and C the carbon, atom 2. ch5jg2001 sets the order itself."
       },
       "atom_count": {
         "kind": "fixed",
@@ -22866,7 +22871,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "M. J. T. Jordan, R. G. Gilbert, J. Chem. Phys., Vol. 102, p. 5669, 1995.",
-        "dois": []
+        "dois": [],
+        "note": "The energy depends on the order of the methane hydrogens. The authors state in the file that it contains a bug related to the ordering of the H atoms and that a corrected version replaced it on 9/8/2011. potlibc returns the values of the deposit. Trading two of these hydrogens changes the energy by 0.5 kcal/mol in the reactants, 2.3 at the saddle point and 3.2 in the products. The order is right when (a - C) . [(b - C) x (d - C)] is positive, with a, b and d the atoms 2, 3 and 4, and C the carbon, atom 1. ch5jg2001 sets the order itself."
       },
       "atom_count": {
         "kind": "fixed",
@@ -23057,7 +23063,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "M. J. T. Jordan, R. G. Gilbert, J. Chem. Phys., Vol. 102, p. 5669, 1995.",
-        "dois": []
+        "dois": [],
+        "note": "The energy depends on the order of the methane hydrogens. The authors state in the file that it contains a bug related to the ordering of the H atoms and that a corrected version replaced it on 9/8/2011. potlibc returns the values of the deposit. Trading two of these hydrogens changes the energy by 0.5 kcal/mol in the reactants, 2.3 at the saddle point and 3.2 in the products. The order is right when (a - C) . [(b - C) x (d - C)] is positive, with a, b and d the atoms 3, 4 and 5, and C the carbon, atom 2. ch5jg2001 sets the order itself."
       },
       "atom_count": {
         "kind": "fixed",
@@ -23272,7 +23279,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "M. J. T. Jordan, R. G. Gilbert, J. Chem. Phys., Vol. 102, p. 5669, 1995.",
-        "dois": []
+        "dois": [],
+        "note": "The energy depends on the order of the methane hydrogens. The database dropped the file on 9/8/2011 as identical to ch5jg2001, which was corrected on the same day, and this copy was not. potlibc returns the values of the deposit. Trading two of these hydrogens changes the energy by 0.5 kcal/mol in the reactants, 2.3 at the saddle point and 3.2 in the products. The order is right when (a - C) . [(b - C) x (d - C)] is positive, with a, b and d the atoms 3, 4 and 5, and C the carbon, atom 2. ch5jg2001 sets the order itself."
       },
       "atom_count": {
         "kind": "fixed",
@@ -35515,6 +35523,12 @@
       },
       "declarations": [
         {
+          "kind": "subroutine",
+          "name": "PREPOT",
+          "arguments": [],
+          "signature": "SUBROUTINE PREPOT"
+        },
+        {
           "kind": "entry",
           "name": "POT",
           "arguments": [
@@ -36521,7 +36535,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001); H. Kamisaka, W. Bian, K. Nobusada, and H. Nakamura, J. Chem. Phys. Vol. 116, 654 (2002).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The two lowest states meet at equilateral shapes with a side below 0.676 bohr, more than 0.85 hartree above the zero. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36606,7 +36621,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001); H. Kamisaka, W. Bian, K. Nobusada, and H. Nakamura, J. Chem. Phys. Vol. 116, 654 (2002).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The two lowest states meet at equilateral shapes with a side below 0.676 bohr, more than 0.85 hartree above the zero. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36691,7 +36707,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The ground state meets no other state at equilateral shapes with a side from 0.4 to 30 bohr."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36776,7 +36793,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The ground state meets no other state at equilateral shapes with a side from 0.4 to 30 bohr."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44024,7 +44042,8 @@
         "formula": "NH3OH",
         "coordinates": "",
         "reference": "M. Monge-Palacios, C. Rangel and J. Espinosa-Garcia, J.Chem.Phys. 138, 084305 (2013)",
-        "dois": []
+        "dois": [],
+        "note": "The three hydrogens of NH3 are atoms 1, 3 and 4, and any order of them gives the same energy. The last hydrogen, atom 6, has its own role: it belongs to OH. Trading it with a hydrogen of NH3 changes the energy by tens to hundreds of kcal/mol, so the products are NH2 + H2O with the reacting hydrogen among the atoms 1, 3 and 4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44197,7 +44216,8 @@
         "formula": "NH4",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, J. Chem. Phys., Vol. 106, p. 4013, 1997.",
-        "dois": []
+        "dois": [],
+        "note": "The three hydrogens of NH3 are atoms 1, 3 and 4, and any order of them gives the same energy. The last hydrogen, atom 5, has its own role: it attacks NH3. Trading it with a hydrogen of NH3 changes the energy by tens to hundreds of kcal/mol, so the products are NH2 + H2 with the reacting hydrogen among the atoms 1, 3 and 4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44368,7 +44388,8 @@
         "formula": "NH4",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, J. Chem. Phys., Vol. 106, p. 4013, 1997.",
-        "dois": []
+        "dois": [],
+        "note": "The three hydrogens of NH3 are atoms 1, 3 and 4, and any order of them gives the same energy. The last hydrogen, atom 5, has its own role: it attacks NH3. Trading it with a hydrogen of NH3 changes the energy by tens to hundreds of kcal/mol, so the products are NH2 + H2 with the reacting hydrogen among the atoms 1, 3 and 4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44539,7 +44560,8 @@
         "formula": "NH4",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia and J.C. Corchado J.Phys.Chem. A, 114, 4455 (2010) Fitting to ab initio calculations at the CCSD(T)/cc-pVTZ level.",
-        "dois": []
+        "dois": [],
+        "note": "The three hydrogens of NH3 are atoms 1, 3 and 4, and any order of them gives the same energy. The last hydrogen, atom 5, has its own role: it attacks NH3. Trading it with a hydrogen of NH3 changes the energy by tens to hundreds of kcal/mol, so the products are NH2 + H2 with the reacting hydrogen among the atoms 1, 3 and 4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -51779,7 +51801,8 @@
         "formula": "",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "The energy of the deposit has small steps. With H-O-H straight an arbitrarily small bend changes it by up to 3e-4 hartree, because the spin-orbit term takes a torsion that is undefined there. Where the two H-F distances are equal it can change by up to 2e-5 hartree, because the term treats the closer hydrogen differently. Trading the hydrogens changes the energy by up to 1e-4 hartree."
       },
       "atom_count": {
         "kind": "fixed",
