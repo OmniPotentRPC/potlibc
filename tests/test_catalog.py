@@ -24,6 +24,12 @@ def check_catalog(
     inventory_module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(inventory_module)
 
+    first_header = "C   System:  N2O\nC   Number of bodies: 3\n"
+    helper_header = "C   System:  N2O2\nC   Number of bodies: 4\n"
+    fields = inventory_module.header_fields(first_header + helper_header)
+    if fields != inventory_module.header_fields(first_header):
+        raise SystemExit(f"a helper routine's header describes the file: {fields}")
+
     actual = inventory_module.inventory(vendor_path)
     expected = json.loads(expected_path.read_text())
     if actual != expected:
@@ -36,6 +42,8 @@ def check_catalog(
     ):
         raise SystemExit("surface identifiers are not unique")
     for surface in actual["surfaces"]:
+        if surface["system"] == "ABC":
+            raise SystemExit(f"surface has a placeholder system: {surface['id']}")
         module = plugin_path / f"libpotlibc-{surface['id']}.so"
         if not module.is_file():
             raise SystemExit(f"surface has no built module: {surface['id']}")

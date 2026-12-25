@@ -4876,10 +4876,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brh2leps",
-      "system": "ABC",
+      "system": "BrH2",
       "name": "brh2leps",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrH2",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-H) R(3) = R(Br-H)",
         "reference": "R. Weston, J. Chem. Phys., Vol. 31, 892 (1959). S. Sato J. Chem. Phys. 592, 2465 (1955)",
         "dois": []
@@ -4923,8 +4923,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "BR",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          35,
+          1,
+          1
+        ]
       }
     },
     {
@@ -4934,10 +4944,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brh2leps2001",
-      "system": "ABC",
+      "system": "BrH2",
       "name": "brh2leps2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrH2",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-H) R(3) = R(Br-H)",
         "reference": "R. Weston, J. Chem. Phys., Vol. 31, 892 (1959). S. Sato J. Chem. Phys. 592, 2465 (1955)",
         "dois": []
@@ -4986,7 +4996,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "BR",
           "H",
@@ -5465,7 +5475,7 @@
       "external_data_files": [],
       "id": "brh2so2001",
       "system": "BrH2",
-      "name": "BrH2SEC",
+      "name": "BrH2SO",
       "documentation": {
         "formula": "BrH2",
         "coordinates": "",
@@ -5577,10 +5587,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcleleps2-2001",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcleleps2-2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5629,7 +5639,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "BR",
           "H",
@@ -5649,10 +5659,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcleleps2",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcleleps2",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5696,8 +5706,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "BR",
+          "H",
+          "CL"
+        ],
+        "numbers": [
+          35,
+          1,
+          17
+        ]
       }
     },
     {
@@ -5707,10 +5727,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcleleps3-2001",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcleleps3-2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5759,7 +5779,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "BR",
           "H",
@@ -5779,10 +5799,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcleleps3",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcleleps3",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5826,8 +5846,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "BR",
+          "H",
+          "CL"
+        ],
+        "numbers": [
+          35,
+          1,
+          17
+        ]
       }
     },
     {
@@ -5837,10 +5867,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcllepsk",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcllepsk",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-Cl) R(3) = R(Cl-Br)",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5884,8 +5914,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "BR",
+          "H",
+          "CL"
+        ],
+        "numbers": [
+          35,
+          1,
+          17
+        ]
       }
     },
     {
@@ -5895,10 +5935,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "brhcllepsk2001",
-      "system": "ABC",
+      "system": "BrHCl",
       "name": "brhcllepsk2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "BrHCl",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-Cl) R(3) = R(Cl-Br)",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -5947,7 +5987,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "BR",
           "H",
@@ -5967,10 +6007,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clhbrblm",
-      "system": "ABC",
+      "system": "ClHBr",
       "name": "BLM",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClHBr",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-Br) R(3) = R(Cl-Br)",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -6014,8 +6054,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "BR"
+        ],
+        "numbers": [
+          17,
+          1,
+          35
+        ]
       }
     },
     {
@@ -6025,10 +6075,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clhbreleps",
-      "system": "ABC",
+      "system": "ClHBr",
       "name": "clhbreleps",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClHBr",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -6072,8 +6122,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "BR"
+        ],
+        "numbers": [
+          17,
+          1,
+          35
+        ]
       }
     },
     {
@@ -6083,10 +6143,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clhbrlepsk",
-      "system": "ABC",
+      "system": "ClHBr",
       "name": "clhbrlepsk",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClHBr",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -6130,8 +6190,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "BR"
+        ],
+        "numbers": [
+          17,
+          1,
+          35
+        ]
       }
     },
     {
@@ -6141,10 +6211,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "c2h6cl-rev2019",
-      "system": "C2H6 + X --> C2H5 + HX.",
+      "system": "C2H6Cl",
       "name": "C2H6+Cl",
       "documentation": {
-        "formula": "C2H6 + X --> C2H5 + HX.",
+        "formula": "C2H6Cl",
         "coordinates": "",
         "reference": "C. Rangel and J. Espinosa-Garcia, Phys. Chem. Chem. Phys. 2018, 20, 3925 (original fit) J. Espinosa-Garcia, M. Garcia-Chamorro, J. C. Corchado, S. Bhowmick, and Y. V. Suleimanov, Phys. Chem. Chem. Phys. 2020, 22, 13790 (revised fit)",
         "dois": []
@@ -6335,8 +6405,30 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "CL"
+        ],
+        "numbers": [
+          6,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          17
+        ]
       }
     },
     {
@@ -6346,10 +6438,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "c2h6f-rev2019",
-      "system": "C2H6 + F --> C2H5 + HF.",
+      "system": "C2H6F",
       "name": "C2H6+F",
       "documentation": {
-        "formula": "C2H6 + F --> C2H5 + HF.",
+        "formula": "C2H6F",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia, J. C. Corchado, M. Garcia-Chamorro, and C. Rangel, Phys. Chem. Chem. Phys. 2018, 20, 19860 (original fit) J. Espinosa-Garcia, M. Garcia-Chamorro, J. C. Corchado, S. Bhowmick, and Y. V. Suleimanov, Phys. Chem. Chem. Phys. 2020, 22, 13790 (revised fit)",
         "dois": []
@@ -6548,8 +6640,30 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "F"
+        ],
+        "numbers": [
+          6,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9
+        ]
       }
     },
     {
@@ -6559,10 +6673,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "c2h6h-rev2019",
-      "system": "C2H6 + H --> C2H5 + H2.",
+      "system": "C2H6H",
       "name": "C2H6+H",
       "documentation": {
-        "formula": "C2H6 + H --> C2H5 + H2.",
+        "formula": "C2H6H",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia, M. Garcia-Chamorro, and J. C. Corchado, Phys. Chem. Chem. Phys. 2019, 21, 13165 (original fit) J. Espinosa-Garcia, M. Garcia-Chamorro, J. C. Corchado, S. Bhowmick, and Y. V. Suleimanov, Phys. Chem. Chem. Phys. 2020, 22, 13790 (revised fit)",
         "dois": []
@@ -6753,8 +6867,30 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          6,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
       }
     },
     {
@@ -6764,10 +6900,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "c2h6o-v2020",
-      "system": "C2H6 + O --> C2H5 + HO.",
+      "system": "C2H6O",
       "name": "C2H6+O",
       "documentation": {
-        "formula": "C2H6 + O --> C2H5 + HO.",
+        "formula": "C2H6O",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia, C. Rangel, J.C. Corchado and M. Garcia-Chamorro, PCCP, 22, 22591 (2020)",
         "dois": []
@@ -6958,8 +7094,30 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "O"
+        ],
+        "numbers": [
+          6,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          8
+        ]
       }
     },
     {
@@ -6969,10 +7127,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "c2h6oh-v2020",
-      "system": "C2H6 + OH --> C2H5 + H2O.",
+      "system": "C2H6OH",
       "name": "C2H6+OH",
       "documentation": {
-        "formula": "C2H6 + OH --> C2H5 + H2O.",
+        "formula": "C2H6OH",
         "coordinates": "",
         "reference": "C. Rangel, M. Garcia-Chamorro, J.C. Corchado and J. Espinosa-Garcia, PCCP, 22 14796 (2020)",
         "dois": []
@@ -7165,8 +7323,32 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "O",
+          "H"
+        ],
+        "numbers": [
+          6,
+          6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          8,
+          1
+        ]
       }
     },
     {
@@ -17922,10 +18104,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ch4o95-2001",
-      "system": "CH4+O based on functional forms by",
+      "system": "CH4O",
       "name": "ch4o95-2001",
       "documentation": {
-        "formula": "CH4+O based on functional forms by",
+        "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
         "dois": []
@@ -18050,8 +18232,24 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "H",
+          "C",
+          "H",
+          "H",
+          "H",
+          "O"
+        ],
+        "numbers": [
+          1,
+          6,
+          1,
+          1,
+          1,
+          8
+        ]
       }
     },
     {
@@ -18061,10 +18259,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ch4o98-2001",
-      "system": "CH4+O based on the surface by",
+      "system": "CH4O",
       "name": "ch4o98-2001",
       "documentation": {
-        "formula": "CH4+O based on the surface by",
+        "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
         "dois": []
@@ -18189,8 +18387,24 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "H",
+          "C",
+          "H",
+          "H",
+          "H",
+          "O"
+        ],
+        "numbers": [
+          1,
+          6,
+          1,
+          1,
+          1,
+          8
+        ]
       }
     },
     {
@@ -21123,10 +21337,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clhclbcmr",
-      "system": "ABC",
+      "system": "ClHCl",
       "name": "BCMR",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClHCl",
         "coordinates": "Internal, Definition: R(1) = R(first Cl-H) R(2) = R(H-second Cl) R(3) = R(first Cl-second Cl)",
         "reference": "D. K. Bondi, J. N. L. Connor, J. Manz, and J. Romelt J. Mol. Phys. 50, 467 (1983) S. Sato J. Chem. Phys. 592, 2465 (1955)",
         "dois": []
@@ -21169,8 +21383,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "CL"
+        ],
+        "numbers": [
+          17,
+          1,
+          17
+        ]
       }
     },
     {
@@ -21180,10 +21404,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clhclbcmr2001",
-      "system": "ABC",
+      "system": "ClHCl",
       "name": "BCMR",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClHCl",
         "coordinates": "Internal, Definition: R(1) = R(first Cl-H) R(2) = R(H-second Cl) R(3) = R(first Cl-second Cl)",
         "reference": "D. K. Bondi, J. N. L. Connor, J. Manz, and J. Romelt J. Mol. Phys. 50, 467 (1983) S. Sato J. Chem. Phys. 592, 2465 (1955)",
         "dois": []
@@ -21232,7 +21456,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "CL",
           "H",
@@ -21393,7 +21617,7 @@
       "external_data_files": [],
       "id": "clhclpk3-2001",
       "system": "ClHCl",
-      "name": "PK2",
+      "name": "PK3",
       "documentation": {
         "formula": "ClHCl",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-Cl) R(3) = R(Cl-Cl) Internal, Definition: R(1) = R(first Cl-H) R(2) = R(H-second Cl) R(3) = R(first Cl-second Cl)",
@@ -21532,10 +21756,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "hcl2lep",
-      "system": "ABC",
+      "system": "Cl2H",
       "name": "hcl2lep",
       "documentation": {
-        "formula": "ABC",
+        "formula": "Cl2H",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemeth, J. C. Polanyi, S. D. Rosner, C. E. Young, J. Chem. Phys., Vol. 44, 1168 (1968). P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -21579,8 +21803,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "H",
+          "CL",
+          "CL"
+        ],
+        "numbers": [
+          1,
+          17,
+          17
+        ]
       }
     },
     {
@@ -21590,10 +21824,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "hcl2lep2001",
-      "system": "ABC",
+      "system": "HCl2",
       "name": "hcl2lep2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "HCl2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -21642,7 +21876,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "H",
           "CL",
@@ -22211,10 +22445,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2g1",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "G1",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "",
         "reference": "unpublished P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966); P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22258,8 +22492,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22541,10 +22785,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2gsi",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "GSI",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "A. Persky and F. S. Klein J. Chem. Phys. 44, 3617 (1966) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22588,8 +22832,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22599,10 +22853,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2gsii",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "GSII",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "A. Persky and F. S. Klein J. Chem. Phys. 44, 3617 (1966) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22646,8 +22900,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22657,10 +22921,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2s1",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "surface no. 1",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "B. C. Garrett, D. G. Truhlar, and A. W. Magnuson J. Chem. Phys. 74, 1029 (1981) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22704,8 +22968,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22715,10 +22989,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2s2",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "surface no. 2",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "B. C. Garrett, D. G. Truhlar, and A. W. Magnuson J. Chem. Phys. 74, 1029 (1981) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22762,8 +23036,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22773,10 +23057,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2s3",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "surface no. 3",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "B. C. Garrett, D. G. Truhlar, and A. W. Magnuson J. Chem. Phys. 74, 1029 (1981) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22820,8 +23104,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -22831,10 +23125,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "clh2spkgsw",
-      "system": "ABC",
+      "system": "ClH2",
       "name": "SPK GSW",
       "documentation": {
-        "formula": "ABC",
+        "formula": "ClH2",
         "coordinates": "Internal, Definition: R(1) = R(Cl-H) R(2) = R(H-H) R(3) = R(Cl-H)",
         "reference": "M. J. Stern, A. Persky, and F. S. Klein J. Chem. Phys. 58, 5697 (1973). P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -22878,8 +23172,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "CL",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          17,
+          1,
+          1
+        ]
       }
     },
     {
@@ -23048,10 +23352,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "hf2eleps",
-      "system": "ABC",
+      "system": "F2H",
       "name": "hf2eleps",
       "documentation": {
-        "formula": "ABC",
+        "formula": "F2H",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -23095,8 +23399,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "H",
+          "F",
+          "F"
+        ],
+        "numbers": [
+          1,
+          9,
+          9
+        ]
       }
     },
     {
@@ -23106,10 +23420,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "hf2eleps2001",
-      "system": "ABC",
+      "system": "F2H",
       "name": "hf2eleps2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "F2H",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -23388,13 +23702,25 @@
         "known custom package PES entry"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "adapter",
+        "symbols": [
+          "F",
+          "H",
+          "F",
+          "H"
+        ],
+        "numbers": [
+          9,
+          1,
+          9,
+          1
+        ]
       }
     },
     {
       "path": "src/F2H2/f2h2s2-2001.f",
-      "sha256": "ce05308ba65d95a9cf882dee5de882722069c75b50f32fd8b874e341325a044e",
+      "sha256": "2c079b76000d2507101a1e50cad4dab111710ef7eb44e5651f13f070cdf5bcf8",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [],
@@ -27260,10 +27586,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2m5-2001",
-      "system": "ABC",
+      "system": "FH2",
       "name": "M5",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "Internal, Definition: R(1) = R(F-first H) R(2) = R(first H-second H) R(3) = R(F-second H)",
         "reference": "J. T. Muckerman Theor. Chem. Advan. Perspectives 6A, 1 (1981) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27312,7 +27638,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "F",
           "H",
@@ -27332,10 +27658,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2m5",
-      "system": "ABC",
+      "system": "FH2",
       "name": "M5",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "Internal, Definition: R(1) = R(F-first H) R(2) = R(first H-second H) R(3) = R(F-second H)",
         "reference": "J. T. Muckerman Theor. Chem. Advan. Perspectives 6A, 1 (1981) P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27379,8 +27705,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "F",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          9,
+          1,
+          1
+        ]
       }
     },
     {
@@ -27390,10 +27726,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2m5sk",
-      "system": "ABC",
+      "system": "FH2",
       "name": "M5SK",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27437,8 +27773,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "F",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          9,
+          1,
+          1
+        ]
       }
     },
     {
@@ -27448,10 +27794,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2m5sk2001",
-      "system": "ABC",
+      "system": "FH2",
       "name": "M5SK",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27500,7 +27846,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "F",
           "H",
@@ -27520,10 +27866,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2n1-2001",
-      "system": "ABC",
+      "system": "FH2",
       "name": "no. 1",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27572,7 +27918,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "F",
           "H",
@@ -27592,10 +27938,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2n1",
-      "system": "ABC",
+      "system": "FH2",
       "name": "no. 1",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -27639,8 +27985,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "F",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          9,
+          1,
+          1
+        ]
       }
     },
     {
@@ -28873,10 +29229,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2sk",
-      "system": "ABC",
+      "system": "FH2",
       "name": "SK",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "Internal, Definition: R(1) = R(F-first H) R(2) = R(first H-second H) R(3) = R(second H-F)",
         "reference": "G. C. Schatz and A. Kuppermann J. Chem. Phys. 72, 2737 (1980). P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -28920,8 +29276,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "F",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          9,
+          1,
+          1
+        ]
       }
     },
     {
@@ -28931,10 +29297,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "fh2sk2001",
-      "system": "ABC",
+      "system": "FH2",
       "name": "SK",
       "documentation": {
-        "formula": "ABC",
+        "formula": "FH2",
         "coordinates": "Internal, Definition: R(1) = R(F-first H) R(2) = R(first H-second H) R(3) = R(second H-F)",
         "reference": "G. C. Schatz and A. Kuppermann J. Chem. Phys. 72, 2737 (1980). P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -28983,7 +29349,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "F",
           "H",
@@ -29485,10 +29851,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "h2o2",
-      "system": "H2O2, see Koput, J.; Carter, S.; Handy, N. C.;",
+      "system": "H2O2",
       "name": "Koput-Carter-Handy",
       "documentation": {
-        "formula": "H2O2, see Koput, J.; Carter, S.; Handy, N. C.;",
+        "formula": "H2O2",
         "coordinates": "",
         "reference": "Koput, J.; Carter, S.; Handy, N. C.; J. Phys. Chem. A, 102 (1998) 6325. Koput,Carter,&Handy, JPC A, 102, 6325 (1998).",
         "dois": []
@@ -29634,8 +30000,20 @@
         "active Section-2 SURF entry"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "H",
+          "O",
+          "O",
+          "H"
+        ],
+        "numbers": [
+          1,
+          8,
+          8,
+          1
+        ]
       }
     },
     {
@@ -32474,10 +32852,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ihielepsa",
-      "system": "ABC",
+      "system": "I2H",
       "name": "no. A",
       "documentation": {
-        "formula": "ABC",
+        "formula": "I2H",
         "coordinates": "",
         "reference": "C. A. Parr and D. G. Truhlar, J. Phys. Chem., Vol. 75, 1844 (1971). P. J. Kuntz, E. M. Nemeth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168-1184 (1966)",
         "dois": []
@@ -32521,8 +32899,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "I",
+          "H",
+          "I"
+        ],
+        "numbers": [
+          53,
+          1,
+          53
+        ]
       }
     },
     {
@@ -32532,10 +32920,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ihielepsa2001",
-      "system": "ABC",
+      "system": "IHI",
       "name": "no. A",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IHI",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemeth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168-1184 (1966)",
         "dois": []
@@ -32584,7 +32972,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "I",
           "H",
@@ -32604,10 +32992,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ihielepsb",
-      "system": "ABC",
+      "system": "I2H",
       "name": "no. B",
       "documentation": {
-        "formula": "ABC",
+        "formula": "I2H",
         "coordinates": "",
         "reference": "C. A. Parr and D. G. Truhlar, J. Phys. Chem., Vol. 75, 1844 (1971). P. J. Kuntz, E. M. Nemeth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168-1184 (1966)",
         "dois": []
@@ -32651,8 +33039,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "I",
+          "H",
+          "I"
+        ],
+        "numbers": [
+          53,
+          1,
+          53
+        ]
       }
     },
     {
@@ -32662,10 +33060,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ihielepsb2001",
-      "system": "ABC",
+      "system": "IHI",
       "name": "no. B",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IHI",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemeth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168-1184 (1966)",
         "dois": []
@@ -32714,7 +33112,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "I",
           "H",
@@ -32734,10 +33132,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ih2eleps",
-      "system": "ABC",
+      "system": "IH2",
       "name": "ih2eleps",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -32781,8 +33179,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "I",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          53,
+          1,
+          1
+        ]
       }
     },
     {
@@ -32792,10 +33200,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ih2eleps2001",
-      "system": "ABC",
+      "system": "IH2",
       "name": "ih2eleps2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -32844,7 +33252,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "I",
           "H",
@@ -32864,10 +33272,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ih2elepsa",
-      "system": "ABC",
+      "system": "IH2",
       "name": "ih2elepsa",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -32911,8 +33319,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "I",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          53,
+          1,
+          1
+        ]
       }
     },
     {
@@ -32922,10 +33340,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "ih2elepsa2001",
-      "system": "ABC",
+      "system": "IH2",
       "name": "ih2elepsa2001",
       "documentation": {
-        "formula": "ABC",
+        "formula": "IH2",
         "coordinates": "",
         "reference": "P. J. Kuntz, E. M. Nemth, J. C. Polanyi, S. D. Rosner, and C. E. Young J. Chem. Phys. 44, 1168 (1966)",
         "dois": []
@@ -32974,7 +33392,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "I",
           "H",
@@ -42658,10 +43076,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "oh2jw",
-      "system": "ABC",
+      "system": "OH2",
       "name": "JW",
       "documentation": {
-        "formula": "ABC",
+        "formula": "OH2",
         "coordinates": "",
         "reference": "B. R. Johnson and N. W. Winter J. Chem. Phys. 66, 4116 (1977).",
         "dois": []
@@ -42705,8 +43123,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "formula contains symbols outside periodic table map"
+        "kind": "fixed",
+        "source": "system_formula",
+        "symbols": [
+          "O",
+          "H",
+          "H"
+        ],
+        "numbers": [
+          8,
+          1,
+          1
+        ]
       }
     },
     {
@@ -42716,10 +43144,10 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "oh2jw2001",
-      "system": "ABC",
+      "system": "OH2",
       "name": "JW",
       "documentation": {
-        "formula": "ABC",
+        "formula": "OH2",
         "coordinates": "",
         "reference": "B. R. Johnson and N. W. Winter J. Chem. Phys. 66, 4116 (1977).",
         "dois": []
@@ -42768,7 +43196,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "indexes",
+        "source": "system_formula",
         "symbols": [
           "O",
           "H",
@@ -46130,8 +46558,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "O",
+          "N",
+          "N"
+        ],
+        "numbers": [
+          8,
+          7,
+          7
+        ]
       }
     },
     {
@@ -46517,8 +46955,18 @@
         "active POT/ENTRY POT"
       ],
       "atomic_metadata": {
-        "kind": "unknown",
-        "reason": "system formula does not resolve a unique fixed atom list"
+        "kind": "fixed",
+        "source": "coordinate_header",
+        "symbols": [
+          "O",
+          "N",
+          "N"
+        ],
+        "numbers": [
+          8,
+          7,
+          7
+        ]
       }
     },
     {
@@ -46528,17 +46976,17 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "pes-n2o-3ap-umn-v1",
-      "system": "N2O2",
-      "name": "N2O2(adiabatic triplet ground state)",
+      "system": "N2O (lowest 3A' state)",
+      "name": "N2O-3Ap (adiabatic triplet state)",
       "documentation": {
-        "formula": "N2O2",
+        "formula": "N2O (lowest 3A' state)",
         "coordinates": "X(12)in Ang O1: X(1),X(2),X(3) O2: X(4),X(5),X(6) N3: X(7),X(8),X(9) N4: X(10),X(11),X(12)",
         "reference": "W. Lin, Z. Varga, G. Song, Y. Paukku, D. G. Truhlar J. Chem. Phys. 2016, 144, 024309 Z. Varga, R. Meana-Pa\u00c3\u0083\u00c2\u00b1eda, G. Song, Y. Paukku, and D. G. Truhlar J. Chem. Phys. Submitted",
         "dois": []
       },
       "atom_count": {
         "kind": "fixed",
-        "value": 4
+        "value": 3
       },
       "interface_family": "SECTION-2",
       "interface_evidence": "header",
@@ -46854,18 +47302,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          7,
+          7
         ]
       }
     },
@@ -46876,17 +47322,17 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "pes-n2o-3app-umn-v1",
-      "system": "N2O2",
-      "name": "N2O2(adiabatic triplet ground state)",
+      "system": "N2O (lowest 3A\" state)",
+      "name": "N2O-3App (adiabatic triplet ground",
       "documentation": {
-        "formula": "N2O2",
+        "formula": "N2O (lowest 3A\" state)",
         "coordinates": "X(12)in Ang O1: X(1),X(2),X(3) O2: X(4),X(5),X(6) N3: X(7),X(8),X(9) N4: X(10),X(11),X(12)",
         "reference": "W. Lin, Z. Varga, G. Song, Y. Paukku, D. G. Truhlar J. Chem. Phys. 2016, 144, 024309 Z. Varga, R. Meana-Pa\u00c3\u0083\u00c2\u00b1eda, G. Song, Y. Paukku, and D. G. Truhlar J. Chem. Phys. Submitted",
         "dois": []
       },
       "atom_count": {
         "kind": "fixed",
-        "value": 4
+        "value": 3
       },
       "interface_family": "SECTION-2",
       "interface_evidence": "header",
@@ -47202,18 +47648,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          7,
+          7
         ]
       }
     },
@@ -47224,17 +47668,17 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "n2o-3ap-gpip",
-      "system": "N2O2",
-      "name": "N2O2(adiabatic triplet ground state)",
+      "system": "N2O (lowest 3A' state)",
+      "name": "N2O-3Ap (adiabatic triplet state)",
       "documentation": {
-        "formula": "N2O2",
+        "formula": "N2O (lowest 3A' state)",
         "coordinates": "X(12)in Ang O1: X(1),X(2),X(3) O2: X(4),X(5),X(6) N3: X(7),X(8),X(9) N4: X(10),X(11),X(12)",
         "reference": "W. Lin, Z. Varga, G. Song, Y. Paukku, D. G. Truhlar J. Chem. Phys. 2016, 144, 024309 Z. Varga, R. Meana-Pa\u00c3\u00b1eda, G. Song, Y. Paukku, and D. G. Truhlar J. Chem. Phys. Submitted",
         "dois": []
       },
       "atom_count": {
         "kind": "fixed",
-        "value": 4
+        "value": 3
       },
       "interface_family": "SECTION-2",
       "interface_evidence": "header",
@@ -47423,18 +47867,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          7,
+          7
         ]
       }
     },
@@ -47445,17 +47887,17 @@
       "source_dependencies": [],
       "external_data_files": [],
       "id": "n2o-3app-gpip",
-      "system": "N2O2",
-      "name": "N2O2(adiabatic triplet ground state)",
+      "system": "N2O (lowest 3A\" state)",
+      "name": "N2O-3App (adiabatic triplet ground state)",
       "documentation": {
-        "formula": "N2O2",
+        "formula": "N2O (lowest 3A\" state)",
         "coordinates": "X(12)in Ang O1: X(1),X(2),X(3) O2: X(4),X(5),X(6) N3: X(7),X(8),X(9) N4: X(10),X(11),X(12)",
         "reference": "W. Lin, Z. Varga, G. Song, Y. Paukku, D. G. Truhlar J. Chem. Phys. 2016, 144, 024309 Z. Varga, R. Meana-Pa\u00c3\u00b1eda, G. Song, Y. Paukku, and D. G. Truhlar J. Chem. Phys. Submitted",
         "dois": []
       },
       "atom_count": {
         "kind": "fixed",
-        "value": 4
+        "value": 3
       },
       "interface_family": "SECTION-2",
       "interface_evidence": "header",
@@ -47644,18 +48086,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          7,
+          7
         ]
       }
     },

@@ -52,6 +52,32 @@ All notable changes to potlibc are documented here. The format follows
   Energies, forces and the coordinate order of the input are unchanged. Code
   that assigned elements or masses from the published order now gets the right
   ones.
+- The four N2O surfaces `pes-n2o-3ap-umn-v1`, `pes-n2o-3app-umn-v1`,
+  `n2o-3ap-gpip` and `n2o-3app-gpip` take three atoms. The catalogue had read
+  the header of a helper routine for N2O2 further down each file, so they asked
+  for four atoms and then failed or crashed the process. All six N2O surfaces
+  publish O N N.
+- The first header in a source file now describes the surface. The last one had
+  won, so 52 more surfaces were listed as `ABC`, as a sentence from a comment
+  or under another surface's name, and 34 of them published atomic number 0.
+  `h2o2` publishes H O O H, `ch4o95-2001` and `ch4o98-2001` H C H H H O,
+  `hcl2lep` H Cl Cl, `hf2eleps` H F F, and `ihielepsa` and `ihielepsb` I H I,
+  which are the orders that they accept.
+- `f2h2s2` and `f2h2sqsbde` measure the dimer from the center of mass of each HF
+  molecule, as their source does, instead of from the middle of each bond. This
+  changes their energies and forces. `f2h2sqsbde` now gives the energy that its
+  source quotes for the minimum.
+- `f2h2s2`, `f2h2sqsbde`, `f2h2s2-2001` and `f2h2sqsbde2001` evaluate flat and
+  collinear dimers. Rounding decided whether these geometries, which include the
+  minimum, returned `POTLIBC_ERROR_NONFINITE_RESULT`, because an inverse cosine
+  has no derivative there.
+- `f2h2s2-2001` centers its third radial Gaussian at 4.9 bohr, as `f2h2s2` does.
+  The deposit has 4.09. This changes its energies and forces.
+- `bjkkl` returns the whole interaction energy of the HF dimer. It had returned
+  only the term that does not depend on how the molecules are turned, had
+  measured from the middle of each bond, and had read a card number beside the
+  source as part of a statement, which dropped the dipole-dipole term. It
+  publishes F H F H.
 
 ## [0.2.2] - 2026-11-22
 

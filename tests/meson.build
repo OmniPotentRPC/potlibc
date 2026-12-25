@@ -160,6 +160,13 @@ test(
   env: test_env,
 )
 
+test(
+  'HF dimer surfaces',
+  python,
+  args: [files('test_hf_dimers.py')],
+  env: test_env,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

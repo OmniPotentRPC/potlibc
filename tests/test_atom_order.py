@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOHR_TO_ANGSTROM = 0.529177210903
 SYMBOLS = {
     1: "H", 6: "C", 7: "N", 8: "O", 9: "F", 14: "SI", 16: "S", 17: "CL",
-    32: "GE", 35: "BR",
+    32: "GE", 35: "BR", 53: "I",
 }
 FORCE_LIMIT = 0.1
 ENERGY_GAP = 0.04
@@ -94,12 +94,11 @@ def _far(first: str, second: str | None = None, length: float = 0.0) -> Atoms:
     return atoms
 
 
-def _ethane_and_hydrogen() -> Atoms:
+def _ethane() -> Atoms:
     right = (1.53, 0.0, 0.0)
     return [
         ("C", ORIGIN), *_hydrogens(ORIGIN, -1.0, 1.09, 70.5, 0, 120, 240),
         ("C", right), *_hydrogens(right, 1.0, 1.09, 70.5, 180, 300, 60),
-        *_far("H"),
     ]
 
 
@@ -166,6 +165,11 @@ METHANE = _tetrahedral("C", 1.09)
 SILANE = _tetrahedral("SI", 1.48)
 GERMANE = _tetrahedral("GE", 1.525)
 OXYGEN: Atoms = [("O", ORIGIN), ("O", (0.0, 0.0, 1.2075))]
+NITROGEN: Atoms = [("N", ORIGIN), ("N", (0.0, 0.0, 1.0977))]
+PEROXIDE: Atoms = [
+    ("H", (-0.17, 0.95, 0.0)), ("O", ORIGIN), ("O", (1.45, 0.0, 0.0)),
+    ("H", (1.62, -0.36, 0.88)),
+]
 
 # (published order, rejected order, molecule, surfaces)
 CASES: list[tuple[str, str, Atoms, list[str]]] = [
@@ -183,7 +187,8 @@ CASES: list[tuple[str, str, Atoms, list[str]]] = [
     ("H C H H H F", "C H H H H F",
      METHANE + _far("F"), ["ch4f-noso", "ch4f-so", "ch4f2006"]),
     ("H C H H H O", "C H H H H O",
-     METHANE + _far("O"), ["ch4o-2014", "ch4o01-2001"]),
+     METHANE + _far("O"),
+     ["ch4o-2014", "ch4o01-2001", "ch4o95-2001", "ch4o98-2001"]),
     ("H C H H H H", "C H H H H H",
      METHANE + _far("H"),
      ["ch52008", "ch5jg2", "ch5jg2001", "ch5jg2001x", "ch5jg2x", "ch5jj2",
@@ -205,21 +210,47 @@ CASES: list[tuple[str, str, Atoms, list[str]]] = [
     ("H N H H O H", "N H H H O H",
      _ammonia() + _far("O", "H", 0.97), ["nh3oh-2013"]),
     ("C H H H C H H H H", "C C H H H H H H H",
-     _ethane_and_hydrogen(), ["c2h7"]),
+     _ethane() + _far("H"), ["c2h7"]),
     ("H H N C H H H", "C H H H N H H",
      _methylamine(), ["ch3nh2"]),
     ("H F H F", "F F H H",
      _hydrogen_fluoride_dimer("H", "F"),
      ["f2h2s2-2001", "f2h2sqsbde2001"]),
     ("F H F H", "F F H H",
-     _hydrogen_fluoride_dimer("F", "H"), ["f2h2s2", "f2h2sqsbde"]),
+     _hydrogen_fluoride_dimer("F", "H"),
+     ["f2h2s2", "f2h2sqsbde", "bjkkl"]),
     ("O O N N", "N N O O",
      OXYGEN + _far("N", "N", 1.0977),
      ["n2o2-3a-mb-pip-meg2", "pes-n2o2-triplet-umn-v1"]),
+    ("O N N", "N N O",
+     NITROGEN + _far("O"),
+     [f"n2o-{state}-{fit}" for state in ("3ap", "3app")
+      for fit in ("mb-pip-meg2", "gpip")]
+     + ["pes-n2o-3ap-umn-v1", "pes-n2o-3app-umn-v1"]),
     ("O O N", "N O O",
      OXYGEN + _far("N"),
      [f"no2-{state}ap-{fit}" for state in "246"
       for fit in ("mb-pip-meg", "pip-nn")]),
+    ("H O O H", "H H O O", PEROXIDE, ["h2o2"]),
+    ("H CL CL", "CL CL H",
+     [("CL", ORIGIN), ("CL", (0.0, 0.0, 1.988))] + _far("H"),
+     ["hcl2lep", "hcl2lep2001"]),
+    ("H F F", "F F H",
+     [("F", ORIGIN), ("F", (0.0, 0.0, 1.418))] + _far("H"),
+     ["hf2eleps", "hf2eleps2001"]),
+    ("I H I", "I I H",
+     [("H", ORIGIN), ("I", (0.0, 0.0, 1.609))] + _far("I"),
+     ["ihielepsa", "ihielepsa2001", "ihielepsb", "ihielepsb2001"]),
+    ("C C H H H H H H F", "H H H H H H C C F",
+     _ethane() + _far("F"), ["c2h6f-rev2019"]),
+    ("C C H H H H H H CL", "H H H H H H C C CL",
+     _ethane() + _far("CL"), ["c2h6cl-rev2019"]),
+    ("C C H H H H H H H", "H H H H H H C C H",
+     _ethane() + _far("H"), ["c2h6h-rev2019"]),
+    ("C C H H H H H H O", "H H H H H H C C O",
+     _ethane() + _far("O"), ["c2h6o-v2020"]),
+    ("C C H H H H H H O H", "H H H H H H C C O H",
+     _ethane() + _far("O", "H", 0.97), ["c2h6oh-v2020"]),
     ("C C C C C C O H H H H H H", "C C C C C C H H H H H H O",
      _phenol("O", 1.36, 0.96, 109.0),
      ["phoh-aprp"]),
