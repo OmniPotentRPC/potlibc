@@ -44,6 +44,12 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `ch4f-so` uses its own parameters. It had read `CONST-noso` from
+  `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
+  millihartree away.
+- `h3dmbev` computes its damping factors before the first evaluation, and now
+  returns the same energies as `h3dmbe`. They had been 0.016 to 0.03 hartree too
+  high.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
@@ -234,6 +240,17 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `ch4o98` and `ch4o95-2001` return the same energy for every order of the
+  methane hydrogens. The deposited code depends on the handedness of that order
+  and gives two energies, 3.57 kcal/mol apart near the saddle point of CH4 + O.
+  The surfaces now use the handedness test of `ch4o98-2001`. The result differs
+  from the deposited code for left-handed orders, and where carbon has passed
+  through the plane of three hydrogens.
+- `ch4f-so` and `ch4f-noso` return the same energy for every order of the
+  methane hydrogens. The deposited code gives two energies, up to 0.12 kcal/mol
+  apart on the product side of CH4 + F. The surfaces now use the handedness test
+  of `ch4o98-2001`. The result differs from the deposited code for left-handed
+  orders, and where carbon has passed through the plane of three hydrogens.
 
 ## [0.2.2] - 2026-11-22
 

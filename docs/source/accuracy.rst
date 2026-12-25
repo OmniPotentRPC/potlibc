@@ -111,7 +111,7 @@ had to be corrected first.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
 at several geometries and fails when the energy is zero or never changes. One
-compares ten surfaces that read a parameter file with energies of the original
+compares 13 surfaces that set parameters at start-up with energies of the original
 Fortran. The third compares repaired surfaces with other references from outside
 their adapter: the output files that the deposit ships for its nickel surfaces,
 the POTLIB 2001 edition of the same surface, and the published barrier of
@@ -155,6 +155,27 @@ three lines later. Its energy in this band depends on what was in memory.
 Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
 agree with the slope of the energy. Outside the band nothing changes.
+
+``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
+methane hydrogens. Their out-of-plane bend needs three hydrogens in a
+right-handed order. The deposit swaps two of them by a fixed rule, which is
+right for only half of the 24 orders. Near the saddle point of CH4 + O the other
+half gives an energy that is 3.57 kcal/mol higher. The authors added a test of
+the handedness to ``ch4o98-2001`` in 1999, and potlibc uses that test. A
+right-handed order keeps its energy as long as carbon does not pass through the
+plane of three hydrogens.
+
+The hand changes when carbon passes through that plane, and the force on carbon
+jumps there. The jump is up to 0.02 hartree/bohr while the fourth hydrogen is 3
+to 5 bohr from the plane, and below 0.001 from 6 bohr on. The energy is
+continuous, and ``ch4o98-2001`` has the same jump. With carbon 0.3 bohr past the
+plane the energy is up to 4 kcal/mol lower than in the deposited code.
+
+``ch4f-so`` and ``ch4f-noso`` have the same fixed rule, and potlibc uses the same
+test there. The deposited energies of the two hands are up to 0.12 kcal/mol
+apart, on the product side of CH4 + F. Where carbon passes through the plane, the
+force on it jumps by less than 0.001 hartree/bohr, and with carbon 0.3 bohr past
+the plane the energy is up to 0.15 kcal/mol lower than in the deposited code.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------

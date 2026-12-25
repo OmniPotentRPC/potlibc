@@ -19170,7 +19170,7 @@
     },
     {
       "path": "src/CH4F/ch4f-noso.f",
-      "sha256": "a617d12bb120f4259cc321dbf107344c9c3d4e5a4245c2b8d90c43d35792e5cc",
+      "sha256": "84000a8e00d5c0a1242c986970de66771a4c2d4237ff51f7450241c9eca77c4f",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [
@@ -19201,7 +19201,8 @@
         "formula": "CH4F",
         "coordinates": "",
         "reference": "Espinosa-Garcia, J.; Corchado, J.C. J. Phys. Chem., 100 (1996) 16561",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, up to 0.12 kcal/mol apart on the product side. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by less than 0.001 hartree/bohr."
       },
       "atom_count": {
         "kind": "fixed",
@@ -19372,7 +19373,7 @@
     },
     {
       "path": "src/CH4F/ch4f-so.f",
-      "sha256": "971c2c46e5e2d616e552f91e294acdafd117e7b9900e5da784e0d925033d98a7",
+      "sha256": "93c55e75e16748190864d045ec44e9b36978b917760e7dc84aa2327eddba8a75",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [
@@ -19403,7 +19404,8 @@
         "formula": "CH4F",
         "coordinates": "",
         "reference": "Espinosa-Garcia, J.; Corchado, J.C. J. Phys. Chem., 100 (1996) 16561",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, up to 0.12 kcal/mol apart on the product side. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by less than 0.001 hartree/bohr."
       },
       "atom_count": {
         "kind": "fixed",
@@ -20273,7 +20275,7 @@
     },
     {
       "path": "src/CH4O/ch4o95-2001.f",
-      "sha256": "132a3f56f02e18978b9c5bbd2a367286e601e67d65923914accb9d30c83802d0",
+      "sha256": "3db79ae3b8e42b71b75f822231cdc9c173791ccd28d3dc2ff14db9192d64a445",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [],
@@ -20284,7 +20286,8 @@
         "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, 3.57 kcal/mol apart near the saddle point. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by up to 0.02 hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001."
       },
       "atom_count": {
         "kind": "fixed",
@@ -20607,7 +20610,7 @@
     },
     {
       "path": "src/CH4O/ch4o98.f",
-      "sha256": "80ca867ddf59958ed1061de0250f335945e427258430f36766434076a8dcf25e",
+      "sha256": "7b8111f36f0ea32b0ad0024714345fef4bbfecb65a5c53ca95fe5f71fbb1628b",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [],
@@ -20618,7 +20621,8 @@
         "formula": "CH4O",
         "coordinates": "",
         "reference": "J. C. Corchado, J. Espinosa-Garcia, O. Roberto-Neto, Y.-Y. Chuang, and D. G. Truhlar, J. Phys. Chem., Vol. 102, p. 4899, 1998.",
-        "dois": []
+        "dois": [],
+        "note": "The energy is the same for every order of the methane hydrogens. The deposited file gives two energies, one for each hand of that order, 3.57 kcal/mol apart near the saddle point. potlibc uses the handedness test of ch4o98-2001. The energies differ from those of the deposited file for the other hand, and where carbon has passed through the plane of three hydrogens. In that plane the force on carbon jumps by up to 0.02 hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001."
       },
       "atom_count": {
         "kind": "fixed",
@@ -35518,6 +35522,12 @@
         "signature": "ENTRY POT(RR,VPOTE1,NI,NSURF)"
       },
       "declarations": [
+        {
+          "kind": "subroutine",
+          "name": "PREPOT",
+          "arguments": [],
+          "signature": "SUBROUTINE PREPOT"
+        },
         {
           "kind": "entry",
           "name": "POT",
