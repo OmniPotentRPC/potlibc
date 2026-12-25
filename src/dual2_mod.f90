@@ -635,6 +635,30 @@ contains
     end if
   end function
 
+  ! (abs(x) + shift)**2. At x = 0 the zero subgradient of ABS drops the
+  ! curvature of x**2, so the source's own form loses it. The force there stays
+  ! the mean of the two sides, also where the shift gives the square a cusp.
+  elemental function square_of_shifted_abs(x, shift) result(z)
+    type(dual2), intent(in) :: x, shift
+    type(dual2) :: z
+    z = (abs_d(x) + shift)**2
+    if (x%re == 0.0_c_double) z%ab = z%ab + 2.0_c_double*x%a*x%b
+  end function
+
+  ! (abs(x) + abs(y))/2 for two torsions that a turn changes by opposite amounts.
+  ! At 0 and 180 degrees the zero subgradient, or signs that rounding chooses,
+  ! would lose that turn. There the derivatives are those of (x - y)/2.
+  elemental function mean_size_of_torsions(x, y) result(z)
+    type(dual2), intent(in) :: x, y
+    type(dual2) :: z
+    z = 0.5_c_double*(abs_d(x) + abs_d(y))
+    if (max(abs(sin(x%re)), abs(sin(y%re))) < 1.0e-8_c_double) then
+      z%a = 0.5_c_double*(x%a - y%a)
+      z%b = 0.5_c_double*(x%b - y%b)
+      z%ab = 0.5_c_double*(x%ab - y%ab)
+    end if
+  end function
+
   elemental function sin_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z

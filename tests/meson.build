@@ -283,6 +283,14 @@ test(
 )
 
 test(
+  'products of flat and straight molecules',
+  python,
+  args: [files('test_flat_products.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
   'kinks of straight bend angles',
   python,
   args: [files('test_bend_kinks.py')],

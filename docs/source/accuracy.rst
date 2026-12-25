@@ -107,6 +107,20 @@ derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
 
+Flat molecules
+--------------
+
+The ``phsch3`` surfaces and ``phsh-aprp`` have the square of the distance of a
+ring atom or substituent from the plane of its neighbours. Their sources take the
+distance from an absolute value, which has no derivative at a flat shape,
+although the square has one. potlibc computes the square directly, so that the
+Hessian-vector product keeps its curvature.
+
+``phsh-aprp`` has rest distances of up to 5e-5 angstrom instead of zero, so its
+forces jump slightly at a flat ring. At the fully flat molecule, the second
+derivative between the turn of the S-H bond and the folding of the ring does not
+exist. That element of the product, about 5e-4 hartree/bohr**2, has no meaning.
+
 Ground state of a diabatic matrix
 ---------------------------------
 

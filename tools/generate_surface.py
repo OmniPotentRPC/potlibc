@@ -1219,6 +1219,48 @@ def _repair_nickel_methane(text: str) -> str:
     return text
 
 
+# The energy has the square of a distance that is zero at a flat shape. ABS has no
+# derivative there, so the dual numbers would lose the curvature of the square.
+# Each entry is a pattern, its replacement and its number of matches.
+_OUT_OF_PLANE_DISTANCES = (
+    (
+        r"^([ \t]*)evalod = abs\((dot_product\(ril, eijxeik\)/sinjik)\)$",
+        r"\1evalod = \2", 1,
+    ),
+    (
+        r"^([ \t]*)ee = 0\.5d0\*k\*\(q-q0\)\*\*2\n[ \t]*gg = k\*\(q-q0\)$",
+        r"\1ee = 0.5d0*k*square_of_shifted_abs(q, -q0)\n\1gg = k*(abs(q)-q0)", 1,
+    ),
+)
+_THIOPHENOL_TORSION = (
+    (
+        r"^([ \t]*)qps\(2\) = 0\.5\*\(abs\((evalSP1\([^()]*\))\)\+[ \t]*"
+        r"(?:&[ \t]*\n)?[ \t]*abs\((evalSP1\([^()]*\))\)\)$",
+        r"\1qps(2) = mean_size_of_torsions(\2, &\n\1  \3)", 1,
+    ),
+)
+FLAT_SHAPES = {
+    **dict.fromkeys(
+        (
+            "phsch3-aprp", "phsch3-ia", "phsch3-ii", "phsch3-iii",
+            "phsch3-s-1-8", "phsch3-s-2-0", "phsch3-s-2-2", "phsch3-s-2-5",
+        ),
+        _OUT_OF_PLANE_DISTANCES,
+    ),
+    "phsh-aprp": _OUT_OF_PLANE_DISTANCES + _THIOPHENOL_TORSION,
+}
+
+
+def _keep_curvature_of_squares(text: str, surface_id: str) -> str:
+    for pattern, replacement, expected in FLAT_SHAPES.get(surface_id, ()):
+        text, count = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if count != expected:
+            raise ValueError(
+                f"{surface_id} has {count} matches for the square {pattern!r}"
+            )
+    return text
+
+
 def _mark_bend_kinks(text: str, surface_id: str) -> str:
     """Tell the arithmetic which angles set the energy of a bend.
 
@@ -1815,6 +1857,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         )
         if count != 1:
             raise ValueError("nah2-7l2001: POT11 changed")
+    real_source = _keep_curvature_of_squares(real_source, plan.record["id"])
     # The linear combinations of these surfaces read all entries of tables that
     # are set only in part, so the unset indexes point outside the array.
     real_source = re.sub(

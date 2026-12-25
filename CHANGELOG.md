@@ -289,6 +289,11 @@ All notable changes to potlibc are documented here. The format follows
   straight H-C-N. The bend curvature was off by up to 0.01. `nh3cn` now takes
   180 degrees as the rest angle of H-C-N, where its source rounds pi to
   3.1415926. This changes its energies by up to about 1e-8 hartree.
+- Hessian-vector products of `phsch3-*` and `phsh-aprp` at a flat ring equal the
+  differences of the forces. They were off by up to 0.07 hartree/bohr^2, because
+  the square of a distance that is zero at such a shape had lost its curvature.
+  `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
+  molecule.
 
 ## [0.2.2] - 2026-11-22
 

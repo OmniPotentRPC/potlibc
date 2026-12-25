@@ -121,6 +121,21 @@ program test_dual2
   z = real(x)
   call expect(z, -1.5d0, 1d0, 2d0, 3d0, "real keeps derivatives")
 
+  x = dual2(0d0, 1d0, -2d0, 3d0)
+  z = square_of_shifted_abs(x, dual2(0.5d0, 0d0, 0d0, 0d0))
+  call expect(z, 0.25d0, 0d0, 0d0, -4d0, "shifted square at zero")
+  x%re = -1d0
+  z = square_of_shifted_abs(x, dual2(0.5d0, 0d0, 0d0, 0d0))
+  call expect(z, 2.25d0, -3d0, 6d0, -13d0, "shifted square of a negative value")
+
+  x = dual2(0d0, 1d0, 2d0, 3d0)
+  z = mean_size_of_torsions(x, -x)
+  call expect(z, 0d0, 1d0, 2d0, 3d0, "torsion at the flat molecule")
+  x%re = 0.25d0
+  y = dual2(-0.75d0, 1d0, 1d0, 1d0)
+  z = mean_size_of_torsions(x, y)
+  call expect(z, 0.5d0, 0d0, 0.5d0, 1d0, "mean size of two torsions")
+
   x = dual2(1000d0, 0d0, 0d0, 0d0)
   z = exp(x)
   if (ieee_is_finite(z%re)) error stop "exp overflow primal hidden"
