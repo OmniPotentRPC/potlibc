@@ -262,6 +262,19 @@ All notable changes to potlibc are documented here. The format follows
   and Hessian-vector products follow. The two KBNN surfaces return
   `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
   bohr, where two states meet and the energy has no gradient.
+- The 30 surfaces whose files give a 2x2 diabatic matrix return their ground
+  state, the lowest eigenvalue of that matrix. They had returned its first
+  element U11, which describes the reactants. These are the LiFH, NaFH, NaH2,
+  `mch-*` and `mxh-*` surfaces, `yrh-der`, `brh2so`, `brh2so2001` and `brh2secd`.
+  Energies change most at the products: by up to 0.23 hartree for LiFH, 0.21 for
+  NaFH and the models, and 0.09 for NaH2. The reaction energy of
+  Li + HF -> LiF + H is now 0.006 hartree instead of 0.235 for `lifhj`. The BrH2
+  surfaces are now zero at Br + H2, as their sources state, and were 0.0056
+  hartree there. Forces and Hessian-vector products follow. Where the two states
+  meet, as in NaH2 with both hydrogens at the same distance from Na, the call
+  returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- A Hessian-vector product is no longer NaN when a source takes the square root
+  of a value below 1e-200, as the coupling of the `nah2-7` surfaces does.
 
 ## [0.2.2] - 2026-11-22
 

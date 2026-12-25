@@ -71,9 +71,21 @@ The deposited files of ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno`` and
 lowest eigenvalue of that matrix, with analytic first and second derivatives.
 This is the ground state, and exchanging two hydrogens does not change it.
 
+30 surfaces have a 2x2 matrix: those of LiFH, NaFH and NaH2, ``mch-*``,
+``mxh-*``, ``yrh-der``, ``brh2so``, ``brh2so2001`` and ``brh2secd``. potlibc
+returns the lowest eigenvalue here too. The first element U11 describes the
+reactants. At the products of the LiFH, NaFH and NaH2 surfaces it lies 0.08 to
+0.23 hartree above the ground state. The matrix of the BrH2 surfaces holds the
+spin-orbit coupling. The files of ``lifhd``, ``nah26-der`` and the ``nah2-7``
+surfaces also give the ground state, and it agrees with potlibc.
+
 Where the two lowest states meet, the energy has a kink and no gradient, and
 every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
 surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
+The NaH2 surfaces have one at some shapes with both hydrogens at the same
+distance from Na, and the ``mch-*`` surfaces along a line of bent shapes. States
+within 1e-11 hartree count as equal, so a crossing with a smaller coupling gives
+the same status.
 Next to it the forces are right, and the curvature grows as the inverse of the
 distance from the kink.
 
@@ -120,8 +132,8 @@ four geometries: bent shapes, separated fragments and, for three atoms, one long
 distance. The energies agree to a relative 1e-6, and the force along one
 direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
 its source writes constants in single precision. The test lists the deposits that
-had to be corrected first. The deposits of the four H3+ surfaces give a matrix,
-and its lowest eigenvalue is the reference.
+had to be corrected first. Where the deposit gives a diabatic matrix, its lowest
+eigenvalue is the reference.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
 at several geometries and fails when the energy is zero or never changes. One

@@ -46,15 +46,43 @@ except ImportError:
 
 PAIR_FAMILIES = {"3-XS", "3-1S"}
 DISTANCE_FAMILIES = {"3-1V", "3-2V"}
-# Surfaces whose source gives the elements of a diabatic matrix and no state.
-# NSURF counts the elements of the upper triangle by columns. The library
-# returns the lowest eigenvalue.
+# Surfaces whose source gives the elements of a diabatic matrix. NSURF counts the
+# elements of the upper triangle by columns. The library returns the lowest
+# eigenvalue.
 DIABATIC_STATES = {
     "h3pluskbnn": 3,
     "h3pluskbnnd": 3,
     "h3plusuno": 3,
     "h3plusunod": 3,
+    **dict.fromkeys(
+        (
+            "brh2secd", "brh2so", "brh2so2001", "lifhd", "lifhj", "lifhjs",
+            "mch-sb", "mch-sl", "mch-tl", "mch-wb", "mch-wl", "mxh-sbd",
+            "mxh-sld", "mxh-wld", "nafh1v", "nafh1v2001", "nafh2d", "nafh2v",
+            "nah2-7l", "nah2-7l2001", "nah2-7ld", "nah2-7s", "nah2-7s2001",
+            "nah2-7sd", "nah25f", "nah25f2001", "nah25g", "nah25g2001",
+            "nah26-der", "yrh-der",
+        ),
+        2,
+    ),
 }
+# The matrix of a POTLIB-2001 surface with two states. NASURF asks for both
+# diagonal elements and the coupling, and one call returns all three.
+COMMON_BLOCK_MATRIX = """\
+  type(dual2) :: cart(25,3),zero,distances(75),ground,excited(5),coupling(15)
+  integer :: nulbl(25),nflag(20),nasurf(6,6)
+  common /zusricm/ cart,zero,nulbl,nflag,nasurf
+  common /zpt1cm/ distances,ground
+  common /zpt4cm/ excited
+  common /zpt5cm/ coupling
+  cart(1:natoms,:)=coords
+  nasurf(1:2,1:2)=1
+  call zpot()
+  matrix(1,1)=ground
+  matrix(1,2)=coupling(1)
+  matrix(2,1)=coupling(1)
+  matrix(2,2)=excited(1)
+"""
 POTLIB_FAMILY = "POTLIB-2001"
 FIXED_SUFFIXES = {".f", ".F"}
 ACTIVE_CALL = r"(?im)^(?![c*!])([ \t]*call\s+{}\s*(?:\([^)]*\))?[^\n]*)$"
@@ -703,13 +731,15 @@ def _callable(record: dict[str, Any]) -> tuple[str, tuple[str, ...]]:
     ]
     by_name = {item["name"].lower(): item for item in declarations}
     preferred = {
-        "brh2so": "pot11",
         "bjkkl": "trbunk",
         "c2h7pot5": "c2h7pot",
     }.get(record["id"])
     if record["id"] == "oh2dim":
         # Sequence text in columns 73-80 hides ENTRY POT from the inventory.
         return "pot", ()
+    if record["id"] == "brh2so":
+        # The same text hides PREPOT and its ENTRY POT.
+        return "pot", ("r", "e", "nt", "nsurf")
     if record["path"].endswith("/no2-pipnn.f"):
         preferred = "evvdvdx"
     item = by_name.get(preferred) if preferred else record.get("entry")
@@ -822,8 +852,6 @@ def _plan(record: dict[str, Any], vendor: Path) -> SurfacePlan:
         strategy = "energy-gradient"
     elif entry_name == "evvdvdx":
         strategy = "no2-nn"
-    elif entry_name == "pot11":
-        strategy = "distance-pot11"
     elif entry_name == "trbunk":
         strategy = "four-body-trbunk"
     elif entry_name == "pot" and len(arguments) == 9:
@@ -1598,6 +1626,18 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         )
         if count != 1:
             raise ValueError("nah2-7l2001: POT11 changed")
+    if plan.record["id"] == "nah26-der":
+        # U22 of the deposit has these constants in single precision. That
+        # shifts it by up to 4e-9 hartree.
+        for name, value in (("una2p", "2.1037"), ("t20c6", "2.032")):
+            single = struct.unpack("f", struct.pack("f", float(value)))[0]
+            real_source, count = re.subn(
+                rf"(?i)\b{name}\s*/{re.escape(value)}/",
+                f"{name} /{single!r}d0/",
+                real_source,
+            )
+            if count != 1:
+                raise ValueError(f"nah26-der: the constant {name} changed")
     # The linear combinations of these surfaces read all entries of tables that
     # are set only in part, so the unset indexes point outside the array.
     real_source = re.sub(
@@ -1766,7 +1806,7 @@ def _diabatic_matrix(plan: SurfacePlan) -> str:
     if plan.record["id"] not in DIABATIC_STATES:
         return ""
     states = DIABATIC_STATES[plan.record["id"]]
-    return f"""\
+    heading = f"""\
 
 subroutine potlibc_generated_diabats(coords,matrix,natoms)
   use dual2_mod
@@ -1774,7 +1814,13 @@ subroutine potlibc_generated_diabats(coords,matrix,natoms)
   integer, intent(in) :: natoms
   type(dual2), intent(in) :: coords(natoms,3)
   type(dual2), intent(out) :: matrix({states},{states})
-  integer :: row,column,nsurf
+"""
+    if plan.strategy == "potlib-common":
+        return f"""\
+{heading}{COMMON_BLOCK_MATRIX}end subroutine potlibc_generated_diabats
+"""
+    return f"""\
+{heading}  integer :: row,column,nsurf
   interface
     function distance3(left,right) result(distance)
       use dual2_mod
@@ -1800,7 +1846,7 @@ end subroutine potlibc_generated_diabats
 
 
 def _initialization_name(plan: SurfacePlan) -> str | None:
-    if plan.record["id"] == "n4pes-l-imls-g2-v1":
+    if plan.record["id"] in {"n4pes-l-imls-g2-v1", "brh2so"}:
         return "prepot"
     if plan.record["id"] in {"h3pluskbnnd", "h3plusunod"}:
         return None
@@ -1817,7 +1863,7 @@ def _initialization_name(plan: SurfacePlan) -> str | None:
     name = next(
         (
             name
-            for name in ("prepot", "pes_init", "bjinit", "prepot11")
+            for name in ("prepot", "pes_init", "bjinit")
             if name in declarations
         ),
         None,
@@ -1910,7 +1956,6 @@ def _internal_distance_order(plan: SurfacePlan) -> tuple[tuple[int, int], ...] |
         if plan.strategy in {
             "pair-common",
             "distance-batch",
-            "distance-pot11",
         }:
             return ((1, 2), (2, 3), (1, 3))
         return None
@@ -2064,6 +2109,12 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   nder=0
   call zpot()
   value=pengygs"""
+    elif plan.record["id"] in DIABATIC_STATES:
+        states = DIABATIC_STATES[plan.record["id"]]
+        body = f"""\
+  type(dual2) :: matrix({states},{states})
+  call potlibc_generated_diabats(coords,matrix,natoms)
+  value=lowest_eigenvalue(matrix,maxval(abs(coords%a)),maxval(abs(coords%b)))"""
     elif plan.strategy == "potlib-common":
         body = """\
   integer, parameter :: maxatom=25,isurf=5,jsurf=15
@@ -2116,12 +2167,6 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   end do
   call {entry}()
   value=energy"""
-    elif plan.record["id"] in DIABATIC_STATES:
-        states = DIABATIC_STATES[plan.record["id"]]
-        body = f"""\
-  type(dual2) :: matrix({states},{states})
-  call potlibc_generated_diabats(coords,matrix,natoms)
-  value=lowest_eigenvalue(matrix,maxval(abs(coords%a)),maxval(abs(coords%b)))"""
     elif plan.strategy == "distance-batch":
         body = _distance_call(plan)
     elif plan.strategy == "section2-surf":
@@ -2276,14 +2321,6 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   xcart=transpose(coords)*{BOHR_TO_ANGSTROM}
   call zevvdvdx(xcart,value,vpes,dvdxa,dvdx,0)
   value=value/{EV_PER_HARTREE}"""
-    elif plan.strategy == "distance-pot11":
-        body = """\
-  type(dual2) :: r(1,3),energies(1)
-  r(1,1)=distance3(coords(1,:),coords(2,:))
-  r(1,2)=distance3(coords(2,:),coords(3,:))
-  r(1,3)=distance3(coords(1,:),coords(3,:))
-  call zpot11(r,energies,1)
-  value=energies(1)"""
     elif plan.strategy == "four-body-trbunk":
         # trbunk returns one coefficient of the angular expansion. Its phase
         # and normalization follow from the expansion that vcalc keeps in

@@ -177,7 +177,89 @@ _UNO_NOTE = _DIABATIC_ION_NOTE.format(
     crossing="The ground state meets no other state at equilateral shapes "
     "with a side from 0.4 to 30 bohr."
 )
+_STATES_MEET = (
+    " The two states meet {where}. The energy has a kink there and no gradient, "
+    "and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
+)
+_SODIUM_MEETS = _STATES_MEET.format(
+    where="at shapes with both hydrogens at the same distance from Na"
+)
+_MODEL_MEETS = _STATES_MEET.format(
+    where="along a line of bent shapes, by design of this model"
+)
+
+
+def _two_state_notes() -> dict[str, str]:
+    """Say what a surface with a 2x2 diabatic matrix returns.
+
+    Each row has the files, the height of U11 above the ground state in hartree
+    at the products, and what else there is to know.
+    """
+    # NSURF 4, or NFLAG(4) = 1 in the 2001 editions, selects the ground state.
+    own_state = {
+        "LiFH/LiFHd.f", "NaH2/nah26_der.f", "NaH2/nah2_7l.f", "NaH2/nah2_7ld.f",
+        "NaH2/nah2_7s.f", "NaH2/nah2_7sd.f", "NaH2/nah2_7l2001.f",
+        "NaH2/nah2_7s2001.f",
+    }
+    rows = (
+        (("LiFH/LiFHJ.f", "LiFH/LiFHJS.f"), "0.228", ""),
+        (("LiFH/LiFHd.f",), "0.222", ""),
+        (("NaFH/nafh1v.f", "NaFH/nafh1v2001.f"), "0.097", ""),
+        (("NaFH/nafh2d.f",), "0.212", ""),
+        (("NaFH/nafh2v.f",), "0.194", ""),
+        (("NaH2/nah25f.f", "NaH2/nah25f2001.f"), "0.08", _SODIUM_MEETS),
+        (("NaH2/nah25g.f", "NaH2/nah25g2001.f"), "0.088", _SODIUM_MEETS),
+        (("NaH2/nah26_der.f",), "0.078", _SODIUM_MEETS),
+        (
+            tuple(
+                f"NaH2/nah2_7{name}.f"
+                for name in ("l", "ld", "l2001", "s", "sd", "s2001")
+            ),
+            "0.088",
+            _SODIUM_MEETS,
+        ),
+        (
+            tuple(f"MCH/MCH_{name}.f" for name in ("SB", "SL", "TL", "WB", "WL")),
+            "0.212",
+            _MODEL_MEETS,
+        ),
+        (tuple(f"MXH/MXH_{name}.f" for name in ("SBd", "SLd", "WLd")), "0.212", ""),
+    )
+    notes = {}
+    for paths, height, crossing in rows:
+        for path in paths:
+            common = path.endswith("2001.f")
+            selected = "ENGYGS, ENGYIJ(1) and ENGYES(1)" if common else "NSURF 1, 2 and 3"
+            note = (
+                "potlibc returns the energy of the ground state: the lowest "
+                "eigenvalue of the 2x2 diabatic matrix. The deposited file gives "
+                f"its elements U11, U12 and U22 as {selected}. U11 describes the "
+                f"reactants. At the products it lies {height} hartree above the "
+                "ground state."
+            )
+            if path in own_state:
+                choice = "NFLAG(4) = 1" if common else "NSURF 4"
+                note += f" The file gives the same ground state for {choice}."
+            notes[path] = note + crossing
+    notes["YRH/yrh_der.f"] = (
+        "potlibc returns the energy of the ground state: the lowest eigenvalue "
+        "of the 2x2 diabatic matrix. The deposited file gives its elements U11, "
+        "U12 and U22 as NSURF 1, 2 and 3. U11 is the ground state in the "
+        "reactants and the products, and the states mix in between."
+    )
+    for path in ("BrH2/brh2secd.f", "BrH2/brh2so.f", "BrH2/brh2so2001.f"):
+        notes[path] = (
+            "potlibc returns the energy of the ground state with spin-orbit "
+            "coupling: the lowest eigenvalue of a 2x2 matrix. The deposited file "
+            "gives its elements U11, U12 and U22. The energy is zero with Br far "
+            "from H2, as the source states, and U11 is 0.0056 hartree there. "
+            "brh2sec has the surface without spin-orbit coupling."
+        )
+    return notes
+
+
 SURFACE_NOTES = {
+    **_two_state_notes(),
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
     "CH4F/ch4f-noso.f": _METHANE_HAND_FLUORINE_NOTE,
