@@ -121,7 +121,7 @@ endforeach
 
 potlibc = library(
   'potlibc',
-  ['src/potlibc.c', 'src/collinear.c'],
+  ['src/potlibc.c', 'src/collinear.c', 'src/aligned.c'],
   include_directories: potlibc_inc,
   c_args: [
     '-DPOTLIBC_BUILDING_LIBRARY',

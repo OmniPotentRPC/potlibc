@@ -6665,7 +6665,8 @@
         "formula": "BrH2",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-H) R(3) = R(Br-H)",
         "reference": "G. C. Lynch, D. G. Truhlar, F. B. Brown, and J.-g. Zhao J. Phys. Chem. 99, 207 (1995) G. C. Lynch, D. G. Truhlar, F. B. Brown, et. al. J. Phys. Chem. 99, 207-225 (1995) Analytic derivatives added, Yuri Volobuev, July-Aug 1998 Derivatives for pot11 are obtained using Adifor 2.1",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state with spin-orbit coupling: the lowest eigenvalue of a 2x2 matrix. The deposited file gives its elements U11, U12 and U22. The energy is zero with Br far from H2, as the source states, and U11 is 0.0056 hartree there. brh2sec has the surface without spin-orbit coupling."
       },
       "atom_count": {
         "kind": "fixed",
@@ -6807,7 +6808,8 @@
         "formula": "BrH2",
         "coordinates": "Internal, Definition: R(1) = R(Br-H) R(2) = R(H-H) R(3) = R(Br-H)",
         "reference": "G. C. Lynch, D. G. Truhlar, F. B. Brown, and J.-g. Zhao J. Phys. Chem. 99, 207 (1995)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state with spin-orbit coupling: the lowest eigenvalue of a 2x2 matrix. The deposited file gives its elements U11, U12 and U22. The energy is zero with Br far from H2, as the source states, and U11 is 0.0056 hartree there. brh2sec has the surface without spin-orbit coupling."
       },
       "atom_count": {
         "kind": "fixed",
@@ -6930,7 +6932,8 @@
         "formula": "BrH2",
         "coordinates": "",
         "reference": "G. C. Lynch, D. G. Truhlar, F. B. Brown, and J.-g. Zhao J. Phys. Chem. 99, 207 (1995) G. C. Lynch, D. G. Truhlar, F. B. Brown, et. al. to be published",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state with spin-orbit coupling: the lowest eigenvalue of a 2x2 matrix. The deposited file gives its elements U11, U12 and U22. The energy is zero with Br far from H2, as the source states, and U11 is 0.0056 hartree there. brh2sec has the surface without spin-orbit coupling."
       },
       "atom_count": {
         "kind": "fixed",
@@ -8026,7 +8029,8 @@
         "formula": "C2H6F",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia, J. C. Corchado, M. Garcia-Chamorro, and C. Rangel, Phys. Chem. Chem. Phys. 2018, 20, 19860 (original fit) J. Espinosa-Garcia, M. Garcia-Chamorro, J. C. Corchado, S. Bhowmick, and Y. V. Suleimanov, Phys. Chem. Chem. Phys. 2020, 22, 13790 (revised fit)",
-        "dois": []
+        "dois": [],
+        "note": "The C-H-F bend uses only the carbon and the hydrogen nearest to F. Where F is equally far from both carbons, the energy jumps, by up to 2.5 kcal/mol for shapes less than 60 kcal/mol above C2H6 + F, and potlibc returns POTLIBC_ERROR_DISCONTINUOUS. Where F is equally far from its two nearest hydrogens, the energy jumps if their C-H-F bends differ, with the same error. If they are the same, only the force jumps, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT for it."
       },
       "atom_count": {
         "kind": "fixed",
@@ -32697,7 +32701,8 @@
         "formula": "FH2",
         "coordinates": "R(1) = R(F-H) R(2) = R(H-H') R(3) = R(F-H')",
         "reference": "Unpublished, R. Steckler and D. G. Truhlar (1985).",
-        "dois": []
+        "dois": [],
+        "note": "The hydrogens are not equivalent. The Sato parameter of both H-F pairs uses the distance from F to the first hydrogen. Trading the hydrogens changes the energy by up to 1.8 kcal/mol for shapes less than 60 kcal/mol above the lowest energy. fh2n5 has no such change."
       },
       "atom_count": {
         "kind": "fixed",
@@ -32776,7 +32781,8 @@
         "formula": "FH2",
         "coordinates": "",
         "reference": "unpublished (See Steckler's comp index)",
-        "dois": []
+        "dois": [],
+        "note": "The hydrogens are not equivalent. The Sato parameter of both H-F pairs uses the distance from F to the first hydrogen. Trading the hydrogens changes the energy by up to 1.8 kcal/mol for shapes less than 60 kcal/mol above the lowest energy. fh2n5 has no such change."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36173,7 +36179,8 @@
         "formula": "",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "With H-Cl-H-H on a line and the centers of the H-H and H-Cl molecules close to each other, the long-range term of the deposited code makes the energy change in steps of up to 0.035 hartree."
       },
       "atom_count": {
         "kind": "fixed",
@@ -38380,7 +38387,8 @@
         "formula": "LiFH",
         "coordinates": "Internal, Definition: R(1) = R(Li-H) R(2) = R(H-F) R(3) = R(Li-F)",
         "reference": "A. W. Jasper, M. D. Hack, D. G. Truhlar, and P. Piecuch, J. Chem. Phys., Vol. 116, 8353 (2002). A. W. Jasper, M. D. Hack, D. G. Truhlar, and P. Piecuch, J. Chem. Phys., prepared for publication.",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.228 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -38535,7 +38543,8 @@
         "formula": "LiFH",
         "coordinates": "Internal, Definition: R(1) = R(Li-H) R(2) = R(H-F) R(3) = R(Li-F)",
         "reference": "A. W. Jasper, M. D. Hack, D. G. Truhlar, and P. Piecuch, J. Chem. Phys., Vol. 116, 8353 (2002). A. W. Jasper, M. D. Hack, D. G. Truhlar, and P. Piecuch, J. Chem. Phys., in preparation.",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.228 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -38668,7 +38677,8 @@
         "formula": "LiFH",
         "coordinates": "Internal, Definition: R(1) = R(Li-H) R(2) = R(H-F) R(3) = R(Li-F)",
         "reference": "A. W. Jasper, M. D. Hack, A. Chakraborty, D. G. Truhlar, and P. Piecuch, J. Chem. Phys. 115, 7945 (2001).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.222 hartree above the ground state. The file gives the same ground state for NSURF 4."
       },
       "atom_count": {
         "kind": "fixed",
@@ -38824,7 +38834,8 @@
         "formula": "MCH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "A. W. Jasper and D. G. Truhlar, J. Chem. Phys., submitted (2004).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state. The two states meet along a line of bent shapes, by design of this model. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -38999,7 +39010,8 @@
         "formula": "MCH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "A. W. Jasper and D. G. Truhlar, J. Chem. Phys., submitted (2004).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state. The two states meet along a line of bent shapes, by design of this model. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -39174,7 +39186,8 @@
         "formula": "MCH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "A. W. Jasper and D. G. Truhlar, J. Chem. Phys., submitted (2004).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state. The two states meet along a line of bent shapes, by design of this model. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -39349,7 +39362,8 @@
         "formula": "MCH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "A. W. Jasper and D. G. Truhlar, J. Chem. Phys., submitted (2004).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state. The two states meet along a line of bent shapes, by design of this model. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -39524,7 +39538,8 @@
         "formula": "MCH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "A. W. Jasper and D. G. Truhlar, J. Chem. Phys., submitted (2004).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state. The two states meet along a line of bent shapes, by design of this model. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -39699,7 +39714,8 @@
         "formula": "MXH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "Y. L. Volobuev, M. D. Hack, M. S. Topaler, and D. G. Truhlar, J. Chem. Phys. 112 9716 (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -39875,7 +39891,8 @@
         "formula": "MXH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "Y. L. Volobuev, M. D. Hack, M. S. Topaler, and D. G. Truhlar, J. Chem. Phys. 112 9716 (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -40051,7 +40068,8 @@
         "formula": "MXH",
         "coordinates": "Internal, Definition: R(1) = R(M-H) R(2) = R(H-X) R(3) = R(M-X))",
         "reference": "Y. L. Volobuev, M. D. Hack, M. S. Topaler, and D. G. Truhlar, J. Chem. Phys. 112 9716 (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44741,7 +44759,8 @@
         "formula": "NaFH",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-F) R(3) = R(Na-F)",
         "reference": "Unpublished, M. S. Topaler and D. G. Truhlar",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.097 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -44875,7 +44894,8 @@
         "formula": "NaFH",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as ENGYGS, ENGYIJ(1) and ENGYES(1). U11 describes the reactants. At the products it lies 0.097 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45003,7 +45023,8 @@
         "formula": "NaFH",
         "coordinates": "R(1) = R(Na-H) R(2) = R(H-F) R(3) = R(Na-F)",
         "reference": "A. W. Jasper, M. D. Hack, A. Chakraborty, D. G. Truhlar, and P. Piecuch, J. Chem. Phys. 115, 7945 (2001).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.212 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45184,7 +45205,8 @@
         "formula": "NaFH",
         "coordinates": "R(1) = R(Na-H) R(2) = R(H-F) R(3) = R(Na-F)",
         "reference": "M.S. Topaler, D.G. Truhlar, X.Y. Chang, P. Piecuch, and J.C. Polanyi, J. Chem. Phys. 108, 5349 (1998).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.194 hartree above the ground state."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45330,7 +45352,8 @@
         "formula": "NaH2",
         "coordinates": "R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H')",
         "reference": "P. Halvick and D. G. Truhlar, J. Chem. Phys. 96, 2895 (1992); E 100, 4718 (1994)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.08 hartree above the ground state. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45461,7 +45484,8 @@
         "formula": "NaH2",
         "coordinates": "",
         "reference": "P. Halvick and D. G. Truhlar, J. Chem. Phys. 96, 2895 (1992); E 100, 4718 (1994)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as ENGYGS, ENGYIJ(1) and ENGYES(1). U11 describes the reactants. At the products it lies 0.08 hartree above the ground state. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45583,7 +45607,8 @@
         "formula": "NaH2",
         "coordinates": "R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H')",
         "reference": "P. Halvick and D. G. Truhlar, J. Chem. Phys. 96, 2895 (1992); E 100, 4718 (1994)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45714,7 +45739,8 @@
         "formula": "NaH2",
         "coordinates": "",
         "reference": "P. Halvick and D. G. Truhlar, J. Chem. Phys. 96, 2895 (1992); E 100, 4718 (1994)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as ENGYGS, ENGYIJ(1) and ENGYES(1). U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45836,7 +45862,8 @@
         "formula": "NaH2",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H') The final version of surface 6, completed on 9/24/98 This version contains derivatives, to be used with trajectory and other codes . . . It is based on version 5g of the NaH2 potential, in turn based on 5f.",
         "reference": "M. D. Hack and D. G. Truhlar, J. Chem. Phys. 112, 9716 (2000) P. Halvick and D. G. Truhlar, J. Chem. Phys. 96,2895 (1992). The \"zero\" of energy occurs when the Na atom is \"infinitely\" far from the H2 diatom and the H2 diatom is at its equilibrium geometry.",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.078 hartree above the ground state. The file gives the same ground state for NSURF 4. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45992,7 +46019,8 @@
         "formula": "NaH2",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H') This is NaH2 potential matrix 7l, finalized on 5/17/99 This version contains long range forces. The potential is called by first issuing a call to PREPOT which initializes all surfaces. The potential is called by calling POT with the parameters r, e, nt, nsurf. r(nt,3) and ei(nt) are double precision arrays of dimension nt which is an integer representing the number of geometries input. The integer nsurf selects the desired surface. nsurf=1 is the lower diabatic surface, nsurf=2 is the coupling surface, nsurf=3 is the upper diabatic surface, nsurf = 4 selects the lower adiabatic surface, and nsurf = 5 selects the upper adiabatic surface",
         "reference": "Unpublished, M. D. Hack and D. G. Truhlar (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NSURF 4. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46125,7 +46153,8 @@
         "formula": "NaH2",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as ENGYGS, ENGYIJ(1) and ENGYES(1). U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NFLAG(4) = 1. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46247,7 +46276,8 @@
         "formula": "NaH2",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H')",
         "reference": "Unpublished, M. D. Hack and D. G. Truhlar (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NSURF 4. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46403,7 +46433,8 @@
         "formula": "NaH2",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H')",
         "reference": "Unpublished, M. D. Hack and D. G. Truhlar (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NSURF 4. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46536,7 +46567,8 @@
         "formula": "NaH2",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as ENGYGS, ENGYIJ(1) and ENGYES(1). U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NFLAG(4) = 1. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46658,7 +46690,8 @@
         "formula": "NaH2",
         "coordinates": "Internal, Definition: R(1) = R(Na-H) R(2) = R(H-H') R(3) = R(Na-H')",
         "reference": "Unpublished, M. D. Hack and D. G. Truhlar (2000).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 describes the reactants. At the products it lies 0.088 hartree above the ground state. The file gives the same ground state for NSURF 4. The two states meet at shapes with both hydrogens at the same distance from Na. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -46825,7 +46858,7 @@
         "coordinates": "",
         "reference": "S.E. Wonchoba and D.G. Truhlar, J. Phys. Chem. B 102, 6842 (1998). This version of the potential energy surface was provided to POTLIB by Yao-Yuan Chuang (Nov. 8, 2007).",
         "dois": [],
-        "note": "The energy jumps when carbon crosses z = 0, the plane of the top nickel layer. The bend term uses a surface point at z = 0 above or below carbon, and its angle changes from t to 180 - t degrees there. With carbon at z = 0 the deposited file gives NaN and potlibc returns POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in compact CH4 far from the metal, both return an energy. The deposited energy also depends on the order of the hydrogens, by 0.83 kcal/mol at the authors' along-surface saddle point. potlibc gives the bend term the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol far from the metal and by 0.04 kcal/mol adsorbed."
+        "note": "The energy jumps when carbon crosses z = 0, the plane of the top nickel layer. The bend term uses a surface point at z = 0 above or below carbon, and its angle changes from t to 180 - t degrees there. With carbon at z = 0 the deposited file gives NaN and potlibc returns POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in compact CH4 far from the metal, both return an energy. The deposited energy also depends on the order of the hydrogens, by 0.83 kcal/mol at the authors' along-surface saddle point. potlibc gives the bend term the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol far from the metal and by 0.04 kcal/mol adsorbed. The deposited energy of free CH4 also has steps of 9.9 kcal/mol with carbon 16.7 and 18.7 bohr above the nickel. DISTA gives an atom a distance of 200 bohr from the surface when its electron density is zero, and 20 bohr when it is tiny. potlibc replaces these six constants, R(MAPB2(KC,1)) to R(MAPB2(KC,5)) = 200.0, by 20.0, which removes the steps."
       },
       "atom_count": {
         "kind": "fixed",
@@ -51349,7 +51382,8 @@
         "formula": "YRH",
         "coordinates": "Internal, Definition: R(1) = R(Y-R) R(2) = R(R-H) R(3) = R(H-Y)",
         "reference": "A. W. Jasper, M. D. Hack, and D. G. Truhlar, J. Chem. Phys., Vol. 115, p. 1804, 2001.",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 2x2 diabatic matrix. The deposited file gives its elements U11, U12 and U22 as NSURF 1, 2 and 3. U11 is the ground state in the reactants and the products, and the states mix in between."
       },
       "atom_count": {
         "kind": "fixed",
@@ -51804,7 +51838,7 @@
         "coordinates": "",
         "reference": "",
         "dois": [],
-        "note": "The energy of the deposit has small steps. With H-O-H straight an arbitrarily small bend changes it by up to 3e-4 hartree, because the spin-orbit term takes a torsion that is undefined there. Where the two H-F distances are equal it can change by up to 2e-5 hartree, because the term treats the closer hydrogen differently. Trading the hydrogens changes the energy by up to 1e-4 hartree."
+        "note": "The energy of the deposit has small steps. Its spin-orbit term takes a torsion that is undefined where H-O-H is straight, where F is in line with one H and the centre of mass of O and the other H, and near the products where O-H or H-F is in line with the centres of mass of both. An arbitrarily small bend there changes the energy by up to 3.4e-4 hartree. potlibc returns no energy at such a shape but POTLIBC_ERROR_DISCONTINUOUS. Where the two H-F distances are equal the energy can change by up to 4e-5 hartree, because the term treats the closer hydrogen differently. potlibc returns the deposited energy there, and a force only where both sides give the same. Trading the hydrogens changes the energy by up to 1e-4 hartree."
       },
       "atom_count": {
         "kind": "fixed",
@@ -58096,7 +58130,8 @@
         "reference": "Z. Varga, Y. Shu, J. Ning, D. G. Truhlar, \"Diabatic potential energy surfaces and semiclassical multi-state dynamics for fourteen coupled 3A' states of O3\" Electron. Struct. 2022, 4, 047002. DOI 10.1088/2516-1075/ac94ac ***********************************************************************",
         "dois": [
           "10.1088/2516-1075/ac94ac"
-        ]
+        ],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 2.9 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",
@@ -58454,7 +58489,8 @@
         "formula": "O3",
         "coordinates": "",
         "reference": "F. Badichi Akher, Y. Shu, Z. Varga, S. Bhaumik, D. G. Truhlar, \"Activation function for constraining the behavior of a neural network potential with a lower-level potential\", in preparation ***********************************************************************",
-        "dois": []
+        "dois": [],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 4.5 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",
@@ -61324,7 +61360,8 @@
         "formula": "O3",
         "coordinates": "",
         "reference": "F. Badichi Akher, Y. Shu, Z. Varga, D. G. Truhlar, \"Semiclassical multi-state dynamics for six coupled 5A' states of O3\", in preparation ***********************************************************************",
-        "dois": []
+        "dois": [],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 4.9 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",

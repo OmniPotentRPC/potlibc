@@ -31,8 +31,9 @@ supplies the directional derivative of that gradient. This computes
 Three-atom surfaces need one more step. Their sources often branch where the
 atoms lie on a line, and the mixed lane then lacks the curvature of the skipped
 term. ``src/collinear.c`` checks that curvature against the slope of the
-analytic gradient and corrects it, so no surface needs its own repair. See
-:doc:`accuracy`.
+analytic gradient and corrects it, so no surface needs its own repair.
+``src/aligned.c`` does the same for larger surfaces with three atoms on a line or
+four in a plane. See :doc:`accuracy`.
 
 Kinks of bend energies
 ----------------------
@@ -95,10 +96,14 @@ snapshot, so an interrupted evaluation leaves nothing behind.
 
 The same path reports a geometry at which a deposited energy jumps. The
 generator adds a call to ``potlibc_discontinuous`` there, and the public
-function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. ``ch5j1`` and
-``ch5j2`` pick a hydrogen by its distance from carbon. Where two are equally far,
-the adapter evaluates both choices, and ``src/kink.c`` decides whether their
-energies jump, their derivatives differ, or both agree.
+function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. For a plane of three
+atoms in line and for a torsion without a value, the generator adds
+``plane_at_line`` and ``no_torsion``, and ``src/kink.c`` decides whether the
+energy jumps.
+
+``ch5j1`` and ``ch5j2`` pick a hydrogen by its distance from carbon. Where two
+are equally far, the adapter evaluates both choices, and ``src/kink.c`` decides
+whether their energies jump, their derivatives differ, or both agree.
 
 Shared libraries and COMMON blocks
 ----------------------------------

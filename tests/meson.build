@@ -11,7 +11,8 @@ test_env.set(
 
 dual_edge_test = executable(
   'test-dual2',
-  ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c'],
+  ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c',
+   '../src/plugin_state.c'],
   dependencies: lapack,
 )
 test('dual intrinsic edge cases', dual_edge_test)
@@ -45,7 +46,8 @@ test('ch52008 gradient jet finite-difference oracle', jet_differences_test, env:
 
 jet3_powers_test = executable(
   'test-jet3-powers',
-  ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c'],
+  ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c',
+   '../src/plugin_state.c'],
 )
 test('jet3 integer powers at zero', jet3_powers_test)
 
@@ -222,6 +224,13 @@ test(
 )
 
 test(
+  'ground states of surfaces with two states',
+  python,
+  args: [files('test_two_states.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],
@@ -248,6 +257,7 @@ test(
   python,
   args: [files('test_reference_energies.py'), vendor],
   env: test_env,
+  timeout: 120,
 )
 
 test(
@@ -299,6 +309,36 @@ test(
 )
 
 test(
+  'energy jumps of atoms in line',
+  python,
+  args: [files('test_energy_jumps.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
+  'equally near atoms of c2h6f-rev2019',
+  python,
+  args: [files('test_nearest_atoms.py')],
+  env: test_env,
+)
+
+test(
+  'DIM-3C surfaces next to a line',
+  python,
+  args: [files('test_dim3c_line.py')],
+  env: test_env,
+)
+
+test(
+  'products of larger surfaces at aligned atoms',
+  python,
+  args: [files('test_aligned_products.py')],
+  env: test_env,
+  timeout: 900,
+)
+
+test(
   'energy jumps at equal distances',
   python,
   args: [files('test_equal_distances.py')],
@@ -308,7 +348,8 @@ test(
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
-    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c'],
+    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c',
+     '../src/aligned.c'],
     include_directories: potlibc_inc,
     c_args: [
       '-fsanitize=thread',

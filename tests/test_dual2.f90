@@ -11,6 +11,10 @@ program test_dual2
   z = sqrt(x)
   call expect(z, 0d0, 0d0, 0d0, 0d0, "sqrt zero subgradient")
 
+  ! The cube of this root is zero.
+  z = sqrt(scale(1d0, -800)*dual2(1d0, 2d0, 3d0, 4d0))*scale(1d0, 400)
+  call expect(z, 1d0, 1d0, 1.5d0, 0.5d0, "sqrt of a tiny value")
+
   x = dual2(-0d0, 1d0, -2d0, 3d0)
   z = abs(x)
   call expect(z, 0d0, 0d0, 0d0, 0d0, "abs signed-zero subgradient")

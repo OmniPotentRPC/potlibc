@@ -208,12 +208,17 @@ CASES = {
 # pes-h3cl joins energies that are tabulated to eight decimals with splines, so
 # its third derivatives jump.
 TOLERANCES = {"pes-h3cl": (1.0e-5, 1.0e-2)}
+# The ground state of nafh2d bends where its two states come close, and the error
+# of the differences at the usual step is 1.3e-9. It falls 16 times for half of
+# the step.
+STEPS = {"nafh2d": 1.0e-3}
 
 
 class Surface:
     def __init__(self, api: ctypes.CDLL, name: str) -> None:
         self.api = api
         self.name = name
+        self.step = STEPS.get(name, STEP)
         self.handle = ctypes.c_void_p()
         if api.potlibc_create(name.encode(), ctypes.byref(self.handle)):
             raise SystemExit(f"{name}: cannot create a handle")
@@ -241,9 +246,9 @@ class Surface:
         total = 0.0
         for steps, weight in WEIGHTS.items():
             moved = list(x)
-            moved[axis] += steps * STEP
+            moved[axis] += steps * self.step
             total += weight * self.evaluate(moved)[0]
-        return total / STEP
+        return total / self.step
 
 
 def largest_error(left: list[float], right: list[float]) -> float:
@@ -265,9 +270,9 @@ def check(surface: Surface, x: list[float], deposited: float | None) -> float:
         raise SystemExit(f"{label}: forces differ from the energy by {error:.3e}")
     expected = [0.0] * len(x)
     for steps, weight in WEIGHTS.items():
-        moved = [a + steps * STEP * b for a, b in zip(x, direction)]
+        moved = [a + steps * surface.step * b for a, b in zip(x, direction)]
         for axis in axes:
-            expected[axis] += weight * surface.slope(moved, axis) / STEP
+            expected[axis] += weight * surface.slope(moved, axis) / surface.step
     error = largest_error(surface.product(x, direction), expected)
     if error > product_tolerance:
         raise SystemExit(f"{label}: product differs from the energy by {error:.3e}")
