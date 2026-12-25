@@ -26,6 +26,16 @@ deposit has 4.09, although the comment just above that line and
 `f2h2s2.f`, which holds the same surface, both have 4.9. With 4.9 the
 two files agree.
 
+`ch5jg2008.f` tests hydrogens 2, 3 and 4 for the handedness of methane.
+The deposit tests hydrogens 3, 4 and 5. That test came with a correction
+of 9/8/2011 to `ch5jg2.f` and `ch5jg2001.f`, which number carbon second
+and list the hydrogens as 3, 4, 5, 1. `ch5jg2008.f` numbers carbon first
+and lists them as 2, 3, 4, 5. There the same test gives the wrong hand
+for every shape with carbon inside the four hydrogens, so it swaps two
+hydrogens that were in order and keeps those that were not. With the
+right three, the file agrees with `ch5jg2001.f`, and the saddle point
+that its own header lists is a stationary point.
+
 The checked-in hashes below record these local corrections.
 
 | Repository path | SHA-256 |
@@ -239,7 +249,7 @@ The checked-in hashes below record these local corrections.
 | `upstream/potlib2023/src/CH5/ch5jg2.f` | `518721f109906b7328e98ac58fced8906d5fda4ab69a3cbb81b470445eb06c38` |
 | `upstream/potlib2023/src/CH5/ch5jg2001.f` | `7f881639640e01dd6d8d05752cca32ae2c38cf7394c3f111e4d00f5f80f04bc2` |
 | `upstream/potlib2023/src/CH5/ch5jg2001X.f` | `c24db2f4f90715bdb1294968a89acf9c2fb1791564a3f291c3430700bff4e5df` |
-| `upstream/potlib2023/src/CH5/ch5jg2008.f` | `28dcf3989050556a2c4f6d2981a9fd77a89b8d697dee2d144a3f19d1540f80df` |
+| `upstream/potlib2023/src/CH5/ch5jg2008.f` | `8abc8ca1225b1365c6199b27e89c7a1674ae2f0b33fde7e5e5b16befba1cf06f` |
 | `upstream/potlib2023/src/CH5/ch5jg2008X.f` | `c5abffe93ae8f99d8c7fa92c4d4a13815aa8edd8f5ca6d4e1e1fb979a6cf9796` |
 | `upstream/potlib2023/src/CH5/ch5jg2X.f` | `a3cbb1cdf2dc5a4bc05151fe9f2eac070269cb213f94b7b69658e1f5f73d5c39` |
 | `upstream/potlib2023/src/CH5/ch5jgX.f` | `a4d51c997afaffc2b81188c0b925371eabda79390b1dd009f2c0a42b75a1c9b3` |

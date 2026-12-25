@@ -1780,8 +1780,8 @@ C
 ! To get around this problem we merely call the code with the order of the H atoms forced to conform to a right handed set,
 ! reordering if needed
 
-! xcall is an array of cartesian coordinates where the carbon is the second atom and the 4 symmetrically equivalent methane H atoms 
-! are in positions 1, 3, 4, and 5.  The 6th atom is the isolated H atom that exists in the H + CH4 asymptotic limit.
+! xcall is an array of cartesian coordinates where the carbon is the first atom and the 4 symmetrically equivalent methane H atoms 
+! are in positions 2, 3, 4, and 5.  The 6th atom is the isolated H atom that exists in the H + CH4 asymptotic limit.
 
          implicit none
          integer :: i,j,ii,nn
@@ -1792,9 +1792,9 @@ C
          lswap=.false.
 
          do i=1,3
-         a(i)=xcall(3,i)-xcall(1,i)
-         b(i)=xcall(4,i)-xcall(1,i)
-         c(i)=xcall(5,i)-xcall(1,i)
+         a(i)=xcall(2,i)-xcall(1,i)
+         b(i)=xcall(3,i)-xcall(1,i)
+         c(i)=xcall(4,i)-xcall(1,i)
          enddo
 
          call acrossb(b,c,bxc)

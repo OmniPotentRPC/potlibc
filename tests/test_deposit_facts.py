@@ -42,7 +42,8 @@ PRINTED_ENERGIES = {
 # Surfaces of the same system and author agree at the saddle point only when
 # every hydrogen is in its place: the fit depends on the handedness.
 SAME_ENERGY = [
-    ["ch5jg2", "ch5jg2001", "ch5jg2001x", "ch5jg2x", "ch5jgx", "ch5jg2008x"],
+    ["ch5jg2", "ch5jg2001", "ch5jg2001x", "ch5jg2x", "ch5jgx", "ch5jg2008",
+     "ch5jg2008x"],
     ["ih2rmc1d", "ih2rmc3d", "ih2rmc1d2001", "ih2rmc3d2001"],
     ["f2h2s2", "f2h2s2-2001"],
     ["f2h2sqsbde", "f2h2sqsbde2001"],
@@ -50,6 +51,7 @@ SAME_ENERGY = [
 # Largest force in hartree/bohr at a point that is stationary on the surface.
 STATIONARY = {
     "ch5jg2001": 2.0e-5,
+    "ch5jg2008": 2.0e-5,
     "ch5jg2008x": 2.0e-5,
     "ih2rmc3d": 1.0e-6,
     "h2o2": 1.0e-5,

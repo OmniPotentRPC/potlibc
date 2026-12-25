@@ -32,6 +32,12 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `ch5jg2008` returns the energies and forces of the Jordan-Gilbert surface, the
+  same as `ch5jg2001`. The deposited `ch5jg2008.f` tests the wrong three
+  hydrogens for the handedness of methane and then swaps two that were in order.
+  This raised the H + CH4 saddle point of its own header by 2.32 kcal/mol and
+  left a force of 9e-3 hartree/bohr there. The result now differs from the
+  deposited code; `PROVENANCE.md` gives the correction.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
