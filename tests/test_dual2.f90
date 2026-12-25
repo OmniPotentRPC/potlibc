@@ -182,6 +182,7 @@ program test_dual2
   z = acos(dual2(1d0+1d-10, 0d0, 0d0, 0d0))
   if (.not. ieee_is_nan(z%re)) error stop "a wrong cosine has an angle"
   call test_line_limits()
+  call test_half_turns()
 
 contains
 
@@ -216,6 +217,43 @@ contains
       abs(abs(found(4)-found(3))-acos(-1d0)) > 1d-12 .or. &
       abs(found(3)-found(1)) < 0.1d0) error stop "the ways off a line agree"
   end subroutine test_line_limits
+
+  ! Torsions of 180 degrees must take the sign that the adapter asks for, and keep
+  ! their derivatives. No other torsion may change.
+  subroutine test_half_turns()
+    type(dual2) :: x(12), angle
+    double precision :: pi, last(3, 3)
+    integer :: signs, shape
+
+    pi = acos(-1d0)
+    x = dual2(0d0, 0d0, 0d0, 0d0)
+    x%re = [1d0, 1d0, 0d0, 0d0, 0d0, 0d0, 0d0, 0d0, 2d0, 0d0, 0d0, 0d0]
+    ! A torsion of zero, one next to 180 degrees, and three atoms in line.
+    last(:, 1) = [1d0, 1d0, 3d0]
+    last(:, 2) = [-1d0, -1d0-1d-12, 3d0]
+    last(:, 3) = [0d0, 0d0, 3d0]
+    do shape = 1, 3
+      x(10:12)%re = last(:, shape)
+      angle = dual2(3d0, 1d0, 2d0, 3d0)
+      if (torsion_at_half_turn(angle, x) .or. half_turns /= 0) &
+        error stop "a torsion that is not 180 degrees was counted"
+      call expect(angle, 3d0, 1d0, 2d0, 3d0, "torsion that is not 180 degrees")
+    end do
+    x(10:12)%re = [-1d0, -1d0, 3d0]
+    do signs = 0, 3
+      half_turns = 0
+      turn_signs = signs
+      angle = dual2(-pi, 1d0, 2d0, 3d0)
+      if (.not. torsion_at_half_turn(angle, x)) error stop "no torsion of 180 degrees"
+      call expect(angle, merge(-pi, pi, btest(signs, 0)), 1d0, 2d0, 3d0, "first turn")
+      angle = dual2(pi, 1d0, 2d0, 3d0)
+      if (.not. torsion_at_half_turn(angle, x)) error stop "no torsion of 180 degrees"
+      call expect(angle, merge(-pi, pi, btest(signs, 1)), 1d0, 2d0, 3d0, "second turn")
+      if (half_turns /= 2) error stop "a torsion of 180 degrees was not counted"
+    end do
+    half_turns = 0
+    turn_signs = 0
+  end subroutine test_half_turns
 
   subroutine expect_near(value, re, a, b, ab, label)
     type(dual2), intent(in) :: value

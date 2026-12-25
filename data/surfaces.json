@@ -51838,7 +51838,7 @@
         "coordinates": "",
         "reference": "",
         "dois": [],
-        "note": "The energy of the deposit has small steps. Its spin-orbit term takes a torsion that is undefined where H-O-H is straight, where F is in line with one H and the centre of mass of O and the other H, and near the products where O-H or H-F is in line with the centres of mass of both. An arbitrarily small bend there changes the energy by up to 3.4e-4 hartree. potlibc returns no energy at such a shape but POTLIBC_ERROR_DISCONTINUOUS. Where the two H-F distances are equal the energy can change by up to 4e-5 hartree, because the term treats the closer hydrogen differently. potlibc returns the deposited energy there, and a force only where both sides give the same. Trading the hydrogens changes the energy by up to 1e-4 hartree."
+        "note": "The energy of the deposit has small steps. Its spin-orbit term takes a torsion that is undefined where H-O-H is straight, where F is in line with one H and the centre of mass of O and the other H, and near the products where O-H or H-F is in line with the centres of mass of both. An arbitrarily small bend there changes the energy by up to 3.4e-4 hartree. potlibc returns no energy at such a shape but POTLIBC_ERROR_DISCONTINUOUS. Where the two H-F distances are equal the energy can change by up to 4e-5 hartree, because the term treats the closer hydrogen differently. potlibc returns the same error there if the energies of both sides differ, and a force only where both sides give the same. Trading the hydrogens changes the energy by up to 1e-4 hartree."
       },
       "atom_count": {
         "kind": "fixed",

@@ -24,6 +24,9 @@ module dual2_mod
   ! has ten of them at this angle, in rad. Below it the next routines take the
   ! sine from the cross product, which keeps all.
   real(c_double), parameter :: near_line = 1d-3
+  ! `half_turns` counts the torsions of exactly 180 degrees that the source uses as
+  ! a number. Bit k-1 of `turn_signs` tells whether the k-th one is -180 instead.
+  integer :: half_turns = 0, turn_signs = 0
   private :: way_off_line, cross_r, cross_d, sine_r, rounded_cosine, near_line, no_slope
 
   interface assignment(=)
@@ -112,7 +115,7 @@ module dual2_mod
     module procedure straight_bend_ddrr
   end interface
   interface between_branches
-    module procedure between_branches_ddr
+    module procedure between_branches_ddrr
   end interface
   interface tilt_at_kink
     module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
@@ -128,9 +131,14 @@ module dual2_mod
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
-    pure integer(c_int) function potlibc_branch_kind(gap, width) bind(c)
+    pure integer(c_int) function potlibc_branch_kind(step, hartree, gap, width) &
+      bind(c)
       import c_double, c_int
-      real(c_double), value :: gap, width
+      real(c_double), value :: step, hartree, gap, width
+    end function
+    pure integer(c_int) function potlibc_half_turn(first, axis, last) bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: first(3), axis(3), last(3)
     end function
     pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
@@ -859,18 +867,20 @@ contains
     end if
   end function
 
-  ! The value where a surface changes from one branch to another. It has the
+  ! The value where a surface changes from one branch to another. The energy jumps
+  ! if theirs differ. `hartree` is one hartree in their unit. The value has the
   ! derivatives of both, if they agree within the width.
-  elemental function between_branches_ddr(chosen, other, width) result(z)
+  function between_branches_ddrr(chosen, other, hartree, width) result(z)
     type(dual2), intent(in) :: chosen, other
-    real(c_double), intent(in) :: width
+    real(c_double), intent(in) :: hartree, width
     type(dual2) :: z
     integer(c_int) :: kind
     z = chosen
-    kind = potlibc_branch_kind(max(abs(chosen%re-other%re), &
-      abs(chosen%a-other%a), abs(chosen%b-other%b), &
+    kind = potlibc_branch_kind(chosen%re-other%re, hartree, &
+      max(abs(chosen%a-other%a), abs(chosen%b-other%b), &
       abs(chosen%ab-other%ab)), width)
     if (kind == 0_c_int) return
+    if (kind == 3_c_int) call potlibc_discontinuous()
     z = constant_d(chosen%re)
     if (kind == 2_c_int) then
       z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
@@ -1069,6 +1079,23 @@ contains
       sqrt(dot_product(axis, axis)), dot_product(u, v))
   end function
 
+  ! Return true if a torsion of four atoms, whose coordinates are in `x`, is exactly
+  ! 180 degrees, and choose the sign of `angle`, which is that torsion. An adapter
+  ! evaluates the source for each choice of all signs, see `same_limit`.
+  logical function torsion_at_half_turn(angle, x)
+    type(dual2), intent(inout) :: angle
+    type(dual2), intent(in) :: x(12)
+    torsion_at_half_turn = potlibc_half_turn(x(4:6)%re-x(1:3)%re, &
+      x(7:9)%re-x(4:6)%re, x(10:12)%re-x(7:9)%re) /= 0_c_int
+    if (.not. torsion_at_half_turn) return
+    if (btest(turn_signs, half_turns)) then
+      angle%re = -acos(-1.0_c_double)
+    else
+      angle%re = acos(-1.0_c_double)
+    end if
+    half_turns = half_turns+1
+  end function
+
   ! Set `part` to the direction of the part of `bond` that is perpendicular to
   ! `axis`, and return true, if there is none. `atoms` holds the numbers of the
   ! atoms of the bond.
@@ -1118,8 +1145,8 @@ contains
     end do
   end function
 
-  ! Compare the results of two ways off the line. The energy jumps if they
-  ! differ. If only the derivatives differ, `value` keeps the energy.
+  ! Compare the results of two ways off the line, or of two signs of a torsion of
+  ! 180 degrees. The energy jumps if they differ. If only the derivatives differ, `value` keeps the energy.
   subroutine same_limit(value, other)
     type(dual2), intent(inout) :: value
     type(dual2), intent(in) :: other

@@ -60,7 +60,9 @@ terms, the generator adds `normal_at_line`, `torsion_at_line`,
 `no_perpendicular_part` or `trisector_at_line` instead. They give the limit for
 one way off the line. The adapter evaluates the source for four ways and compares
 the results: energies that differ give that status, derivatives that differ become
-NaN, and equal results are the limit.
+NaN, and equal results are the limit. `torsion_at_half_turn` does the same for the
+two signs of a torsion of 180 degrees, where a source takes the torsion as a number.
+With several such torsions the adapter evaluates every combination of signs.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one

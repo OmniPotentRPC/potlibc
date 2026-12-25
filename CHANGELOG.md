@@ -329,8 +329,15 @@ All notable changes to potlibc are documented here. The format follows
 - `soc-fh2o-nn` returns `POTLIBC_ERROR_DISCONTINUOUS` where its spin-orbit term
   has no torsion, as with a straight H-O-H. It returned success, though a small
   bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
-  Where F is equally far from both hydrogens it keeps the deposited energy, but
-  refuses a force that differs between the two sides.
+  It also does where F is equally far from both hydrogens and the energies of the
+  two sides differ, as they can by 4e-5 hartree. Rounding had decided which one
+  came back. Where only the forces differ, it returns the energy and refuses the
+  force.
+- `phsh-aprp` and the eight `phsch3` surfaces return the same error where a torsion
+  of the ring is exactly 180 degrees and the energy jumps. The coupling of their
+  states takes these torsions as numbers, and 180 degrees is also -180. The energy
+  steps by up to 6e-3 hartree there at strongly bent rings. A flat molecule has no
+  such step and keeps its energy and forces.
 - 40 surfaces of methane, ammonia, silane and germane reactions return
   `POTLIBC_ERROR_DISCONTINUOUS` where three hydrogens are exactly in line and
   the central atom is beside that line. Their out-of-plane bend uses the plane of

@@ -361,6 +361,14 @@ test(
   timeout: 300,
 )
 
+test(
+  'ring torsions of 180 degrees',
+  python,
+  args: [files('test_half_turns.py')],
+  env: test_env,
+  timeout: 600,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

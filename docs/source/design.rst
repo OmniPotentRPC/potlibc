@@ -104,7 +104,9 @@ atoms in line and for a torsion without a value, the generator adds
 energy jumps. Some sources use such a plane or torsion in many terms. There the
 generator adds ``normal_at_line``, ``torsion_at_line``, ``no_perpendicular_part``
 or ``trisector_at_line``, which give the limit for one way off the line. The
-plugin evaluates the source for four ways and compares the results.
+plugin evaluates the source for four ways and compares the results. Where a source
+takes a torsion as a number, the generator adds ``torsion_at_half_turn``. At 180
+degrees the plugin evaluates the source for both signs, and compares these too.
 
 ``ch5j1`` and ``ch5j2`` pick a hydrogen by its distance from carbon. Where two
 are equally far, the adapter evaluates both choices, and ``src/kink.c`` decides

@@ -365,9 +365,9 @@ SURFACE_NOTES = {
         "hartree. potlibc returns no energy at such a shape but "
         "POTLIBC_ERROR_DISCONTINUOUS. Where the two H-F distances are equal the "
         "energy can change by up to 4e-5 hartree, because the term treats the "
-        "closer hydrogen differently. potlibc returns the deposited energy "
-        "there, and a force only where both sides give the same. Trading the "
-        "hydrogens changes the energy by up to 1e-4 hartree."
+        "closer hydrogen differently. potlibc returns the same error there if the "
+        "energies of both sides differ, and a force only where both sides give "
+        "the same. Trading the hydrogens changes the energy by up to 1e-4 hartree."
     ),
     "OH2/oh2m3n.f": _CENTERED_OXYGEN_NOTE,
     "OH2/oh2m3n2001.f": _CENTERED_OXYGEN_NOTE,

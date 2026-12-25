@@ -1090,8 +1090,9 @@ _SOC_REPAIRS = {
         xt2(:,3)=xn(:,3)
         xt2(:,4)=xn(:,4)
         call soc_term(xt,xt2,socrg)
-C       1e-8 hartree or hartree/bohr is 6.3e-6 in the units here.
-        vgsoc=between_branches(vgsoc,vg+socrg/349.75d0,6.3d-6)
+C       The unit here is kcal/mol. 1e-8 hartree/bohr is 6.3e-6 of it.
+        vgsoc=between_branches(min(100.0d0,vgsoc),
+     $   min(100.0d0,vg+socrg/349.75d0),627.5d0,6.3d-6)
       endif
       vgsoc=min(100.0d0,vgsoc)
       return
@@ -1855,6 +1856,14 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
             "  if (torsion_at_line(evalTO, &\n"
             "    (/x(:,i),x(:,j),x(:,k),x(:,l)/), (/i,j,k,l/))) continue\n"
             r"\g<0>",
+            1,
+        )
+        # The coupling of the states takes the torsions of the ring in degrees.
+        replace(
+            r"^ +qr\(iterm\) = evalTO\(x, ii, jj, kk, ll\) *$",
+            r"\g<0>\n"
+            "        if (torsion_at_half_turn(qr(iterm), &\n"
+            "          (/x(:,ii),x(:,jj),x(:,kk),x(:,ll)/))) continue",
             1,
         )
         replace(
@@ -3466,12 +3475,14 @@ subroutine potlibc_generated_energy(coords,value,natoms)
   type(dual2), intent(in) :: coords(natoms,3)
   type(dual2), intent(out) :: value
   type(dual2) :: other
-  integer :: way
+  integer :: way,ways,choice
   call potlibc_source_energy(coords,value,natoms)
-  if (.not.line_met) return
-  do way=1,3
+  ways=merge(4,1,line_met)
+  do choice=1,ways*2**half_turns-1
+    way=mod(choice,ways)
     call potlibc_generated_restore()
     line_way=way
+    turn_signs=choice/ways
     call potlibc_source_energy(coords,other,natoms)
     call same_limit(value,other)
   end do
