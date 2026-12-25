@@ -31,6 +31,12 @@ curvature with the extrapolated slope of the analytic gradient, corrects it when
 it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
 at the halfway point. Away from the line the check costs a few comparisons.
 
+A bend term takes its angle from an inverse cosine, which has no derivative at
+180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`
+decides from the rest angle and the strength of the term whether the energy has
+a kink there. At a kink the derivative lanes are NaN, so the call returns
+`POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
+
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
 direction, with exact product rules. `tools/catalog.py::to_jet3` retypes the

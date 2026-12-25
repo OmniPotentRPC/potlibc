@@ -154,6 +154,8 @@ def _fortran_reference(
             [
                 "gfortran",
                 "-ffree-line-length-none",
+                f"-J{work}",
+                str(dual2.with_name("kink.c")),
                 str(dual2),
                 str(utility),
                 str(surface),

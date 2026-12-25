@@ -58,6 +58,50 @@ A product on a line takes two to three times as long as elsewhere, and five to
 seven times with the middle atom exactly halfway. Other shapes cost the same as
 without the check.
 
+Bend angles of 180 degrees
+--------------------------
+
+Many surfaces of methane and similar molecules have an energy such as
+``k*(angle - rest)**2`` for each bend. Its slope is not zero at 180 degrees,
+where the angle turns around. The energy has a kink there, the forces of the two
+sides point in opposite directions, and no force exists. The kinks are 0.2 to
+0.4 hartree/rad where the bonds are short, and 2.4 for ``nich4``.
+
+At such a shape a call that asks for a force, a directional derivative, a
+product or a jet returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. A call
+of :c:func:`potlibc_evaluate` without forces returns the energy. This covers 51
+surfaces: ``ch4*`` and ``ch5*`` with such a bend, ``c2h6*``, ``c2h7``,
+``c2h7pot5``, ``clnh3-2012``, ``geh4oh-2014``, ``geh5*``, ``nh3*``, ``nh4*``,
+``sih4cl``, ``sih5*`` and ``nich4``.
+
+Rounding can leave the cosine of three atoms in line up to three units in the
+last place from 1, so the refused shapes are those within four units. That is
+an angle of 4e-8 rad. A path that passes closer to a kink than that is rare, and
+forces and products next to it are available.
+
+The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
+where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
+size of the tilt between a C-H or C-C bond and the normal of a plane through
+three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
+lies in the plane, for example with H-H-C in line. The refused shapes there are
+those within 1.4e-14 rad.
+
+A bend that has no strength at the shape, because an atom is far away or a
+switch is zero, makes no kink, and nothing is refused. Neither is a straight
+H-C-N in ``ch4cn-2016`` and ``nh3cn``, where 180 degrees is the rest angle and
+the energy is smooth.
+
+``nich4`` has the same kink in another angle, which is taken between a bond of
+carbon and the plane of three points. One of these is a surface point at z = 0
+straight below or above carbon. With two hydrogens at z = 0 the bond to it can be
+normal to the plane. ``nich4`` maps the distances to the surface point, so the
+cosine of an angle there can also lie beyond 1. The source holds the angle at 0
+or 180 degrees in that whole region. The energy is smooth there, and the forces
+are returned.
+
+Other branches
+--------------
+
 Outside these geometries, an HVP at a branch or clipping boundary is the
 derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
@@ -77,7 +121,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 418 of 418 tests. This includes 387 of 387
+The complete Meson run passed 419 of 419 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -114,6 +158,11 @@ degrees, as in planar and staggered molecules. The other fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
 
+A further test puts pairs of hydrogens in line with the atom between them on the
+51 surfaces with a kink there, and does the same for the other angles on 10 of
+them. It requires the energy at the kink, no derivative there, and all
+derivatives next to it.
+
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
 
@@ -146,6 +195,10 @@ three lines later. Its energy in this band depends on what was in memory.
 Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
 agree with the slope of the energy. Outside the band nothing changes.
+
+One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
+H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
+about 1e-8 hartree.
 
 Concurrency contract
 --------------------

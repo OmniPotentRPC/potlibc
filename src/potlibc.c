@@ -45,6 +45,10 @@
  * deposited source calls handler(data, false), and a geometry at which the
  * energy jumps calls handler(data, true). The handler returns control to the
  * setjmp around the plugin call that ran it.
+ *
+ * src/kink.c adds potlibc_kink_energy_only(flag). At a kink of the energy a
+ * plugin returns NaN for each derivative. While *flag is nonzero it returns
+ * zeros there, for a call that asks only for the energy.
  */
 typedef void (*initialize_fn)(void);
 typedef int (*atom_count_fn)(void);
@@ -56,6 +60,7 @@ typedef void (*gradient_jet_fn)(int, int, const double *, const double *,
                                 double *, int64_t *, double *);
 typedef void (*release_fn)(void);
 typedef void (*on_stop_fn)(void (*)(void *, bool), void *);
+typedef void (*energy_only_fn)(const int *);
 
 struct potlibc_handle {
     void *image;
@@ -74,6 +79,7 @@ struct potlibc_handle {
     hvp_fn hvp;
     gradient_jet_fn gradient_jet;
     release_fn release;
+    int energy_only;
     jmp_buf stop_target;
     potlibc_status stop_status;
 };
@@ -282,6 +288,7 @@ static potlibc_status create_handle(const char *surface_id,
     atom_count_fn get_atom_count;
     metadata_fn metadata;
     on_stop_fn on_stop;
+    energy_only_fn set_energy_only;
     int fixed_atom_count;
     int selected_atom_count;
     int derivatives;
@@ -343,12 +350,16 @@ static potlibc_status create_handle(const char *surface_id,
     handle->release =
         (release_fn)dlsym(handle->image, "potlibc_state_release");
     on_stop = (on_stop_fn)dlsym(handle->image, "potlibc_state_on_stop");
+    set_energy_only =
+        (energy_only_fn)dlsym(handle->image, "potlibc_kink_energy_only");
     if (initialize == NULL || get_atom_count == NULL || metadata == NULL ||
-        on_stop == NULL || handle->evaluate == NULL) {
+        on_stop == NULL || set_energy_only == NULL ||
+        handle->evaluate == NULL) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_PLUGIN_ABI;
     }
     on_stop(leave_stopped_surface, handle);
+    set_energy_only(&handle->energy_only);
     if (setjmp(handle->stop_target) != 0) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_SURFACE_STOPPED;
@@ -570,11 +581,14 @@ potlibc_status potlibc_evaluate(potlibc_handle *handle, size_t count,
         }
         force = discarded_force;
     }
+    handle->energy_only = discarded_force != NULL;
     if (setjmp(handle->stop_target) != 0) {
+        handle->energy_only = 0;
         free(discarded_force);
         return handle->stop_status;
     }
     handle->evaluate((int)count, x, energy, force);
+    handle->energy_only = 0;
     if (!finite_values(count, energy) ||
         (!finite_values(coordinates, force) &&
          (handle->capabilities & POTLIBC_CAP_FORCES))) {
@@ -710,7 +724,8 @@ const char *potlibc_status_string(potlibc_status status)
         "success", "null pointer", "invalid surface id", "surface unavailable",
         "plugin ABI mismatch", "allocation failed", "count must be positive",
         "count exceeds implementation range", "non-finite input",
-        "non-finite result", "operation unsupported by surface",
+        "no finite energy or derivative exists at this geometry",
+        "operation unsupported by surface",
         "atom count required for variable-size surface",
         "atom count is only valid for variable-size surfaces",
         "invalid atom count", "jet order outside 1..3",
