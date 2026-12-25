@@ -1829,8 +1829,52 @@ def _always_interchange_bonds(text: str) -> str:
     return text
 
 
+def _keep_small_bends(text: str) -> str:
+    """Keep the bend terms of a DIM-3C source close to the line.
+
+    ``LCOL`` drops three matrix elements where the square of a sine is below
+    1e-6. The energy then has a step at the edge of that range, depends on the
+    order of the two hydrogens near it, and has another curvature inside. The
+    elements vanish with the sines, so only the root of zero needs a guard. The
+    derivatives of the EISPACK iteration lose their digits near the line, those
+    of ``lowest_eigenvalue`` do not. That routine leaves the vectors unset, which
+    only the energy derivatives of the source use, and the plugin reads none.
+    A motion out of the plane changes no distance to first order, so the size of
+    the seeds also comes from the second derivatives of the distances.
+    """
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.M)
+        if found != count:
+            raise ValueError(
+                f"DIM-3C source has {found} matches for {pattern!r}"
+            )
+
+    replace(r"^ +LCOL = SNA2 \.LT\. EPS *\n", "", 1)
+    replace(
+        r"^ +(SN[AB]) = SQRT\((SN[AB]2)\) *$",
+        r"      LCOL = \2 .LE. 0.D0\n"
+        r"      \1 = 0.D0\n"
+        r"      IF(.NOT.LCOL) \1 = SQRT(\2)", 2,
+    )
+    replace(r"^ +IF\(\.NOT\.LCOL\) (H\([259]\) = )", r"      \1", 3)
+    replace(
+        r"^ +CALL RSP\(4,4,10,H,E,1,U,SCR1,SCR2,IERR\) *$",
+        "      IERR = 0\n"
+        "      E(1) = lowest_eigenvalue(RESHAPE((/H(1),H(2),H(4),H(7),\n"
+        "     1   H(2),H(3),H(5),H(8), H(4),H(5),H(6),H(9),\n"
+        "     2   H(7),H(8),H(9),H(10)/),(/4,4/)),\n"
+        "     3   MAX(MAXVAL(ABS(R(1:3)%A)),\n"
+        "     4   MAXVAL(R(1:3)%RE)*MAXVAL(ABS(R(1:3)%AB))),\n"
+        "     5   MAX(1.D0,MAXVAL(ABS(R(1:3)%B))))", 1,
+    )
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    if plan.record["id"] in {"brh2dim3c", "brh2dim3c2001", "clh2dim3c"}:
+        original = _keep_small_bends(original)
     if plan.record["id"] in {"ch5j1", "ch5j2"}:
         original = _set_quintic_end(original)
     if plan.record["id"] in {"oh2m3a", "oh2m3a2001", "oh2m3n", "oh2m3n2001"}:

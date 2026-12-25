@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #define _GNU_SOURCE
+#include "aligned.h"
 #include "collinear.h"
 #include "potlibc.h"
 
@@ -629,12 +630,70 @@ potlibc_status potlibc_energy_directional_derivative(
                : POTLIBC_ERROR_NONFINITE_RESULT;
 }
 
+static bool any_alignment(const potlibc_handle *handle, size_t count,
+                          const double *x)
+{
+    if (handle->atom_count <= 3 || handle->directional == NULL ||
+        !(handle->capabilities & POTLIBC_CAP_FORCES)) {
+        return false;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (potlibc_find_alignment(x + 3 * handle->atom_count * i,
+                                   handle->atom_count)
+                .found) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The product from the mixed derivative, checked where atoms are aligned. */
+static potlibc_status checked_product(potlibc_handle *handle, size_t count,
+                                      const double *x, const double *direction,
+                                      double *product, double *work)
+{
+    const size_t size = 3 * handle->atom_count;
+    handle->hvp((int)count, x, direction, product);
+    for (size_t i = 0; i < count; ++i) {
+        const size_t offset = size * i;
+        potlibc_collinear_result result = POTLIBC_COLLINEAR_KEPT;
+        if (work != NULL) {
+            const potlibc_alignment shape = potlibc_find_alignment(
+                x + offset, handle->atom_count);
+            if (shape.found) {
+                result = potlibc_check_aligned(
+                    handle->directional, handle->evaluate, handle->atom_count,
+                    shape, x + offset, direction + offset, product + offset,
+                    work);
+            }
+        }
+        if (result == POTLIBC_COLLINEAR_KEPT &&
+            !finite_values(size, product + offset)) {
+            return POTLIBC_ERROR_NONFINITE_RESULT;
+        }
+        if (handle->atom_count == 3 && handle->directional != NULL) {
+            result = potlibc_repair_collinear(handle->directional, handle->hvp,
+                                              x + offset, direction + offset,
+                                              product + offset);
+        }
+        if (result == POTLIBC_COLLINEAR_NO_CURVATURE) {
+            return POTLIBC_ERROR_NO_CURVATURE;
+        }
+        if (result == POTLIBC_COLLINEAR_NOT_FINITE ||
+            !finite_values(size, product + offset)) {
+            return POTLIBC_ERROR_NONFINITE_RESULT;
+        }
+    }
+    return POTLIBC_SUCCESS;
+}
+
 potlibc_status potlibc_hessian_vector_product(
     potlibc_handle *handle, size_t count, const double *x,
     const double *direction, double *product)
 {
     size_t coordinates;
     potlibc_status status;
+    double *work = NULL;
     if (handle == NULL || x == NULL || direction == NULL || product == NULL) {
         return POTLIBC_ERROR_NULL_POINTER;
     }
@@ -649,32 +708,20 @@ potlibc_status potlibc_hessian_vector_product(
         !finite_values(coordinates, direction)) {
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
-    if (setjmp(handle->stop_target) != 0) {
-        return handle->stop_status;
-    }
-    handle->hvp((int)count, x, direction, product);
-    if (!finite_values(coordinates, product)) {
-        return POTLIBC_ERROR_NONFINITE_RESULT;
-    }
-    if (handle->atom_count != 3 || handle->directional == NULL) {
-        return POTLIBC_SUCCESS;
-    }
-    for (size_t offset = 0; offset < coordinates; offset += 9) {
-        switch (potlibc_repair_collinear(handle->directional, handle->hvp,
-                                         x + offset, direction + offset,
-                                         product + offset)) {
-        case POTLIBC_COLLINEAR_NO_CURVATURE:
-            return POTLIBC_ERROR_NO_CURVATURE;
-        case POTLIBC_COLLINEAR_NOT_FINITE:
-            return POTLIBC_ERROR_NONFINITE_RESULT;
-        case POTLIBC_COLLINEAR_KEPT:
-        case POTLIBC_COLLINEAR_REPAIRED:
-            break;
+    if (any_alignment(handle, count, x)) {
+        work = malloc(potlibc_aligned_work_size(handle->atom_count) *
+                      sizeof(*work));
+        if (work == NULL) {
+            return POTLIBC_ERROR_ALLOCATION;
         }
     }
-    return finite_values(coordinates, product)
-               ? POTLIBC_SUCCESS
-               : POTLIBC_ERROR_NONFINITE_RESULT;
+    if (setjmp(handle->stop_target) != 0) {
+        free(work);
+        return handle->stop_status;
+    }
+    status = checked_product(handle, count, x, direction, product, work);
+    free(work);
+    return status;
 }
 
 potlibc_status potlibc_gradient_jet(

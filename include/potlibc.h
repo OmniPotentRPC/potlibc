@@ -419,9 +419,9 @@ POTLIBC_API potlibc_status potlibc_energy_directional_derivative(
  * mixed forward-dual seed through the generated surface and never allocates a
  * full Hessian.
  *
- * Where three atoms lie on a line, the product of a three-atom surface also
- * includes the curvature of terms that the source skips on the line. If the
- * surface has a kink there, the call returns POTLIBC_ERROR_NO_CURVATURE.
+ * Where three atoms lie on a line, or four in a plane, the product also includes
+ * the curvature of terms that the source skips there. If the surface has a kink
+ * at such a shape, the call returns POTLIBC_ERROR_NO_CURVATURE.
  */
 POTLIBC_API potlibc_status potlibc_hessian_vector_product(
     potlibc_handle *handle, size_t count, const double *x,

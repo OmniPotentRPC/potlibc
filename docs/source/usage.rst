@@ -149,8 +149,8 @@ program continues, and the handle stays usable for other geometries. A surface
 that refuses during creation returns the same status and no handle.
 
 A three-atom surface can have a kink where its atoms lie on a line with one
-exactly halfway. A Hessian-vector product does not exist there, and the call
-returns
+exactly halfway, and a larger surface where three atoms lie on a line or four in
+a plane. A Hessian-vector product does not exist there, and the call returns
 :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are still
 available. See :doc:`accuracy`.
 

@@ -31,12 +31,18 @@ curvature with the extrapolated slope of the analytic gradient, corrects it when
 it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
 at the halfway point. Away from the line the check costs a few comparisons.
 
+Larger surfaces lose curvature in the same way, but in any bend, torsion or
+out-of-plane angle, so no short list of motions covers them. `src/aligned.c`
+looks for three atoms on a line and four in a plane. At such a shape it compares
+the product with the slope of the analytic gradient along one generic direction.
+Only a product that fails is replaced, or refused at a kink.
+
 Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
 and the 30 surfaces with two states, `DIABATIC_STATES` in
 `tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
 matrix with the first and second derivatives of each element. The energy routine
 passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
-eigenvalue analytically. States within 1e-11 hartree of the lowest one meet it.
+eigenvalue analytically. States within 1e-13 hartree of the lowest one meet it.
 The eigenvalue then has a derivative only if all of these states change alike,
 as they do where all atoms are far apart. Otherwise the derivative is NaN, and
 the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.

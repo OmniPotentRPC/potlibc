@@ -47,16 +47,46 @@ extrapolates it to a step of zero.
   ``fh25av``, the ``brh2sec`` and ``brh2so`` surfaces and ``oh2m3n``.
   Their sources use an angle that has no value there.
 
-A few sources leave out the term for very small bends too, not only on the line.
-For ``clh2dima`` this range ends about 0.0001 bohr from the line, and the product
-describes the surface around it. For ``brh2dim3c`` and ``clh2dim3c`` with the
-halogen in the middle it is wider than 0.001 bohr, and the product describes the
-surface inside it. Differences of the forces depend on whether their step leaves
-the range.
+``clh2dima`` leaves out the term for very small bends too, not only on the line.
+This range ends about 0.0001 bohr from the line, and the product describes the
+surface around it. The deposits of ``brh2dim3c``, ``brh2dim3c2001`` and
+``clh2dim3c`` have a wider range of this kind, which potlibc removes. See
+`Results that differ from the deposited code`_.
 
 A product on a line takes two to three times as long as elsewhere, and five to
 seven times with the middle atom exactly halfway. Other shapes cost the same as
 without the check.
+
+Aligned atoms on larger surfaces
+--------------------------------
+
+Sources with more than three atoms have the same branches, for a bend of three
+atoms and for a torsion or an out-of-plane bend of four. The product is therefore
+checked where three atoms lie within 1e-4 of a line, or four atoms within 1e-7 of
+a plane. Both limits are shares of the longest distance between these atoms.
+Staggered ethane is such a shape, because each H-C-C-H lies in a plane.
+
+The check compares the product with the slope of the forces along one direction
+that moves every atom.
+
+- If they agree, the product is returned unchanged. This is the usual case.
+- If they do not agree, the slope of the forces is extrapolated to a step of zero
+  and replaces the product.
+- If the forces at the shape are far from those beside it, down to 1e-6 of its
+  size away, no product is right. Some sources divide by a rounding error where
+  three atoms are on a line. The call returns
+  :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`.
+- If the slopes of the two sides differ, or grow as the step falls, the surface
+  has a kink. The call returns :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. A mean
+  of both sides is never returned.
+
+A kink can pass the check if it is small against the change of the forces over the
+steps of the check, as at the fully flat molecule of ``phsh-aprp`` (see below).
+
+A product at such a shape usually takes 1.3 to 2 times as long as elsewhere, and
+10 to 25 times for ``ch52008``, whose product is fast. A refused one takes 4 to
+30 times as long, and a replaced one up to 60 times. Other shapes cost the same
+as without the check.
 
 Bend angles of 180 degrees
 --------------------------
@@ -167,8 +197,7 @@ Other branches
 
 Outside these geometries, an HVP at a branch or clipping boundary is the
 derivative of the branch that the source selects. It is not a claim that a
-classical Hessian exists there. This includes surfaces with more than three
-atoms.
+classical Hessian exists there.
 
 Flat molecules
 --------------
@@ -205,7 +234,7 @@ every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
 surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
 The NaH2 surfaces have one at some shapes with both hydrogens at the same
 distance from Na, and the ``mch-*`` surfaces along a line of bent shapes. States
-within 1e-11 hartree count as equal, so a crossing with a smaller coupling gives
+within 1e-13 hartree count as equal, so a crossing with a smaller coupling gives
 the same status.
 Next to it the forces are right, and the curvature grows as the inverse of the
 distance from the kink.
@@ -237,14 +266,16 @@ per-surface dual consistency cases. For every catalog surface, that test:
    truncation, coordinate dimension, and displaced derivative magnitudes.
 
 The finite-difference probe is an independent check, not the production HVP
-algorithm. The production code only extrapolates gradients for three atoms on a
-line, as described above. The adaptive bound is preferable to one global decimal
+algorithm. The production code only extrapolates gradients for atoms on a line or
+in a plane, as described above. The adaptive bound is preferable to one global decimal
 tolerance because the catalog spans dimensions and energy scales that differ by
 orders of magnitude.
 
 The consistency cases do not reach a line by chance. A separate test puts each
 atom of every three-atom surface in the middle, on the line and just off it, and
-compares the products with differences of the forces.
+compares the products with differences of the forces. Another puts three atoms of
+every larger surface on a line and four in a plane. It requires the product to
+equal the slope of the forces, or an error where the slopes of both sides differ.
 
 These checks compare a surface with its own derivatives, so an adapter that
 computes nothing or misses a parameter would pass them. One test compares every
@@ -403,6 +434,16 @@ steps, and its forces follow the slope. Energies with all atoms in range of the
 nickel do not change. One step stays as deposited: at a density of 1e-6 the
 distance goes from 20.07 to 20 bohr, which changes the energy by 0.003 kcal/mol
 when a bond of CH4 is stretched to twice its length.
+
+``brh2dim3c``, ``brh2dim3c2001`` and ``clh2dim3c`` differ from the deposit where
+the three atoms are nearly on a line. The deposit sets three elements of its
+matrix to zero where the squared sine of the angle at the first hydrogen is below
+1e-6, up to about 0.003 bohr from the line. The energy has a step at the edge of
+that range, of up to 3e-4 hartree for the two bromine surfaces and 6e-6 for
+``clh2dim3c``. It also depends on which hydrogen comes first, and its curvature
+inside is not that of the surface around it. The elements vanish on the line by
+themselves, so potlibc computes them everywhere. Energies on the line and outside
+the range do not change.
 
 One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
 H-C-N, and potlibc takes 180 degrees. That changes the energy by up to

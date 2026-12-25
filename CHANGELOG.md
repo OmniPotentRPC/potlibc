@@ -45,7 +45,8 @@ All notable changes to potlibc are documented here. The format follows
   ended the calling program, with exit code 0. The handle stays usable. This
   covers every surface, both at creation and in each evaluation.
 - `POTLIBC_ERROR_NO_CURVATURE` is appended to the status enum. A Hessian-vector
-  product returns it where a three-atom surface has a kink on a line.
+  product returns it where a surface has a kink with three atoms on a line or four
+  in a plane.
 - `POTLIBC_ERROR_DISCONTINUOUS` is appended to the status enum. It says that the
   energy of the surface jumps at the geometry, so that no value is right.
   `nich4` returns it with carbon at z = 0, where it had returned
@@ -342,6 +343,18 @@ All notable changes to potlibc are documented here. The format follows
   the same bend, a call for a force returns `POTLIBC_ERROR_NONFINITE_RESULT`.
   Before, the order of the atoms picked one side, and the call succeeded. All
   other shapes keep their values.
+- Hessian-vector products of surfaces with more than three atoms are right where
+  three atoms lie on a line or four in a plane. About 35 surfaces, most of them
+  for CH4 or NH3 with a fourth atom, had divided by the sine of the angle there and
+  returned products of up to 1e28 hartree/bohr^2, or had lost the curvature of a
+  term, as `ch3nh2` and `c2h7` did. At a kink, or where the forces at the shape
+  are far from those next to it, the call returns `POTLIBC_ERROR_NO_CURVATURE`,
+  where it had returned a number.
+- `brh2dim3c`, `brh2dim3c2001` and `clh2dim3c` keep all elements of their matrix
+  when the atoms are nearly on a line. The deposit sets three of them to zero
+  there. This left an energy step of up to 3e-4 hartree about 0.001 bohr from the
+  line, an energy that depended on the order of the two hydrogens, and products
+  that followed the surface on one side of the step or on the other.
 
 ## [0.2.2] - 2026-11-22
 
