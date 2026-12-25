@@ -1245,6 +1245,47 @@ def _set_quintic_end(text: str) -> str:
     return text
 
 
+def _order_methane_hydrogens(text: str) -> str:
+    """Give the out-of-plane term of a CH5 surface its hydrogens in order.
+
+    The surface treats the hydrogen farthest from carbon as the incoming one.
+    SWITCH trades its distances with those of atom 6, but OOPB gets the
+    coordinates in the order of the caller. OOPB also takes the normal of H2, H3
+    and H4 to point to H1, which holds for one hand of methane. The derivatives
+    of the dual numbers follow both trades, so the forces need no trade back.
+    """
+    text, found = re.subn(
+        r"^( +CALL OOPB \(VOOP,DVOOP,V,COORD,DXX\) *\n)",
+        """\
+      IF (KMAX.LT.5) THEN
+         DO I = 1, 3
+            STORE = COORD(3*KMAX-3+I)
+            COORD(3*KMAX-3+I) = COORD(15+I)
+            COORD(15+I) = STORE
+         ENDDO
+      ENDIF
+      HAND = 0.0D0
+      DO I = 1, 3
+         J = MOD(I,3)+1
+         K = MOD(J,3)+1
+         HAND = HAND+(COORD(I)-COORD(3+I))
+     *      *((COORD(6+J)-COORD(3+J))*(COORD(9+K)-COORD(3+K))
+     *      -(COORD(6+K)-COORD(3+K))*(COORD(9+J)-COORD(3+J)))
+      ENDDO
+      IF (HAND.LT.0.0D0) THEN
+         DO I = 1, 3
+            STORE = COORD(3+I)
+            COORD(3+I) = COORD(6+I)
+            COORD(6+I) = STORE
+         ENDDO
+      ENDIF
+\\1""", text, flags=re.M,
+    )
+    if found != 1:
+        raise ValueError("CH5 source has another out-of-plane term")
+    return text
+
+
 def _always_interchange_bonds(text: str) -> str:
     """Evaluate the second orientation of an OH2 surface at equal bonds too.
 
@@ -1266,6 +1307,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["id"] in {"ch5j1", "ch5j2"}:
         original = _set_quintic_end(original)
+        original = _order_methane_hydrogens(original)
     if plan.record["id"] in {"oh2m3a", "oh2m3a2001", "oh2m3n", "oh2m3n2001"}:
         original = _always_interchange_bonds(original)
     if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:

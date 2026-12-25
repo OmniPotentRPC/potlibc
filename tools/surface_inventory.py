@@ -76,7 +76,7 @@ _ETHANE_NOTE = (
     "kcal/mol. The difference comes from the published code: potlibc returns "
     "its values unchanged."
 )
-_ANGLE_SWITCH_NOTE = (
+_CH5J_NOTE = (
     "The energies and forces differ from those of the deposited file when the "
     "mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from "
     "carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 "
@@ -84,7 +84,14 @@ _ANGLE_SWITCH_NOTE = (
     "and sets F to PI/2 three lines later. Its energy then depends on what was in "
     "memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when "
     "gfortran compiles it. potlibc sets F first, and the energy and the forces "
-    "are smooth."
+    "are smooth there. They also differ for some orders of the hydrogens. The "
+    "out-of-plane term of the deposit is right only when atoms 2, 3 and 4 have "
+    "one handedness around atom 1 and when the hydrogen farthest from carbon is "
+    "atom 6. The other hand is 0.93 kcal/mol too high at the H + CH4 saddle "
+    "point, and the reactants with the incoming hydrogen as atom 1 are 5.9 "
+    "kcal/mol too high. potlibc puts the hydrogens in order for that term. The "
+    "energy then jumps where atom 1 crosses the plane of atoms 2, 3 and 4, by up "
+    "to 9 kcal/mol within 7 bohr of carbon."
 )
 _CENTERED_OXYGEN_NOTE = (
     "The surface has a cusp where oxygen is halfway between the two hydrogens "
@@ -106,8 +113,8 @@ SURFACE_NOTES = {
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
     "CH4O/ch4o95-2001.f": _METHANE_HAND_NOTE,
     "CH4O/ch4o98.f": _METHANE_HAND_NOTE,
-    "CH5/ch5j1.f": _ANGLE_SWITCH_NOTE,
-    "CH5/ch5j2.f": _ANGLE_SWITCH_NOTE,
+    "CH5/ch5j1.f": _CH5J_NOTE,
+    "CH5/ch5j2.f": _CH5J_NOTE,
     "CH5/ch5jg2008.f": (
         "The energies and forces differ from those of the deposited file. Its "
         "reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of "

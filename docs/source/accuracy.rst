@@ -145,7 +145,20 @@ computes the coefficients of that switch from ``F``, and sets ``F`` to ``PI/2``
 three lines later. Its energy in this band depends on what was in memory.
 Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
-agree with the slope of the energy. Outside the band nothing changes.
+agree with the slope of the energy.
+
+These two surfaces also differ from the deposit for some orders of the
+hydrogens. The surface treats the hydrogen farthest from carbon as the incoming
+one, and trades its distances with those of atom 6. The deposit leaves the
+coordinates of the out-of-plane term untraded. That term also expects one
+handedness of atoms 2, 3 and 4 around atom 1, and nothing tests it. With the
+incoming hydrogen as atom 1, the energy of the reactants is 5.9 kcal/mol too
+high. At the H + CH4 saddle point, the wrong hand is 0.93 kcal/mol too high.
+potlibc trades the coordinates too, and swaps atoms 2 and 3 for the wrong hand.
+Energies and forces are unchanged for the order that the deposit expects.
+The right hand changes where atom 1 crosses the plane of atoms 2, 3 and 4, and
+the energy jumps there, by up to 9 kcal/mol within 7 bohr of carbon. The deposit
+passes that plane smoothly, but one side of it has the energy of the wrong hand.
 
 ``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
 methane hydrogens. Their out-of-plane bend needs three hydrogens in a

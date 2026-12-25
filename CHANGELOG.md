@@ -234,6 +234,14 @@ All notable changes to potlibc are documented here. The format follows
   The surfaces now use the handedness test of `ch4o98-2001`. The result differs
   from the deposited code for left-handed orders, and where carbon has passed
   through the plane of three hydrogens.
+- `ch5j1` and `ch5j2` return one energy for every order of hydrogens 2, 3 and 4,
+  and when the incoming hydrogen trades places with a hydrogen of methane. The
+  deposited code expects one handedness of methane and never tests it, which
+  raised the H + CH4 saddle point by 0.93 kcal/mol for the other hand. Its
+  out-of-plane term also took the coordinates in the order of the caller. With
+  the incoming hydrogen as atom 1, the reactants were 5.9 kcal/mol too high. The
+  result now differs from the deposited code for these orders, and the energy
+  jumps where hydrogen 1 crosses the plane of hydrogens 2, 3 and 4.
 
 ## [0.2.2] - 2026-11-22
 

@@ -138,6 +138,17 @@ CH5_SWITCH = [
     (stretched_methane(3.08, 3.08, 3.08, 3.08), None),
     (stretched_methane(2.6, 3.0, 3.2, 3.44), None),
 ]
+# H H H H C H: the incoming hydrogen, 6 bohr away, takes each place in turn, and
+# hydrogens 2 and 3 trade places. No two C-H distances are equal.
+CH5_ORDERS = [
+    (sum(([*hydrogens[:4], [0.0, 0.0, 0.0], hydrogens[4]]), []), None)
+    for hydrogens in (
+        [[[1.3, 1.2, 1.1], [1.2, -1.3, -1.1], [-1.1, 1.2, -1.2],
+          [-1.2, -1.0, 1.3], [5.8, 1.0, 0.5]][atom] for atom in order]
+        for order in ((0, 1, 2, 3, 4), (0, 2, 1, 3, 4), (4, 1, 2, 3, 0),
+                      (0, 4, 2, 3, 1), (0, 1, 4, 3, 2), (0, 1, 2, 4, 3))
+    )
+]
 # Atoms O H H with equal O-H distances. oh2m3n has no single slope on the line,
 # with the oxygen halfway between the hydrogens.
 EQUAL_BONDS = [
@@ -169,8 +180,8 @@ CASES = {
     "clh2gq": CLH2,
     "clh2gqq": CLH2,
     "pes-h3cl": H3CL,
-    "ch5j1": CH5_SWITCH,
-    "ch5j2": CH5_SWITCH,
+    "ch5j1": CH5_SWITCH + CH5_ORDERS,
+    "ch5j2": CH5_SWITCH + CH5_ORDERS,
     "oh2m3a": EQUAL_BONDS + EQUAL_BONDS_ON_A_LINE,
     "oh2m3a2001": EQUAL_BONDS + EQUAL_BONDS_ON_A_LINE,
     "oh2m3n": EQUAL_BONDS,

@@ -6,8 +6,9 @@
 The consistency checks compare a surface with its own derivatives, so they
 pass for an adapter that converts its constants twice. The references here are
 the output files that the deposit ships for its nickel surfaces, the POTLIB 2001
-edition of the same surface, the published barrier of H + C2H6, and the original
-Fortran for an order of the hydrogens that it treats right.
+edition of the same surface, the published barrier of H + C2H6, the original
+Fortran for an order of the hydrogens that it treats right, and the same molecule
+with its hydrogens in another order.
 """
 
 from __future__ import annotations
@@ -186,6 +187,31 @@ def main() -> int:
         for number, energy in enumerate(energies):
             expect(f"{surface_id} with hydrogen order {number}", energy,
                    reference, 1.0e-12)
+
+    methane = [[1.194 * value for value in corner] for corner in
+               ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    shapes = {
+        "saddle point": (METHANE_CARBON,
+                         [METHANE_HYDROGENS[3], *METHANE_HYDROGENS[:3]],
+                         ATTACKING_HYDROGEN),
+        "reactants": ([0.0, 0.0, 0.0], methane, [9.0, 1.0, 0.5]),
+    }
+    for surface_id in ("ch5j1", "ch5j2"):
+        for shape, (carbon, hydrogens, incoming) in shapes.items():
+            orders = [
+                [hydrogens[0], *order, incoming]
+                for order in itertools.permutations(hydrogens[1:])
+            ]
+            for place in range(4):
+                traded = [*hydrogens, incoming]
+                traded[place], traded[4] = traded[4], traded[place]
+                orders.append(traded)
+            energies = _energies(api, surface_id, [
+                sum([*order[:4], carbon, order[4]], []) for order in orders
+            ])
+            for number, energy in enumerate(energies):
+                expect(f"{surface_id} {shape} with hydrogen order {number}",
+                       energy, energies[0], 1.0e-12)
 
     if failures:
         raise SystemExit("\n".join(failures))
