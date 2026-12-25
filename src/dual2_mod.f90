@@ -1354,7 +1354,7 @@ contains
     real(c_double), intent(in) :: seed_a,seed_b
     type(dual2) :: lowest
     ! States closer than this meet, in units of the energy.
-    real(c_double), parameter :: meeting = 1d-11
+    real(c_double), parameter :: meeting = 1d-13
     ! States whose derivatives differ by less than this change alike. It is
     ! above the difference that two states closer than `meeting` have where
     ! their coupling fades with the distance.

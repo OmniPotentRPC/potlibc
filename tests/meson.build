@@ -298,10 +298,26 @@ test(
   timeout: 300,
 )
 
+test(
+  'DIM-3C surfaces next to a line',
+  python,
+  args: [files('test_dim3c_line.py')],
+  env: test_env,
+)
+
+test(
+  'products of larger surfaces at aligned atoms',
+  python,
+  args: [files('test_aligned_products.py')],
+  env: test_env,
+  timeout: 900,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
-    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c'],
+    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c',
+     '../src/aligned.c'],
     include_directories: potlibc_inc,
     c_args: [
       '-fsanitize=thread',
