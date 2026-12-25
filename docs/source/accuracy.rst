@@ -139,6 +139,8 @@ to return the same bits.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
+The comparison with the output files of the deposit takes all 24 orders of its
+hydrogens.
 
 Results that differ from the deposited code
 -------------------------------------------
@@ -190,6 +192,56 @@ test there. The deposited energies of the two hands are up to 0.12 kcal/mol
 apart, on the product side of CH4 + F. Where carbon passes through the plane, the
 force on it jumps by less than 0.001 hartree/bohr, and with carbon 0.3 bohr past
 the plane the energy is up to 0.15 kcal/mol lower than in the deposited code.
+
+``nich4`` differs from the deposit in its bend term. The term averages over 20
+ways to choose the hydrogens that take part. Each needs three of the points in
+the order that puts the fourth on the positive side of their plane. The deposit
+lists them by atom number, which is the wrong hand in about half of the cases,
+so its energy depends on the order of the hydrogens. At the authors'
+along-surface saddle point the 24 orders are up to 0.83 kcal/mol apart. potlibc
+swaps two points when the hand is wrong. Its energies, in kcal/mol, at the six
+geometries of the deposit are:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Geometry
+     - Deposit, order as filed
+     - Deposit, all orders
+     - potlibc, all orders
+   * - CH4 far from the metal
+     - 0.000
+     - 0.000 to 0.002
+     - -0.011
+   * - Adsorbed CH4
+     - 0.477
+     - 0.477 to 0.635
+     - 0.440 to 0.441
+   * - Along-surface saddle point
+     - 13.993
+     - 13.993 to 14.823
+     - 13.993 to 13.994
+   * - CH3 and H side by side
+     - 6.233
+     - 5.908 to 6.233
+     - 6.232
+   * - Through-surface saddle point
+     - 36.451
+     - 36.312 to 36.451
+     - 36.450 to 36.451
+   * - CH3 with H below the surface
+     - 16.325
+     - 15.990 to 16.325
+     - 16.325
+
+Both saddle points and both wells of CH3 and H stay as published. Intact CH4
+does not. Its energy falls by 0.011 kcal/mol far from the metal and by 0.037
+adsorbed, and the largest force at the authors' free CH4 rises from 2e-6 to
+6.9e-4 hartree/bohr, so its minimum lies at a slightly different shape.
+
+Where the four points of the test lie in one plane, the hand changes and the
+energy has a small step. It was at most 2e-4 kcal/mol for the shapes below 40
+kcal/mol that were scanned, and 0.17 kcal/mol at 505 kcal/mol.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------

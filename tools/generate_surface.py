@@ -1158,13 +1158,19 @@ def _drop_inverse_cosines(text: str, surface_id: str) -> str:
 
 
 def _repair_nickel_methane(text: str) -> str:
-    """Report the jump of ``nich4`` and set the densities that it never sets.
+    """Repair the hydrogen order, unset densities and jump error of ``nich4``.
 
     ``SURF2`` averages over the ways to pick partners A and B from the four
     hydrogens and a surface point, and ``OOPB`` bends the other three points
     against carbon. The surface point lies at z = 0 below or above carbon, so
     its angle changes from t to pi - t when carbon crosses z = 0. At z = 0 the
     angle does not exist and the energy jumps.
+
+    ``OOPB`` takes the normal of those three points from their order and needs
+    the partner on its positive side. ``DISTA`` lists them in ascending order,
+    which gives the other side in about half of the combinations, so the energy
+    depended on the order of the hydrogens. The partner is A, or B when A is
+    the surface point.
 
     ``SUREAM`` leaves ``F2`` and ``F3`` unset for a hydrogen in a density of
     0.5 or more. ``niheam7``, by the same authors, starts them at zero.
@@ -1183,6 +1189,28 @@ def _repair_nickel_methane(text: str) -> str:
             "       IF (INCL(KD) .EQ. 1 .AND. KD .LT. 16 .AND.\n"
             "     +   MOD(KD,4) .NE. 0 .AND. IFLAG9 .NE. 1 .AND.\n"
             "     +   COORD(15) .EQ. 0.0D0) CALL POTLIBC_DISCONTINUOUS()\n",
+        ),
+        (
+            r"^ +CALL OOPB \(VOOP,DVOOP,V,COORD,DXX,N3TM,DR1DX,IM\) *\n",
+            "C      OOPB needs the partner on the positive side of the other three.\n"
+            "      IQ = IM(1)\n"
+            "      IF (IQ .EQ. 6) IQ = IM(6)\n"
+            "      IH2 = IM(2)\n"
+            "      IH3 = IM(3)\n"
+            "      IH4 = IM(4)\n"
+            "      HAND = (X(IQ)-X(IH2))*((Y(IH3)-Y(IH2))*(Z(IH4)-Z(IH2))\n"
+            "     *   -(Z(IH3)-Z(IH2))*(Y(IH4)-Y(IH2)))\n"
+            "      HAND = HAND+(Y(IQ)-Y(IH2))*((Z(IH3)-Z(IH2))*(X(IH4)-X(IH2))\n"
+            "     *   -(X(IH3)-X(IH2))*(Z(IH4)-Z(IH2)))\n"
+            "      HAND = HAND+(Z(IQ)-Z(IH2))*((X(IH3)-X(IH2))*(Y(IH4)-Y(IH2))\n"
+            "     *   -(Y(IH3)-Y(IH2))*(X(IH4)-X(IH2)))\n"
+            "      IF (HAND .LT. 0.0D0) THEN\n"
+            "         IM(2) = IH3\n"
+            "         IM(3) = IH2\n"
+            "      ENDIF\n"
+            r"\g<0>"
+            "      IM(2) = IH2\n"
+            "      IM(3) = IH3\n",
         ),
     ):
         text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)

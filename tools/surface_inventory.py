@@ -248,7 +248,11 @@ SURFACE_NOTES = {
         "below carbon, and its angle changes from t to 180 - t degrees there. "
         "With carbon at z = 0 the deposited file gives NaN and potlibc returns "
         "POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in "
-        "compact CH4 far from the metal, both return an energy."
+        "compact CH4 far from the metal, both return an energy. The deposited "
+        "energy also depends on the order of the hydrogens, by 0.83 kcal/mol at "
+        "the authors' along-surface saddle point. potlibc gives the bend term "
+        "the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol "
+        "far from the metal and by 0.04 kcal/mol adsorbed."
     ),
 }
 
