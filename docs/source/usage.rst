@@ -155,8 +155,8 @@ returns
 available. See :doc:`accuracy`.
 
 The energy of ``h3pluskbnn`` and ``h3pluskbnnd`` has a kink at very small
-equilateral shapes, where the two lowest states meet. No force exists there, and
-the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
+equilateral shapes, where the two lowest states meet. The NaH2 and ``mch-*``
+surfaces have such points as well. No force exists there, and the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
 :doc:`accuracy`.
 
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of

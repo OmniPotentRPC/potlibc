@@ -108,7 +108,8 @@ def _fortran_reference(
       use dual2_mod
       implicit none
       type(dual2) r(1,3),energy(1),dedr(3,1)
-      integer g_myrank,g_nprocs
+      double precision u(3)
+      integer g_myrank,g_nprocs,i
       common /zcom_para/ g_myrank,g_nprocs
       g_myrank=1
       g_nprocs=1
@@ -116,8 +117,12 @@ def _fortran_reference(
       r(1,1)=dual2({fmt_d(distances[0])},0d0,0d0,0d0)
       r(1,2)=dual2({fmt_d(distances[1])},0d0,0d0,0d0)
       r(1,3)=dual2({fmt_d(distances[2])},0d0,0d0,0d0)
-      call zpot(r,energy,dedr,1,1)
-      write(*,'(a,1x,es24.16)') 'ENERGY',energy(1)%re
+      do i=1,3
+        call zpot(r,energy,dedr,1,i)
+        u(i)=energy(1)%re
+      end do
+      write(*,'(a,1x,es24.16)') 'ENERGY',
+     &  0.5d0*(u(1)+u(3)-sqrt((u(1)-u(3))**2+4d0*u(2)**2))
       end
 """
     else:

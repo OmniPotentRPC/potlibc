@@ -594,6 +594,9 @@ contains
     z = unary_d(x, value, 0.5_c_double/value, -0.25_c_double/value**3)
     z%a = x%a/(2.0_c_double*value)
     z%b = x%b/(2.0_c_double*value)
+    ! The cube of a very small root is zero.
+    if (value < smallest_power_base) &
+      z%ab = (0.5_c_double*x%ab-z%a*z%b)/value
   end function
 
   elemental function exp_d(x) result(z)
