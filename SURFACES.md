@@ -403,6 +403,10 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
   J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees
   with it, at 11.45 kcal/mol. The difference comes from the published code:
   potlibc returns its values unchanged.
+- `c2h7`, `c2h7pot5`, `ch5j1`, `ch5j2`, `ch5jg2001x`, `ch5jg2008x`, `ch5jg2x`,
+  `ch5jgx`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013` and `soc-fh2o-nn`: equal
+  atoms have different roles, so the energy depends on their order.
+  `docs/source/accuracy.rst` gives the order and the size of the difference.
 - `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno`, `h3plusunod`: potlibc returns the
   ground state, the lowest eigenvalue of the 3x3 diabatic matrix. The deposited
   files give only the elements of that matrix. The two lowest states of the KBNN
