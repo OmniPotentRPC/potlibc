@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #define _GNU_SOURCE
+#include "collinear.h"
 #include "potlibc.h"
 
 #include <dlfcn.h>
@@ -634,6 +635,25 @@ potlibc_status potlibc_hessian_vector_product(
         return POTLIBC_ERROR_SURFACE_STOPPED;
     }
     handle->hvp((int)count, x, direction, product);
+    if (!finite_values(coordinates, product)) {
+        return POTLIBC_ERROR_NONFINITE_RESULT;
+    }
+    if (handle->atom_count != 3 || handle->directional == NULL) {
+        return POTLIBC_SUCCESS;
+    }
+    for (size_t offset = 0; offset < coordinates; offset += 9) {
+        switch (potlibc_repair_collinear(handle->directional, handle->hvp,
+                                         x + offset, direction + offset,
+                                         product + offset)) {
+        case POTLIBC_COLLINEAR_NO_CURVATURE:
+            return POTLIBC_ERROR_NO_CURVATURE;
+        case POTLIBC_COLLINEAR_NOT_FINITE:
+            return POTLIBC_ERROR_NONFINITE_RESULT;
+        case POTLIBC_COLLINEAR_KEPT:
+        case POTLIBC_COLLINEAR_REPAIRED:
+            break;
+        }
+    }
     return finite_values(coordinates, product)
                ? POTLIBC_SUCCESS
                : POTLIBC_ERROR_NONFINITE_RESULT;
@@ -691,7 +711,8 @@ const char *potlibc_status_string(potlibc_status status)
         "atom count is only valid for variable-size surfaces",
         "invalid atom count", "jet order outside 1..3",
         "atom index outside the surface",
-        "surface source refused the input with STOP"
+        "surface source refused the input with STOP",
+        "surface has a kink at this geometry, so it has no second derivative"
     };
     size_t index = (size_t)status;
     return index < sizeof(messages) / sizeof(messages[0])

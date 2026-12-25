@@ -29,6 +29,8 @@ All notable changes to potlibc are documented here. The format follows
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
   covers every surface, both at creation and in each evaluation.
+- `POTLIBC_ERROR_NO_CURVATURE` is appended to the status enum. A Hessian-vector
+  product returns it where a three-atom surface has a kink on a line.
 
 ### Fixed
 
@@ -206,6 +208,14 @@ All notable changes to potlibc are documented here. The format follows
   This raised the H + CH4 saddle point of its own header by 2.32 kcal/mol and
   left a force of 9e-3 hartree/bohr there. The result now differs from the
   deposited code; `PROVENANCE.md` gives the correction.
+- Hessian-vector products of three atoms on a line, or up to about 0.0001 bohr
+  off it, equal the differences of the forces. Many sources skip a term on the
+  line, and its curvature was lost. At the collinear saddle of `clh2dima` the
+  bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
+  the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `brh2dim3c`, `clh2dim3c`
+  and `nah26-der`. 26 surfaces have no curvature when the first atom is exactly
+  halfway between the others, and had returned a number there. They now return
+  `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
 
 ## [0.2.2] - 2026-11-22
 

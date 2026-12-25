@@ -14,6 +14,7 @@ cc = meson.get_compiler('c')
 lapack = dependency('lapack')
 threads = dependency('threads')
 dl = cc.find_library('dl')
+libm = cc.find_library('m', required: false)
 catalog = files('tools/catalog.py')
 inventory = files('tools/surface_inventory.py')
 generator = files('tools/generate_surface.py')
@@ -120,7 +121,7 @@ endforeach
 
 potlibc = library(
   'potlibc',
-  'src/potlibc.c',
+  ['src/potlibc.c', 'src/collinear.c'],
   include_directories: potlibc_inc,
   c_args: [
     '-DPOTLIBC_BUILDING_LIBRARY',
@@ -128,7 +129,7 @@ potlibc = library(
       get_option('prefix') / plugin_install_dir
     ),
   ],
-  dependencies: [dl, threads],
+  dependencies: [dl, libm, threads],
   gnu_symbol_visibility: 'hidden',
   install: true,
   version: meson.project_version(),

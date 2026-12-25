@@ -22,6 +22,15 @@ Hessian is generated or stored. CBE retains the deposited analytic force path
 for bit parity and differentiates that analytic gradient in the direction
 seed for its HVP.
 
+Many three-atom sources branch where the atoms lie on a line: they skip an angle
+term, clip a cosine, or take the square root of zero. The mixed term follows the
+branch and loses the curvature of the skipped term. All of these losses lie in
+the bend, or in the motion of a middle atom that sits exactly halfway. One check
+in `src/collinear.c` therefore covers every three-atom surface: it compares that
+curvature with the extrapolated slope of the analytic gradient, corrects it when
+it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
+at the halfway point. Away from the line the check costs a few comparisons.
+
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
 direction, with exact product rules. `tools/catalog.py::to_jet3` retypes the
