@@ -177,6 +177,18 @@ _UNO_NOTE = _DIABATIC_ION_NOTE.format(
     crossing="The ground state meets no other state at equilateral shapes "
     "with a side from 0.4 to 30 bohr."
 )
+_FIRST_BOND_NOTE = (
+    "The hydrogens are not equivalent. The Sato parameter of both H-F pairs "
+    "uses the distance from F to the first hydrogen. Trading the hydrogens "
+    "changes the energy by up to 1.8 kcal/mol for shapes less than 60 kcal/mol "
+    "above the lowest energy. fh2n5 has no such change."
+)
+_RESTRAINED_NOTE = (
+    "The oxygen atoms are not equivalent. The fit restrains the neural network "
+    "to be nearly the same for each order of the atoms, but does not enforce "
+    "it. Trading two atoms changes the ground-state energy by up to "
+    "{change} kcal/mol for shapes less than 60 kcal/mol above O2 + O."
+)
 _STATES_MEET = (
     " The two states meet {where}. The energy has a kink there and no gradient, "
     "and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
@@ -260,6 +272,21 @@ def _two_state_notes() -> dict[str, str]:
 
 SURFACE_NOTES = {
     **_two_state_notes(),
+    "C2H6F/C2H6F-rev2019.f": (
+        "The C-H-F bend uses only the carbon and the hydrogen nearest to F. "
+        "Where F is equally far from both carbons, the energy jumps, by up to "
+        "2.5 kcal/mol for shapes less than 60 kcal/mol above C2H6 + F, and "
+        "potlibc returns "
+        "POTLIBC_ERROR_DISCONTINUOUS. Where F is equally far from its two "
+        "nearest hydrogens, the energy jumps if their C-H-F bends differ, with "
+        "the same error. If they are the same, only the force jumps, and "
+        "potlibc returns POTLIBC_ERROR_NONFINITE_RESULT for it."
+    ),
+    "FH2/fh2n5b.f": _FIRST_BOND_NOTE,
+    "FH2/fh2n5b2001.f": _FIRST_BOND_NOTE,
+    "done/O3/O3_14_3Ap_2022.f90": _RESTRAINED_NOTE.format(change="2.9"),
+    "done/O3/O3_14_3Ap_2023.f90": _RESTRAINED_NOTE.format(change="4.5"),
+    "done/O3/O3_6_5Ap_2023.f90": _RESTRAINED_NOTE.format(change="4.9"),
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
     "CH4F/ch4f-noso.f": _METHANE_HAND_FLUORINE_NOTE,

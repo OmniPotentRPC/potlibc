@@ -1,7 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Rohit Goswami
  * SPDX-License-Identifier: BSD-3-Clause
  *
- * Decide what the derivative of a bend term is where three atoms are in line.
+ * Decide what the derivative of a bend term is where three atoms are in line,
+ * and what the energy is where a source picks one of two equally near atoms.
  *
  * An angle taken from an inverse cosine has a turning point at 0 and 180
  * degrees. A bend energy whose slope is not zero there has a kink: its force
@@ -30,6 +31,9 @@ static const double FOLD_WIDTH = 64.0 * DBL_EPSILON;
 static const double KINK_SLOPE = 1e-16;
 /* A jump of the energy by less than this, in hartree, is lost in its rounding. */
 static const double JUMP_SIZE = 1e-14;
+/* Equal distances differ by up to 12 epsilons with a molecule 10 bohr from the
+ * origin. This leaves room for 50 bohr. */
+static const double TIE_WIDTH = 64.0 * DBL_EPSILON;
 
 enum { NO_KINK = 0, FLAT = 1, KINK = 2, JUMP = 3 };
 
@@ -130,6 +134,25 @@ int potlibc_torsion_kind(const double first[3], const double axis[3],
         return NO_KINK;
     }
     return fabs(strength) <= JUMP_SIZE ? FLAT : JUMP;
+}
+
+int potlibc_equally_near(double first, double second)
+{
+    return fabs(first - second) <= TIE_WIDTH * fmax(fabs(first), fabs(second));
+}
+
+/*
+ * A source that uses only the nearest of several atoms changes its term where
+ * two are equally near. `step` is the difference of the two terms in hartree,
+ * and `slope` the size of their derivative. The terms belong to other atoms, so
+ * their forces differ unless the term is flat.
+ */
+int potlibc_choice_kind(double step, double slope)
+{
+    if (fabs(step) > JUMP_SIZE) {
+        return JUMP;
+    }
+    return kind_of_slope(slope);
 }
 
 /* Two branches of a surface meet here, and their energies or derivatives differ

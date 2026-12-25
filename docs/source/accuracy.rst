@@ -132,6 +132,36 @@ changes fast. The forces can be 4e5 hartree/bohr at 1e-6 bohr from the line, and
 - Where the term is below 1e-14 hartree, for example with one of the hydrogens
   far away, the energy and the forces are returned.
 
+Equally near atoms in c2h6f-rev2019
+-----------------------------------
+
+The C-H-F bend of ``c2h6f-rev2019`` uses only the carbon and the hydrogen that
+are nearest to fluorine. Where two are equally near, the bend changes from one
+to the other, and the source has no value of its own.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Fluorine is equally far from
+     - What jumps
+     - Result
+   * - both carbons
+     - the energy, by up to 2.5 kcal/mol
+     - :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`
+   * - its two nearest hydrogens, with different C-H-F bends
+     - the energy, by up to 0.3 kcal/mol with a C-H bond up to 0.4 bohr longer
+     - :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`
+   * - its two nearest hydrogens, with the same C-H-F bend
+     - the force
+     - :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`, and the energy without
+       forces
+
+The jumps are for shapes less than 60 kcal/mol above C2H6 + F. Distances count as
+equal within 64 units in the last place. Next to these shapes the energy and the
+force are those of the deposit, so the total energy of a trajectory that crosses
+one changes by the size of the jump. Nothing is refused where fluorine is too far
+away for the bend to act.
+
 Other branches
 --------------
 
@@ -412,7 +442,7 @@ A surface need not give the same energy when two atoms of the same element
 trade places. Many published forms give one atom its own role, and potlibc
 returns their values unchanged. The order of the atoms then matters, and not
 only their elements. The numbers below are in kcal/mol, along the reaction path
-of each surface.
+of each surface unless the entry says otherwise.
 
 ``ch5jg2001x``, ``ch5jg2x``, ``ch5jgx``, ``ch5jg2008x``
    The hydrogens of methane need the right hand. Trading two of them changes the
@@ -435,6 +465,14 @@ of each surface.
    groups changes the energy at the saddle point by 130. The order within a
    methyl group makes no difference there, and at most 0.07 in strongly distorted
    shapes.
+``fh2n5b``, ``fh2n5b2001``
+   The Sato parameter of both H-F pairs uses the distance from F to the first
+   hydrogen. Trading the hydrogens changes the energy by up to 1.8 for shapes
+   less than 60 above the lowest energy. ``fh2n5`` has no such change.
+``o3-14-3ap-2022``, ``o3-14-3ap-2023``, ``o3-6-5ap-2023``
+   The fit restrains the neural network to be nearly the same for each order of
+   the atoms, but does not enforce it. Trading two atoms changes the ground-state
+   energy by up to 2.9, 4.5 and 4.9 for shapes less than 60 above O2 + O.
 ``soc-fh2o-nn``
    Trading the two hydrogens changes the energy by up to 0.07. The energy also
    has steps, see `Steps in the spin-orbit term of soc-fh2o-nn`_.

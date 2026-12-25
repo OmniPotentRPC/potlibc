@@ -137,6 +137,14 @@ module dual2_mod
     end function
     subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
     end subroutine
+    pure integer(c_int) function potlibc_equally_near(first, second) bind(c)
+      import c_double, c_int
+      real(c_double), value :: first, second
+    end function
+    pure integer(c_int) function potlibc_choice_kind(step, slope) bind(c)
+      import c_double, c_int
+      real(c_double), value :: step, slope
+    end function
   end interface
   interface asin
     module procedure asin_d
@@ -965,6 +973,34 @@ contains
         z%ab = z%a
       end if
     end if
+  end function
+
+  ! Whether two distances are the same up to rounding.
+  elemental logical function equally_near(first, second)
+    type(dual2), intent(in) :: first, second
+    equally_near = potlibc_equally_near(first%re, second%re) /= 0_c_int
+  end function
+
+  ! A source uses only the nearest of several atoms, and `term` and `other` are
+  ! its terms for two that are equally near. `unit` is the size of their energy
+  ! unit in hartree. The energy jumps if the terms differ.
+  elemental logical function jumps_at_tie(term, other, unit)
+    type(dual2), intent(in) :: term, other
+    real(c_double), intent(in) :: unit
+    jumps_at_tie = potlibc_choice_kind( &
+        (term%re-other%re)*unit, 0.0_c_double) == 3_c_int
+  end function
+
+  ! The term where the energy does not jump. It has a kink unless it is flat.
+  elemental function term_at_tie(term, slope, unit) result(z)
+    type(dual2), intent(in) :: term, slope
+    real(c_double), intent(in) :: unit
+    type(dual2) :: z
+    z = term
+    if (potlibc_choice_kind(0.0_c_double, slope%re*unit) /= 2_c_int) return
+    z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+    z%b = z%a
+    z%ab = z%a
   end function
 
   elemental function asin_d(x) result(z)

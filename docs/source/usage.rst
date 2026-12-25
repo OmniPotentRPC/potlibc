@@ -172,6 +172,10 @@ no energy is right, and the call returns
 :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
 molecule along z gives the energy on that side. The handle stays usable.
 
+``c2h6f-rev2019`` returns the same error where fluorine is equally far from both
+carbons, or from its two nearest hydrogens if their C-H-F bends differ. See
+:doc:`accuracy`.
+
 The energies of many surfaces of methane and similar molecules jump where three
 hydrogens are exactly in line, and those of ``c2h7`` and ``c2h7pot5`` where a
 hydrogen is exactly in line with both carbons, or two hydrogens with a point on
