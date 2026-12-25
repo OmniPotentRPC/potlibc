@@ -137,6 +137,12 @@ _METHANE_HAND_NOTE = (
     "other hand, and where carbon has passed through the plane of three "
     "hydrogens. In that plane the force on carbon jumps by up to 0.02 "
     "hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001."
+    " The Morse term between carbon and oxygen uses the C-H length r0ch, 1.094 "
+    "angstrom, although the source also sets a C-O length r0cb of 2.136 angstrom. "
+    "potlibc keeps r0ch. That the authors fitted with it is inferred, because the "
+    "supporting information of the 1998 paper was not available: r0ch gives a "
+    "barrier of 12.9 kcal/mol, close to the 13.0 of ch4o98-2001, and r0cb would "
+    "give 38."
 )
 _METHANE_HAND_FLUORINE_NOTE = (
     "The energy is the same for every order of the methane hydrogens. The "
@@ -146,6 +152,13 @@ _METHANE_HAND_FLUORINE_NOTE = (
     "the other hand, and where carbon has passed through the plane of three "
     "hydrogens. In that plane the force on carbon jumps by less than 0.001 "
     "hartree/bohr."
+    " The Morse term between carbon and fluorine uses the C-H length r0ch, 1.094 "
+    "angstrom, although the parameter file also gives a C-F length r0cb of 1.320 "
+    "angstrom. potlibc keeps r0ch, because only r0ch gives the published saddle "
+    "point. The surface is published in C. Rangel, M. Navarrete and J. "
+    "Espinosa-Garcia, J. Phys. Chem. A 109, 1441 (2005), "
+    "doi:10.1021/jp044765v. The paper of 1996 that the header cites is about "
+    "H + CH4."
 )
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,

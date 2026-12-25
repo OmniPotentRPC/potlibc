@@ -43,9 +43,6 @@ FORCE_TOLERANCE = 1.0e-6
 ENERGY_ZERO = {"ch52008": 0.7098324298858642578125}
 # The source of h3bkmp3 writes its constants in single precision.
 TOLERANCES = {"h3bkmp3": 1.0e-5}
-# These lack parameters of their source at start-up. The repair is in a separate
-# change, which removes them from this list.
-NOT_REPAIRED = ("ch4f-so", "h3dmbev")
 
 
 class Surface:
@@ -117,8 +114,6 @@ def main() -> int:
     failures = []
     checked = 0
     for name, atoms in cases.items():
-        if name in NOT_REPAIRED:
-            continue
         for number, (x, reference) in enumerate(references[name]):
             checked += 1
             surface = Surface(api, name, len(x) // 3 if int(atoms) else 0)
@@ -129,7 +124,7 @@ def main() -> int:
             api.potlibc_destroy(surface.handle)
     if failures:
         raise SystemExit("\n".join(failures))
-    print(f"{checked} geometries of {len(cases) - len(NOT_REPAIRED)} surfaces agree")
+    print(f"{checked} geometries of {len(cases)} surfaces agree")
     return 0
 
 

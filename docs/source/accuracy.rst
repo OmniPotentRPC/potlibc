@@ -105,8 +105,7 @@ catalog surface with the original Fortran, compiled outside potlibc, at two to
 four geometries: bent shapes, separated fragments and, for three atoms, one long
 distance. The energies agree to a relative 1e-6, and the force along one
 direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
-its source writes constants in single precision. ``ch4f-so`` and ``h3dmbev`` are
-left out until they read all their parameters. The test lists the deposits that
+its source writes constants in single precision. The test lists the deposits that
 had to be corrected first.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
