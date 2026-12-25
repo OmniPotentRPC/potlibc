@@ -99,6 +99,39 @@ cosine of an angle there can also lie beyond 1. The source holds the angle at 0
 or 180 degrees in that whole region. The energy is smooth there, and the forces
 are returned.
 
+Energies that jump
+------------------
+
+The out-of-plane bend of methane takes its angles from the normal of the plane
+of three hydrogens. With these three exactly in line there is no such plane. The
+energy has another limit from each side, and no value is right. The limits were
+up to 0.3 hartree apart at the shapes that were checked. In the deposited code
+rounding decides which one comes out. Every call returns
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` there, also a call for the energy
+alone. This holds for ``ch4*``, ``ch5*``, ``geh4oh-2014``, ``geh5*``, ``nh4``,
+``nh42001``, ``nich4``, ``sih4cl`` and ``sih5*``. ``ch4*`` and ``ch5*`` stand for
+the surfaces that also have the kinks above. For ``nich4``, the surface point below
+or above carbon can take the place of a hydrogen.
+
+``c2h7`` and ``c2h7pot5`` use the torsion about the C-C bond. It has no value
+with a hydrogen exactly in line with both carbons, so they return the same error
+there. They also have the out-of-plane bend, for the methyl group of atoms 5 to 8.
+Its third hydrogen is a point on the C-C bond, at 72 % of the way from atom 5 to
+atom 1. The energy jumps by up to 0.2 hartree where two hydrogens of the group are
+exactly in line with that point.
+
+The refused shapes are those within 1.4e-14 rad, which is the rounding of the
+coordinates. Next to them the energy and the forces are returned, but the energy
+changes fast. The forces can be 4e5 hartree/bohr at 1e-6 bohr from the line, and
+5e3 at 1e-4 bohr. Two cases have an energy:
+
+- With the central atom on the same line, all normals of the line are
+  perpendicular to its bonds. The energy has a limit and is returned. A force
+  does not exist, and a call for it returns
+  :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
+- Where the term is below 1e-14 hartree, for example with one of the hydrogens
+  far away, the energy and the forces are returned.
+
 Other branches
 --------------
 
@@ -149,7 +182,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 419 of 419 tests. This includes 387 of 387
+The complete Meson run passed 423 of 423 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -199,6 +232,11 @@ A further test puts pairs of hydrogens in line with the atom between them on the
 51 surfaces with a kink there, and does the same for the other angles on 10 of
 them. It requires the energy at the kink, no derivative there, and all
 derivatives next to it.
+
+The same is done for three hydrogens in line, and for the shapes of C2H7 above.
+The test compares the energies on different sides of each shape. It requires
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` where they differ and an energy where
+they agree.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.

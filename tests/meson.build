@@ -11,7 +11,8 @@ test_env.set(
 
 dual_edge_test = executable(
   'test-dual2',
-  ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c'],
+  ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c',
+   '../src/plugin_state.c'],
   dependencies: lapack,
 )
 test('dual intrinsic edge cases', dual_edge_test)
@@ -45,7 +46,8 @@ test('ch52008 gradient jet finite-difference oracle', jet_differences_test, env:
 
 jet3_powers_test = executable(
   'test-jet3-powers',
-  ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c'],
+  ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c',
+   '../src/plugin_state.c'],
 )
 test('jet3 integer powers at zero', jet3_powers_test)
 
@@ -294,6 +296,14 @@ test(
   'kinks of straight bend angles',
   python,
   args: [files('test_bend_kinks.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
+  'energy jumps of atoms in line',
+  python,
+  args: [files('test_energy_jumps.py')],
   env: test_env,
   timeout: 300,
 )

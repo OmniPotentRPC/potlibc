@@ -101,6 +101,12 @@ module dual2_mod
   interface tilt_at_kink
     module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
   end interface
+  interface plane_at_line
+    module procedure plane_at_line_d
+  end interface
+  interface no_torsion
+    module procedure no_torsion_d
+  end interface
   interface
     pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
@@ -110,6 +116,20 @@ module dual2_mod
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
+    integer(c_int) function potlibc_plane_kind(a, b, bond, strength, slope) &
+      bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: a(3), b(3), bond(3)
+      real(c_double), value :: strength, slope
+    end function
+    integer(c_int) function potlibc_torsion_kind(first, axis, last, strength) &
+      bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: first(3), axis(3), last(3)
+      real(c_double), value :: strength
+    end function
+    subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
+    end subroutine
   end interface
   interface asin
     module procedure asin_d
@@ -831,6 +851,49 @@ contains
     else
       z = constant_d(0.0_c_double)
     end if
+  end function
+
+  ! The normal (cx, cy, cz) of three atoms and its length, from the vectors a and
+  ! b between them. f and h are the strengths of the terms that use it, and slope
+  ! is a derivative of theirs. With the atoms in line there is no normal, see
+  ! src/kink.c. Where the energy jumps, the call ends, or sets jump to 1.
+  subroutine plane_at_line_d(cx, cy, cz, norm, a1, a2, a3, b1, b2, b3, &
+    bond1, bond2, bond3, f, h, slope, jump)
+    type(dual2), intent(inout) :: cx, cy, cz, norm
+    type(dual2), intent(in) :: a1, a2, a3, b1, b2, b3, bond1, bond2, bond3
+    type(dual2), intent(in) :: f, h
+    type(dual2), intent(in), optional :: slope
+    integer, intent(out), optional :: jump
+    real(c_double) :: change
+    integer(c_int) :: kind
+    change = max(abs(f%a), abs(f%b), abs(f%ab), abs(h%a), abs(h%b), abs(h%ab))
+    if (present(slope)) change = max(change, abs(slope%re))
+    if (present(jump)) jump = 0
+    kind = potlibc_plane_kind([a1%re, a2%re, a3%re], [b1%re, b2%re, b3%re], &
+      [bond1%re, bond2%re, bond3%re], max(abs(f%re), abs(h%re)), change)
+    if (kind == 0_c_int) return
+    if (kind == 3_c_int) then
+      if (.not. present(jump)) call potlibc_discontinuous()
+      jump = 1
+    end if
+    cx = constant_d(0.0_c_double)
+    cy = cx
+    cz = cx
+    norm = constant_d(1.0_c_double)
+    if (kind == 2_c_int) then
+      cx%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      cx%b = cx%a
+      cx%ab = cx%a
+    end if
+  end subroutine
+
+  ! True if the torsion has no value and its term no strength.
+  logical function no_torsion_d(first, axis, last, strength)
+    type(dual2), intent(in) :: first(3), axis(3), last(3), strength
+    integer(c_int) :: kind
+    kind = potlibc_torsion_kind(first%re, axis%re, last%re, strength%re)
+    if (kind == 3_c_int) call potlibc_discontinuous()
+    no_torsion_d = kind /= 0_c_int
   end function
 
   ! (pi - angle)**2, which is smooth at 180 degrees and has a kink at 0. The

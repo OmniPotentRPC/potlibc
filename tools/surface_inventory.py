@@ -254,6 +254,11 @@ SURFACE_NOTES = {
         "the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol "
         "far from the metal and by 0.04 kcal/mol adsorbed."
     ),
+    "H3Cl/H3Cl-package-mass-independent/pes-H3Cl.f": (
+        "With H-Cl-H-H on a line and the centers of the H-H and H-Cl molecules "
+        "close to each other, the long-range term of the deposited code makes "
+        "the energy change in steps of up to 0.035 hartree."
+    ),
 }
 
 ATOMIC_NUMBERS = {

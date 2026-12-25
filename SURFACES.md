@@ -417,6 +417,9 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
   are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are
   longer than 2.2 Angstrom. The date stamp of line 435 starts in column 72 and
   turns `VSP` into the unset variable `VSP1`. The forces are the same.
+- `pes-h3cl`: with H-Cl-H-H on a line and the centers of the H-H and H-Cl
+  molecules close to each other, the long-range term of the deposited code makes
+  the energy change in steps of up to 0.035 hartree.
 
 # Non-surface files
 

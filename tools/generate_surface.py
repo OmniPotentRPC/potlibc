@@ -1385,7 +1385,7 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         )
         strengths = "".join(re.findall(r"(?im)^ +call calcfh\(.*\n", text))
         replace(r"^ +call calcfh\(.*\n", "", 4)
-        replace(r"^( +delta23=)", strengths + r"\1", 1)
+        replace(r"^( +call steckdel\(.*,d23\))", strengths + r"\1", 1)
         replace(
             r"^( +delta([234])(\d)=)d\2\3-(theta0\2\3) *$",
             r"\1tilt_at_kink(d\2\3,\4,fd\2)-\4",
@@ -1446,6 +1446,139 @@ def _mark_methane_kinks(text: str, surface_id: str) -> str:
             6,
         )
     return text
+
+
+def _mark_missing_planes(text: str, surface_id: str) -> str:
+    """Tell the arithmetic where a term needs a plane or a torsion.
+
+    The out-of-plane bend of a methane takes angles from the normal of the plane
+    of three hydrogens. With these in line there is no normal, and the source
+    divides rounding errors by each other. The energy has another limit from
+    each side. ``c2h7`` and ``c2h7pot5`` have a point on the C-C bond in place of one
+    hydrogen. They also use the torsion about that bond, which has no value with
+    a hydrogen on the line of both carbons.
+    ``src/kink.c`` tells whether the term counts, and the call then ends as at
+    other jumps of an energy.
+    """
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != count:
+            raise ValueError(
+                f"{surface_id} has {found} matches for {pattern!r}"
+            )
+
+    if surface_id in {"c2h7", "c2h7pot5"}:
+        replace(
+            r"^( +)SUBROUTINE steckdel\(v1,v2,v3,vi,deltai\) *$",
+            r"\1SUBROUTINE steckdel(v1,v2,v3,vi,deltai,fdi,hdi)",
+            1,
+        )
+        replace(
+            r"^( +)double precision deltai *$",
+            r"\g<0>\n\1double precision fdi,hdi",
+            1,
+        )
+        replace(
+            r"^( +call steckdel\(.*),(d([234])\d)\) *$",
+            r"\1,\2," "\n" r"     1     fd\3,hd\3)",
+            9,
+        )
+        # The tilts with H5 in the center leave the energy again.
+        replace(
+            r"^( +call steckdel\(.*),(d5\d)\) *$",
+            r"\1,\2," "\n" r"     1     0.0d0*fd5,0.0d0*hd5)",
+            3,
+        )
+        replace(
+            r"^( +)rn  =dsqrt\(rn\) *$",
+            r"\g<0>\n"
+            r"\1call plane_at_line(pn(1),pn(2),pn(3),rn," "\n"
+            r"     1     v21(1),v21(2),v21(3),v31(1),v31(2),v31(3)," "\n"
+            r"     1     v1(1),v1(2),v1(3),fdi,hdi)" "\n"
+            r"\1doti=(pn(1)*vi(1))+(pn(2)*vi(2))+(pn(3)*vi(3))",
+            1,
+        )
+        replace(
+            r"^( +)FUNCTION xtorsion\(a,b,c,d\) *$",
+            r"\1FUNCTION xtorsion(a,b,c,d,strength)",
+            1,
+        )
+        replace(
+            r"^( +)double precision xtorsion *\n(?=C)",
+            r"\1double precision xtorsion,strength" "\n",
+            1,
+        )
+        replace(
+            r"^( +phcch\(\d\)=xtorsion\(H([234]),C1,C5,H\d)\) *$",
+            r"\1," "\n" r"     1     v3hcch*swt1(\2-1))",
+            9,
+        )
+        replace(
+            r"^( +)call crossprod\(rab,rcb,u\) *$",
+            r"\1if(no_torsion(rab,rcb,rcd,strength)) then" "\n"
+            r"\1  xtorsion=0.0d0" "\n"
+            r"\1  return" "\n"
+            r"\1end if" "\n"
+            r"\g<0>",
+            1,
+        )
+        return text
+    if surface_id in {"ch5j1", "ch5j2", "nich4"}:
+        nickel = surface_id == "nich4"
+        replace(
+            r"^( +)GCROSS = SQRT\(CROSSX\*\*2\+CROSSY\*\*2\+CROSSZ\*\*2\) *$",
+            r"\g<0>\n"
+            r"\1CALL plane_at_line(CROSSX,CROSSY,CROSSZ,GCROSS," "\n"
+            r"     *   XDIF(1),YDIF(1),ZDIF(1),XDIF(2),YDIF(2),ZDIF(2)," "\n"
+            r"     *   RV(1,1),RV(1,2),RV(1,3)," "\n"
+            r"     *   FCH3*TANH(A3*(RSTAR-RNOT)*(RSTAR-B3)**2)," "\n"
+            r"     *   HCH3*TANH(A3*(RSTAR-RNOT)*(RSTAR-B3)**2)"
+            + (",\n     *   JUMP=NOPLAN)" if nickel else ")"),
+            1,
+        )
+        if nickel:
+            # Only the combinations that SURF2 keeps have a part in the energy.
+            replace(
+                r"^ +DIMENSION DVOOP\(18\),XDIF\(2\).*$",
+                r"\g<0>\n      COMMON /NOPLCM/ NOPLAN,NOPLNS(20)",
+                1,
+            )
+            replace(
+                r"^ +DIMENSION COORD\(N3TM\),DX\(N3TM\),VDX\(20,N3TM\).*$",
+                r"      COMMON /NOPLCM/ NOPLAN,NOPLNS(20)\n\g<0>",
+                1,
+            )
+            replace(
+                r"^( +)VE\(K\) = ENERGY *$",
+                r"\g<0>\n\1NOPLNS(K) = NOPLAN",
+                1,
+            )
+            replace(
+                r"^( +)IF \(INCL\(KD\) \.EQ\. 1 \.AND\. KD \.LT\. 16",
+                r"\1IF (INCL(KD) .EQ. 1 .AND. NOPLNS(KD) .EQ. 1 .AND." "\n"
+                r"     +   IFLAG9 .NE. 1) CALL POTLIBC_DISCONTINUOUS()" "\n"
+                r"\g<0>",
+                1,
+            )
+        return text
+    if not re.search(r"(?im)^ +call opbend\(vop\) *$", text):
+        return text
+    unit = re.search(
+        r"(?ims)^ +subroutine calcdelta\(.*?^ +end *$", text
+    )
+    marked, found = re.subn(
+        r"(?im)^( +)norma=sqrt\(norma\) *$",
+        r"\g<0>\n"
+        r"\1call plane_at_line(axb(1),axb(2),axb(3),norma," "\n"
+        r"     *       a(1),a(2),a(3),b(1),b(2),b(3)," "\n"
+        r"     *       tch(in(1),1),tch(in(1),2),tch(in(1),3)," "\n"
+        r"     *       fdelta(i),hdelta(i),dfdelta(i,i))",
+        unit[0],
+    )
+    if found != 1:
+        raise ValueError(f"{surface_id} has another out-of-plane bend")
+    return text[: unit.start()] + marked + text[unit.end() :]
 
 
 def _drop_unused_ethane_angles(text: str) -> str:
@@ -1543,6 +1676,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         original = _drop_unused_ethane_angles(original)
     original = _mark_bend_kinks(original, plan.record["id"])
     original = _mark_methane_kinks(original, plan.record["id"])
+    original = _mark_missing_planes(original, plan.record["id"])
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
@@ -1905,7 +2039,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     identifiers = source_ids | utility_ids
     external_names = {
         "to", "dsyev", "dgemm", "dgemv", "dgesv", "dgetrf", "dgetri",
-        "exit", "stop", "potlibc_discontinuous",
+        "exit", "stop", "potlibc_discontinuous", "plane_at_line",
     }
     identifiers = {
         identifier for identifier in identifiers
@@ -2707,7 +2841,7 @@ end subroutine pair_distances
 
 
 # The deposited code of ch52008 runs in plain double precision for energies and
-# forces. dual2_mod and jet3_mod have the same two functions.
+# forces. dual2_mod and jet3_mod have the same three procedures.
 _CBE_KINKS = """\
 double precision function angle_at_kink(cosine,rest,f,g,h)
   implicit none
@@ -2735,6 +2869,35 @@ double precision function slope_at_kink(slope,cosine,rest,f,g,h)
     slope_at_kink=ieee_value(0.0d0,ieee_quiet_nan)
   end select
 end function slope_at_kink
+
+subroutine plane_at_line(cx,cy,cz,norm,a1,a2,a3,b1,b2,b3, &
+                         bond1,bond2,bond3,f,h,slope)
+  use iso_c_binding, only: c_double,c_int
+  use ieee_arithmetic, only: ieee_quiet_nan,ieee_value
+  implicit none
+  double precision, intent(inout) :: cx,cy,cz,norm
+  double precision, intent(in) :: a1,a2,a3,b1,b2,b3,bond1,bond2,bond3
+  double precision, intent(in) :: f,h,slope
+  interface
+    integer(c_int) function potlibc_plane_kind(a,b,bond,strength,slope) bind(c)
+      import c_double,c_int
+      real(c_double), intent(in) :: a(3),b(3),bond(3)
+      real(c_double), value :: strength,slope
+    end function
+    subroutine potlibc_discontinuous() bind(c,name="potlibc_discontinuous_")
+    end subroutine
+  end interface
+  integer(c_int) :: kind
+  kind=potlibc_plane_kind([a1,a2,a3],[b1,b2,b3],[bond1,bond2,bond3], &
+                          max(abs(f),abs(h)),slope)
+  if (kind == 0) return
+  if (kind == 3) call potlibc_discontinuous()
+  cx=0.0d0
+  cy=0.0d0
+  cz=0.0d0
+  norm=1.0d0
+  if (kind == 2) cx=ieee_value(0.0d0,ieee_quiet_nan)
+end subroutine plane_at_line
 """
 
 
