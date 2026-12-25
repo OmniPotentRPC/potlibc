@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 threads = dependency('threads')
-libm = cc.find_library('m', required: false)
 test_env = environment()
 test_env.set('POTLIBC_PLUGIN_DIR', meson.current_build_dir() / '..')
 test_env.set(
@@ -228,6 +227,14 @@ test(
 )
 
 test(
+  'products of three atoms on a line',
+  python,
+  args: [files('test_collinear_products.py'), surface_test_cases],
+  env: test_env,
+  timeout: 600,
+)
+
+test(
   'independence of earlier memory contents',
   unset_memory_test,
   args: surface_test_cases,
@@ -238,7 +245,7 @@ test(
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
-    ['test_threads.c', '../src/potlibc.c'],
+    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c'],
     include_directories: potlibc_inc,
     c_args: [
       '-fsanitize=thread',
@@ -246,7 +253,7 @@ if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thr
       '-DPOTLIBC_PLUGIN_DIR="@0@"'.format(meson.current_build_dir() / '..'),
     ],
     link_args: ['-fsanitize=thread'],
-    dependencies: [threads, cc.find_library('dl')],
+    dependencies: [threads, dl, libm],
   )
   run_target(
     'test-tsan',

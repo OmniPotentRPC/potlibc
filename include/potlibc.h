@@ -81,7 +81,10 @@ typedef enum potlibc_status {
     POTLIBC_ERROR_ATOM_INDEX,
     /** The deposited source executed STOP: it refuses this input. The handle
      *  stays usable for other geometries. */
-    POTLIBC_ERROR_SURFACE_STOPPED
+    POTLIBC_ERROR_SURFACE_STOPPED,
+    /** The surface has a kink at a geometry, so no second derivative exists
+     *  there. Energies and forces are still available. */
+    POTLIBC_ERROR_NO_CURVATURE
 } potlibc_status;
 
 /** Surface capability bits reported by potlibc_metadata.capabilities. */
@@ -306,6 +309,10 @@ POTLIBC_API potlibc_status potlibc_energy_directional_derivative(
  * The operation is available when POTLIBC_CAP_HVP is set. It propagates a
  * mixed forward-dual seed through the generated surface and never allocates a
  * full Hessian.
+ *
+ * Where three atoms lie on a line, the product of a three-atom surface also
+ * includes the curvature of terms that the source skips on the line. If the
+ * surface has a kink there, the call returns POTLIBC_ERROR_NO_CURVATURE.
  */
 POTLIBC_API potlibc_status potlibc_hessian_vector_product(
     potlibc_handle *handle, size_t count, const double *x,

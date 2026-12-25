@@ -25,6 +25,12 @@ lanes. The coordinate lane supplies analytic gradients, while the mixed lane
 supplies the directional derivative of that gradient. This computes
 :math:`H(x)v` with storage linear in the coordinate count.
 
+Three-atom surfaces need one more step. Their sources often branch where the
+atoms lie on a line, and the mixed lane then lacks the curvature of the skipped
+term. ``src/collinear.c`` checks that curvature against the slope of the
+analytic gradient and corrects it, so no surface needs its own repair. See
+:doc:`accuracy`.
+
 Third-order jets on CBE
 -----------------------
 

@@ -22,9 +22,19 @@ All notable changes to potlibc are documented here. The format follows
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
   covers every surface, both at creation and in each evaluation.
+- `POTLIBC_ERROR_NO_CURVATURE` is appended to the status enum. A Hessian-vector
+  product returns it where a three-atom surface has a kink on a line.
 
 ### Fixed
 
+- Hessian-vector products of three atoms on a line, or up to about 0.0001 bohr
+  off it, equal the differences of the forces. Many sources skip a term on the
+  line, and its curvature was lost. At the collinear saddle of `clh2dima` the
+  bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
+  the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `clh2gqq`, `brh2dim3c`,
+  `clh2dim3c` and `nah26-der`. 26 surfaces have no curvature when the first atom
+  is exactly halfway between the others, and had returned a number there. They
+  now return `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
