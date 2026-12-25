@@ -298,7 +298,7 @@ All notable changes to potlibc are documented here. The format follows
 - Hessian-vector products of surfaces with more than three atoms are right where
   three atoms lie on a line or four in a plane. About 35 surfaces, most of them
   for CH4 or NH3 with a fourth atom, had divided by the sine of the angle there and
-  returned products of up to 1e27 hartree/bohr^2, or had lost the curvature of a
+  returned products of up to 1e28 hartree/bohr^2, or had lost the curvature of a
   term, as `ch3nh2` and `c2h7` did. At a kink, or where the forces at the shape
   are far from those next to it, the call returns `POTLIBC_ERROR_NO_CURVATURE`,
   where it had returned a number.
