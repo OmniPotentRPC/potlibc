@@ -173,7 +173,49 @@ program test_dual2
   z = lowest_eigenvalue(matrix, 1d0, 1d0)
   call expect_near(z, 0d0, 3d0, 0d0, 0d0, "states that change alike")
 
+  ! Rounding can take the cosine of atoms in line past 1.
+  z = acos(dual2(1d0+4d0*epsilon(1d0), 0d0, 0d0, 0d0))
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "angle of a rounded cosine")
+  z = acos(dual2(-1d0-4d0*epsilon(1d0), 1d0, 1d0, 0d0))
+  if (z%re /= acos(-1d0) .or. ieee_is_finite(z%a)) &
+    error stop "a straight angle has a derivative"
+  z = acos(dual2(1d0+1d-10, 0d0, 0d0, 0d0))
+  if (.not. ieee_is_nan(z%re)) error stop "a wrong cosine has an angle"
+  call test_line_limits()
+
 contains
+
+  ! Atoms in line have no normal and no torsion, and all four ways off the line
+  ! must give another one. Other shapes must keep what the source computed.
+  subroutine test_line_limits()
+    type(dual2) :: atoms(12), normal(3), angle
+    double precision :: found(4)
+    integer :: way
+
+    atoms = dual2(0d0, 0d0, 0d0, 0d0)
+    atoms%re = [1d0, 0d0, 0d0, 0d0, 0d0, 0d0, 0d0, 0d0, 2d0, 0d0, 1d0, 3d0]
+    angle = dual2(7d0, 1d0, 2d0, 3d0)
+    if (torsion_at_line(angle, atoms, [1, 2, 3, 4])) &
+      error stop "four atoms with a torsion are in line"
+    call expect(angle, 7d0, 1d0, 2d0, 3d0, "torsion away from a line")
+    if (line_met) error stop "no atoms were in line"
+    atoms(1:3)%re = [0d0, 0d0, -1d0]
+    do way = 0, 3
+      line_way = way
+      if (.not. torsion_at_line(angle, atoms, [1, 2, 3, 4])) &
+        error stop "a torsion about atoms in line"
+      found(way+1) = angle%re
+      if (.not. normal_at_line(atoms(1:3), atoms(4:6), atoms(7:9), [1, 2, 3], &
+        normal)) error stop "a normal of atoms in line"
+      if (abs(norm2(normal%re)-1d0) > 1d-14 .or. abs(normal(3)%re) > 1d-14) &
+        error stop "the normal is not perpendicular to the line"
+    end do
+    line_way = 0
+    if (.not. line_met) error stop "atoms in line were not reported"
+    if (abs(abs(found(2)-found(1))-acos(-1d0)) > 1d-12 .or. &
+      abs(abs(found(4)-found(3))-acos(-1d0)) > 1d-12 .or. &
+      abs(found(3)-found(1)) < 0.1d0) error stop "the ways off a line agree"
+  end subroutine test_line_limits
 
   subroutine expect_near(value, re, a, b, ab, label)
     type(dual2), intent(in) :: value

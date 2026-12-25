@@ -16,6 +16,16 @@ module dual2_mod
   real(c_double), parameter, private :: smallest_power_base = 1d-100
   real(c_double), parameter, private :: largest_power_base = 1d150
 
+  ! `line_met` tells that the source needed a plane, torsion or axis that atoms
+  ! in line do not have. `line_way` is the way off the line that stood in for it.
+  logical :: line_met = .false.
+  integer :: line_way = 0
+  ! The sine of an angle from an inverse cosine loses digits close to a line. It
+  ! has ten of them at this angle, in rad. Below it the next routines take the
+  ! sine from the cross product, which keeps all.
+  real(c_double), parameter :: near_line = 1d-3
+  private :: way_off_line, cross_r, cross_d, sine_r, rounded_cosine, near_line, no_slope
+
   interface assignment(=)
     module procedure assign_r, assign_s, assign_i
   end interface
@@ -137,6 +147,17 @@ module dual2_mod
       import c_double, c_int
       real(c_double), intent(in) :: first(3), axis(3), last(3)
       real(c_double), value :: strength
+    end function
+    pure integer(c_int) function potlibc_only_energy() bind(c)
+      import c_int
+    end function
+    pure integer(c_int) function potlibc_in_line(a, b) bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: a(3), b(3)
+    end function
+    pure integer(c_int) function potlibc_limit_kind(step, change, size) bind(c)
+      import c_double, c_int
+      real(c_double), value :: step, change, size
     end function
     subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
     end subroutine
@@ -748,17 +769,38 @@ contains
     z = unary_d(x, cosh(x%re), sinh(x%re), cosh(x%re))
   end function
 
+  ! Rounding can take the cosine of atoms in line past 1 or -1, where the
+  ! inverse cosine has no value.
+  elemental function rounded_cosine(x) result(z)
+    real(c_double), intent(in) :: x
+    real(c_double) :: z
+    z = x
+    if (abs(x) > 1.0_c_double .and. abs(x) < 1.0_c_double+1d-14) &
+      z = sign(1.0_c_double, x)
+  end function
+
+  ! Whether the angle of `cosine`, the value of `x`, needs no derivative. A source
+  ! that clips a cosine to 1 or -1 passes a constant. In line only the energy
+  ! exists.
+  elemental logical function no_slope(x, cosine)
+    type(dual2), intent(in) :: x
+    real(c_double), intent(in) :: cosine
+    no_slope = x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0
+    if (.not. no_slope .and. abs(cosine) == 1.0_c_double) &
+      no_slope = potlibc_only_energy() /= 0_c_int
+  end function
+
   elemental function acos_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    real(c_double) :: den
-    if (x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0) then
-      ! A source that clips a cosine to 1 or -1 passes a constant.
-      z = constant_d(acos(x%re))
+    real(c_double) :: den, cosine
+    cosine = rounded_cosine(x%re)
+    if (no_slope(x, cosine)) then
+      z = constant_d(acos(cosine))
       return
     end if
-    den = sqrt(1.0_c_double-x%re**2)
-    z = unary_d(x, acos(x%re), -1.0_c_double/den, -x%re/den**3)
+    den = sqrt(1.0_c_double-cosine**2)
+    z = unary_d(x, acos(cosine), -1.0_c_double/den, -cosine/den**3)
     z%a = -x%a/den
     z%b = -x%b/den
   end function
@@ -954,6 +996,144 @@ contains
     no_torsion_d = kind /= 0_c_int
   end function
 
+  ! Three atoms in line have no normal, and a torsion about them has no value.
+  ! The next routines then give the limit for atoms that approach the line along
+  ! `way_off_line`. An adapter evaluates the source for each of four ways and
+  ! passes the results to `same_limit`. Ways 0 and 1 are opposite, as are 2 and 3,
+  ! so a step along any plane through the line is found.
+  pure function way_off_line(atom) result(step)
+    integer, intent(in) :: atom
+    real(c_double) :: step(3)
+    step = cos([1.3_c_double, 2.7_c_double, 4.1_c_double]*atom + &
+      [2.1_c_double, 0.9_c_double, 3.3_c_double]*(line_way/2) + &
+      [0.0_c_double, 1.0_c_double, 2.0_c_double])
+    if (mod(line_way, 2) == 1) step = -step
+  end function
+
+  pure function cross_r(a, b) result(z)
+    real(c_double), intent(in) :: a(3), b(3)
+    real(c_double) :: z(3)
+    z = [a(2)*b(3)-a(3)*b(2), a(3)*b(1)-a(1)*b(3), a(1)*b(2)-a(2)*b(1)]
+  end function
+
+  pure function cross_d(a, b) result(z)
+    type(dual2), intent(in) :: a(3), b(3)
+    type(dual2) :: z(3)
+    z = [a(2)*b(3)-a(3)*b(2), a(3)*b(1)-a(1)*b(3), a(1)*b(2)-a(2)*b(1)]
+  end function
+
+  pure real(c_double) function sine_r(a, b)
+    real(c_double), intent(in) :: a(3), b(3)
+    sine_r = norm2(cross_r(a, b))/(norm2(a)*norm2(b))
+  end function
+
+  ! Set `normal` to the unit vector along (first-center) x (last-center) and
+  ! return true if the atoms are in line or almost. `atoms` holds their numbers.
+  logical function normal_at_line(first, center, last, atoms, normal)
+    type(dual2), intent(in) :: first(3), center(3), last(3)
+    integer, intent(in) :: atoms(3)
+    type(dual2), intent(inout) :: normal(3)
+    real(c_double) :: a(3), b(3), n(3), middle(3)
+    a = first%re-center%re
+    b = last%re-center%re
+    normal_at_line = sine_r(a, b) < near_line
+    if (.not. normal_at_line) return
+    if (potlibc_in_line(a, b) == 0_c_int) then
+      normal = cross_d(first-center, last-center)
+      normal = normal/sqrt(dot_product(normal, normal))
+      return
+    end if
+    line_met = .true.
+    middle = way_off_line(atoms(2))
+    n = cross_r(a, way_off_line(atoms(3))-middle) + &
+      cross_r(way_off_line(atoms(1))-middle, b)
+    normal = constant_d(n/norm2(n))
+  end function
+
+  ! Set `angle` to the torsion of four atoms and return true if three neighbors
+  ! are in line or almost. `x` holds the coordinates, and `atoms` the numbers.
+  logical function torsion_at_line(angle, x, atoms)
+    type(dual2), intent(inout) :: angle
+    type(dual2), intent(in) :: x(12)
+    integer, intent(in) :: atoms(4)
+    type(dual2) :: u(3), v(3), axis(3)
+    logical :: first, last
+    first = normal_at_line(x(7:9), x(4:6), x(1:3), atoms([3, 2, 1]), u)
+    last = normal_at_line(x(10:12), x(7:9), x(4:6), atoms([4, 3, 2]), v)
+    torsion_at_line = first .or. last
+    if (.not. torsion_at_line) return
+    axis = x(7:9)-x(4:6)
+    if (.not. first) u = cross_d(x(4:6)-x(1:3), axis)
+    if (.not. last) v = cross_d(axis, x(10:12)-x(7:9))
+    angle = atan2(dot_product(cross_d(u, v), axis)/ &
+      sqrt(dot_product(axis, axis)), dot_product(u, v))
+  end function
+
+  ! Set `part` to the direction of the part of `bond` that is perpendicular to
+  ! `axis`, and return true, if there is none. `atoms` holds the numbers of the
+  ! atoms of the bond.
+  logical function no_perpendicular_part(bond, axis, atoms, part)
+    type(dual2), intent(in) :: bond(3), axis(3)
+    integer, intent(in) :: atoms(2)
+    type(dual2), intent(inout) :: part(3)
+    real(c_double) :: step(3)
+    no_perpendicular_part = potlibc_in_line(bond%re, axis%re) /= 0_c_int
+    if (.not. no_perpendicular_part) return
+    line_met = .true.
+    step = way_off_line(atoms(2))-way_off_line(atoms(1))
+    step = step-axis%re*dot_product(axis%re, step)/dot_product(axis%re, axis%re)
+    part = constant_d(step/norm2(step))
+  end function
+
+  ! Set `axis` to the direction with the same angle to all three bonds of the
+  ! first atom in `x`, and return true, if two bonds have the same direction.
+  logical function trisector_at_line(axis, x)
+    type(dual2), intent(inout) :: axis(3)
+    type(dual2), intent(in) :: x(12)
+    real(c_double) :: u(3, 3), turn(3, 3), length, n(3)
+    integer :: i, j, k
+    trisector_at_line = .false.
+    do i = 1, 3
+      u(:, i) = x(3*i+1:3*i+3)%re-x(1:3)%re
+      length = norm2(u(:, i))
+      u(:, i) = u(:, i)/length
+      turn(:, i) = (way_off_line(i+1)-way_off_line(1))/length
+      turn(:, i) = turn(:, i)-u(:, i)*dot_product(u(:, i), turn(:, i))
+    end do
+    do i = 1, 3
+      j = mod(i, 3)+1
+      k = mod(j, 3)+1
+      if (dot_product(u(:, i), u(:, j)) < 0.0_c_double) cycle
+      trisector_at_line = potlibc_in_line(u(:, i), u(:, j)) /= 0_c_int
+      if (.not. trisector_at_line) cycle
+      line_met = .true.
+      if (dot_product(u(:, i), u(:, k)) > 0.0_c_double .and. &
+          potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) then
+        n = cross_r(turn(:, j)-turn(:, i), turn(:, k)-turn(:, i))
+      else
+        n = cross_r(turn(:, j)-turn(:, i), u(:, k)-u(:, i))
+      end if
+      axis = constant_d(n/norm2(n))
+      return
+    end do
+  end function
+
+  ! Compare the results of two ways off the line. The energy jumps if they
+  ! differ. If only the derivatives differ, `value` keeps the energy.
+  subroutine same_limit(value, other)
+    type(dual2), intent(inout) :: value
+    type(dual2), intent(in) :: other
+    integer(c_int) :: kind
+    kind = potlibc_limit_kind(value%re-other%re, &
+      max(abs(value%a-other%a), abs(value%b-other%b), abs(value%ab-other%ab)), &
+      max(abs(value%a), abs(value%b), abs(value%ab)))
+    if (kind == 3_c_int) call potlibc_discontinuous()
+    if (kind /= 2_c_int) return
+    value%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+    value%b = value%a
+    value%ab = value%a
+  end subroutine
+
   ! (pi - angle)**2, which is smooth at 180 degrees and has a kink at 0. The
   ! series holds close to 180 degrees, where the angle itself has no
   ! derivative.
@@ -1026,14 +1206,14 @@ contains
   elemental function asin_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    real(c_double) :: den
-    if (x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0) then
-      ! A source that clips a cosine to 1 or -1 passes a constant.
-      z = constant_d(asin(x%re))
+    real(c_double) :: den, cosine
+    cosine = rounded_cosine(x%re)
+    if (no_slope(x, cosine)) then
+      z = constant_d(asin(cosine))
       return
     end if
-    den = sqrt(1.0_c_double-x%re**2)
-    z = unary_d(x, asin(x%re), 1.0_c_double/den, x%re/den**3)
+    den = sqrt(1.0_c_double-cosine**2)
+    z = unary_d(x, asin(cosine), 1.0_c_double/den, cosine/den**3)
     z%a = x%a/den
     z%b = x%b/den
   end function

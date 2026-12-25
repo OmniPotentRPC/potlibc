@@ -55,7 +55,12 @@ a kink there. At a kink the derivative lanes are NaN, so the call returns
 Where a term needs the plane of three atoms in line, or a torsion about a bond
 with an atom on its line, the energy itself jumps. The generator adds
 `plane_at_line` or `no_torsion` there, and every call returns
-`POTLIBC_ERROR_DISCONTINUOUS`.
+`POTLIBC_ERROR_DISCONTINUOUS`. Where a source uses the plane or torsion in many
+terms, the generator adds `normal_at_line`, `torsion_at_line`,
+`no_perpendicular_part` or `trisector_at_line` instead. They give the limit for
+one way off the line. The adapter evaluates the source for four ways and compares
+the results: energies that differ give that status, derivatives that differ become
+NaN, and equal results are the limit.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one

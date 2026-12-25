@@ -13,7 +13,8 @@
  *
  * Three atoms in line also have no plane, and a torsion about a bond has no
  * value when an atom lies on that bond's line. Where the energy depends on such
- * a plane or torsion it has a different limit from each side.
+ * a plane or torsion it has a different limit from each side. Some sources are
+ * evaluated for several ways off the line to find that out.
  *
  * A surface that picks an atom by its distance has one branch for each choice.
  * Where two choices tie, the branches meet in a jump, in a kink, or smoothly.
@@ -41,6 +42,11 @@ static const double TIE_WIDTH = 64.0 * DBL_EPSILON;
 /* Two branches with energies or derivatives closer than this are one. Rounding
  * stays far below it. */
 static const double SAME_BRANCH = 1e-10;
+/* Two evaluations of one shape agree within this, in hartree. Some sources
+ * subtract energies near -670 hartree, whose rounding is 1e-13. */
+static const double SAME_ENERGY = 1e-11;
+/* The same for their derivatives, relative to 1 plus the size of these. */
+static const double SAME_SLOPE = 1e-9;
 
 enum { NO_KINK = 0, FLAT = 1, KINK = 2, JUMP = 3 };
 
@@ -53,9 +59,15 @@ void potlibc_kink_energy_only(const int *flag)
     energy_only = flag;
 }
 
+/* Whether the caller wants no derivatives. */
+int potlibc_only_energy(void)
+{
+    return energy_only != NULL && *energy_only;
+}
+
 static int kind_of_slope(double slope)
 {
-    if (fabs(slope) <= KINK_SLOPE || (energy_only != NULL && *energy_only)) {
+    if (fabs(slope) <= KINK_SLOPE || potlibc_only_energy()) {
         return FLAT;
     }
     return KINK;
@@ -176,7 +188,7 @@ int potlibc_meeting_kind(double step, double turn_a, double turn_b)
     if (fabs(turn_a) <= SAME_BRANCH && fabs(turn_b) <= SAME_BRANCH) {
         return NO_KINK;
     }
-    return energy_only != NULL && *energy_only ? FLAT : KINK;
+    return potlibc_only_energy() ? FLAT : KINK;
 }
 
 /* Two branches of a surface meet here, and their energies or derivatives differ
@@ -186,5 +198,28 @@ int potlibc_branch_kind(double gap, double width)
     if (fabs(gap) <= width) {
         return NO_KINK;
     }
-    return energy_only != NULL && *energy_only ? FLAT : KINK;
+    return potlibc_only_energy() ? FLAT : KINK;
+}
+
+/* Whether the directions of `a` and `b` differ only by rounding. The directions
+ * may be opposite. */
+int potlibc_in_line(const double a[3], const double b[3])
+{
+    return in_line(a, b);
+}
+
+/*
+ * For a shape whose source needs a plane or torsion that is not there. It was
+ * evaluated for two ways off the line. `step` is the difference of the energies
+ * in hartree, `change` the largest difference of a derivative of size `size`.
+ */
+int potlibc_limit_kind(double step, double change, double size)
+{
+    if (fabs(step) > SAME_ENERGY) {
+        return JUMP;
+    }
+    if (potlibc_only_energy()) {
+        return FLAT;
+    }
+    return fabs(change) > SAME_SLOPE * (1.0 + fabs(size)) ? KINK : FLAT;
 }
