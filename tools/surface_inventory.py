@@ -108,6 +108,14 @@ SURFACE_NOTES = {
         "potlibc converts them once, so it agrees with oh2sl, which holds the "
         "same surface. It also returns the energy uncut, as for oh2sl."
     ),
+    "NinR/nich4.f": (
+        "The energy jumps when carbon crosses z = 0, the plane of the top "
+        "nickel layer. The bend term uses a surface point at z = 0 above or "
+        "below carbon, and its angle changes from t to 180 - t degrees there. "
+        "With carbon at z = 0 the deposited file gives NaN and potlibc returns "
+        "POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in "
+        "compact CH4 far from the metal, both return an energy."
+    ),
 }
 
 ATOMIC_NUMBERS = {

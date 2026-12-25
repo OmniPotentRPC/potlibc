@@ -85,7 +85,11 @@ typedef enum potlibc_status {
     POTLIBC_ERROR_SURFACE_STOPPED,
     /** The surface has a kink at a geometry, so no second derivative exists
      *  there. Energies and forces are still available. */
-    POTLIBC_ERROR_NO_CURVATURE
+    POTLIBC_ERROR_NO_CURVATURE,
+    /** The energy of the surface jumps at this geometry: it has different
+     *  limits on the two sides, so no value is right. The handle stays
+     *  usable for other geometries. */
+    POTLIBC_ERROR_DISCONTINUOUS
 } potlibc_status;
 
 /** Surface capability bits reported by potlibc_metadata.capabilities. */

@@ -114,6 +114,9 @@ degrees, as in planar and staggered molecules. The other fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
 
+Another test covers ``nich4``: the error where its energy jumps, and the
+energies of the original Fortran on both sides and with hydrogen in the metal.
+
 Results that differ from the deposited code
 -------------------------------------------
 

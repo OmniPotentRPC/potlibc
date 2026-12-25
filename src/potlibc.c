@@ -42,8 +42,9 @@
  *   3 * atom_count coordinates replace those of potlib_plugin_metadata.
  *
  * src/plugin_state.c adds potlibc_state_on_stop(handler, data). A STOP in the
- * deposited source calls handler(data), which returns control to the setjmp
- * around the plugin call that ran it.
+ * deposited source calls handler(data, false), and a geometry at which the
+ * energy jumps calls handler(data, true). The handler returns control to the
+ * setjmp around the plugin call that ran it.
  */
 typedef void (*initialize_fn)(void);
 typedef int (*atom_count_fn)(void);
@@ -54,7 +55,7 @@ typedef void (*hvp_fn)(int, const double *, const double *, double *);
 typedef void (*gradient_jet_fn)(int, int, const double *, const double *,
                                 double *, int64_t *, double *);
 typedef void (*release_fn)(void);
-typedef void (*on_stop_fn)(void (*)(void *), void *);
+typedef void (*on_stop_fn)(void (*)(void *, bool), void *);
 
 struct potlibc_handle {
     void *image;
@@ -74,11 +75,14 @@ struct potlibc_handle {
     gradient_jet_fn gradient_jet;
     release_fn release;
     jmp_buf stop_target;
+    potlibc_status stop_status;
 };
 
-static void leave_stopped_surface(void *data)
+static void leave_stopped_surface(void *data, bool discontinuous)
 {
     potlibc_handle *handle = data;
+    handle->stop_status = discontinuous ? POTLIBC_ERROR_DISCONTINUOUS
+                                        : POTLIBC_ERROR_SURFACE_STOPPED;
     longjmp(handle->stop_target, 1);
 }
 
@@ -568,7 +572,7 @@ potlibc_status potlibc_evaluate(potlibc_handle *handle, size_t count,
     }
     if (setjmp(handle->stop_target) != 0) {
         free(discarded_force);
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->evaluate((int)count, x, energy, force);
     if (!finite_values(count, energy) ||
@@ -603,7 +607,7 @@ potlibc_status potlibc_energy_directional_derivative(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->directional((int)count, x, direction, derivative);
     return finite_values(count, derivative)
@@ -632,7 +636,7 @@ potlibc_status potlibc_hessian_vector_product(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->hvp((int)count, x, direction, product);
     if (!finite_values(coordinates, product)) {
@@ -687,7 +691,7 @@ potlibc_status potlibc_gradient_jet(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->gradient_jet((int)count, (int)order, x, direction, jet,
                          &result.operations, &result.scale);
@@ -712,7 +716,8 @@ const char *potlibc_status_string(potlibc_status status)
         "invalid atom count", "jet order outside 1..3",
         "atom index outside the surface",
         "surface source refused the input with STOP",
-        "surface has a kink at this geometry, so it has no second derivative"
+        "surface has a kink at this geometry, so it has no second derivative",
+        "the energy of the surface jumps at this geometry"
     };
     size_t index = (size_t)status;
     return index < sizeof(messages) / sizeof(messages[0])

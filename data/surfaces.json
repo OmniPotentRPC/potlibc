@@ -46798,7 +46798,8 @@
         "formula": "NinR",
         "coordinates": "",
         "reference": "S.E. Wonchoba and D.G. Truhlar, J. Phys. Chem. B 102, 6842 (1998). This version of the potential energy surface was provided to POTLIB by Yao-Yuan Chuang (Nov. 8, 2007).",
-        "dois": []
+        "dois": [],
+        "note": "The energy jumps when carbon crosses z = 0, the plane of the top nickel layer. The bend term uses a surface point at z = 0 above or below carbon, and its angle changes from t to 180 - t degrees there. With carbon at z = 0 the deposited file gives NaN and potlibc returns POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in compact CH4 far from the metal, both return an energy."
       },
       "atom_count": {
         "kind": "fixed",
