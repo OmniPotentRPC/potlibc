@@ -271,6 +271,24 @@ All notable changes to potlibc are documented here. The format follows
   by 0.011 kcal/mol far from the metal and by 0.037 adsorbed, and the largest
   force at the authors' free CH4 rises from 2e-6 to 6.9e-4 hartree/bohr. The
   result now differs from the deposited code.
+- 51 surfaces of methane, ammonia, silane, germane and ethane reactions refuse
+  the forces and Hessian-vector products where a bend angle is exactly 180
+  degrees and the energy has a kink. The call returns
+  `POTLIBC_ERROR_NONFINITE_RESULT`, whose message now says that no finite energy
+  or derivative exists at the geometry. Before, it returned a force of one side,
+  or products of up to 2e6, or an error, depending on the orientation. A call
+  without forces returns the energy. The angles are H-X-H, and O-H-H, H-O-H,
+  H-C-C and similar ones where the surface has a bend for them. `c2h7` and
+  `c2h7pot5` have the same kink where a carbon lies in the plane of the other
+  carbon and two of its hydrogens, as with a straight H-H-C. Shapes 1e-7 rad
+  away from a kink are not affected.
+- `nich4` returns the energy with two or more hydrogens at z = 0. Before, it
+  often returned an error there. It also returns the forces, unless the energy
+  has a kink at the shape.
+- `ch4cn-2016` and `nh3cn` return the right Hessian-vector products for a
+  straight H-C-N. The bend curvature was off by up to 0.01. `nh3cn` now takes
+  180 degrees as the rest angle of H-C-N, where its source rounds pi to
+  3.1415926. This changes its energies by up to about 1e-8 hartree.
 
 ## [0.2.2] - 2026-11-22
 

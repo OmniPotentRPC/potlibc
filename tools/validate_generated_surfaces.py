@@ -83,6 +83,7 @@ def _compile(item: dict[str, Any]) -> dict[str, Any]:
         "adapter.f90",
         *item["module_objects"],
         item["state_object"],
+        item["kink_object"],
         item["data_stub_object"],
         "-ldl",
         "-llapack",
@@ -153,6 +154,12 @@ def main() -> int:
         "-o", str(state_object),
     ]
     subprocess.run(state_command, check=True)
+    kink_object = build / "kink.o"
+    kink_command = [
+        "cc", "-c", "-fPIC", str(source_root / "kink.c"),
+        "-o", str(kink_object),
+    ]
+    subprocess.run(kink_command, check=True)
     data_stub_source = build / "data_stub.c"
     data_stub_source.write_text(
         "int potlibc_n4_data_fd(void) { return -1; }\n"
@@ -195,6 +202,7 @@ def main() -> int:
                 "module_directory": str(module_directory),
                 "module_objects": [str(module_objects[name]) for name in used],
                 "state_object": str(state_object),
+                "kink_object": str(kink_object),
                 "data_stub_object": str(data_stub_object),
             }
         )
@@ -213,6 +221,7 @@ def main() -> int:
         "vendor_sha256": after,
         "module_commands": module_commands,
         "state_command": state_command,
+        "kink_command": kink_command,
         "data_stub_command": data_stub_command,
         "fortran_flags": list(FORTRAN_FLAGS),
         "failures": failures,

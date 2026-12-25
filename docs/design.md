@@ -41,6 +41,12 @@ The eigenvalue then has a derivative only if all of these states change alike,
 as they do where all atoms are far apart. Otherwise the derivative is NaN, and
 the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
 
+A bend term takes its angle from an inverse cosine, which has no derivative at
+180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`
+decides from the rest angle and the strength of the term whether the energy has
+a kink there. At a kink the derivative lanes are NaN, so the call returns
+`POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
+
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
 direction, with exact product rules. `tools/catalog.py::to_jet3` retypes the

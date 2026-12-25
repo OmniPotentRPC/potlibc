@@ -1,7 +1,7 @@
 ! SPDX-FileCopyrightText: 2026 Rohit Goswami
 ! SPDX-License-Identifier: BSD-3-Clause
 program test_dual2
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_is_nan
   use dual2_mod
   implicit none
 
@@ -56,6 +56,38 @@ program test_dual2
   call expect(z, 0d0, 0d0, 0d0, 0d0, "dual over an overflowed argument")
   z = acos(dual2(1d0, 0d0, 0d0, 0d0))
   call expect(z, 0d0, 0d0, 0d0, 0d0, "acos of a clipped cosine")
+  ! The bend f*(angle - rest)**2 at a cosine that is 1 or -1 up to rounding.
+  x = dual2(-1d0 + 2d0**(-51), 1d0, 2d0, 3d0)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  if (abs(z%re - acos(-1d0)) > 1d-7) error stop "angle at a kink"
+  if (.not. (ieee_is_nan(z%a) .and. ieee_is_nan(z%b) .and. &
+             ieee_is_nan(z%ab))) error stop "derivative at a kink"
+  x%re = 1d0 + 2d0**(-52)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  if (z%re /= 0d0 .or. .not. ieee_is_nan(z%a)) error stop "kink at zero degrees"
+  z = angle_at_kink(x, 1.9d0, 0d0, 1d0, 1d0)
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "bend without strength")
+  x%re = -1d0 + 2d0**(-49)
+  y = acos(x)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  call expect(z, y%re, y%a, y%b, y%ab, "angle next to a kink")
+  ! acos(-abs(c)) turns at c = 0.
+  y = dual2(1.9d0, 0d0, 0d0, 0d0)
+  x%re = 2d0**(-48)
+  z = tilt_at_kink(x, y, 1d0)
+  if (abs(z%re - acos(0d0)) > 1d-13 .or. .not. ieee_is_nan(z%b)) &
+    error stop "bond in a plane"
+  z = tilt_at_kink(x, y, 0d0)
+  if (z%a /= 0d0 .or. z%ab /= 0d0) error stop "plane without strength"
+  x%re = 0.5d0
+  y = acos(-x)
+  z = tilt_at_kink(x, y, 1d0)
+  call expect(z, y%re, y%a, y%b, y%ab, "bond next to a plane")
+  ! (pi - acos(c))**2 is 2*(1 + c) + (1 + c)**2/3 + ... at c = -1.
+  x%re = -1d0
+  y = dual2(1d0, 0d0, 0d0, 0d0)
+  z = straight_bend(x, y, 1d0, 1d0)
+  call expect(z, 0d0, 2d0, 4d0, 6d0 + 2d0*(2d0/3d0), "straight bend at rest")
   z = asin(dual2(0d0, 0d0, 0d0, 0d0))
   call expect(z, 0d0, 0d0, 0d0, 0d0, "asin of a constant")
   y = dual2(2d0**(-400), 2d0**(-400), 2d0**(-400), 0d0)

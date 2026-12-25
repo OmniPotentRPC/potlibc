@@ -66,7 +66,10 @@ typedef enum potlibc_status {
     POTLIBC_ERROR_COUNT_RANGE,
     /** At least one coordinate or direction component is not finite. */
     POTLIBC_ERROR_NONFINITE_INPUT,
-    /** The surface returned a non-finite energy, force, or product. */
+    /** No finite energy, or no finite derivative of the requested kind, exists
+     *  at a geometry. The energy may have a kink there, so that no force
+     *  exists, or the surface may not be defined. At a kink a call without
+     *  forces still returns the energy. */
     POTLIBC_ERROR_NONFINITE_RESULT,
     /** The requested operation is not advertised by this surface. */
     POTLIBC_ERROR_UNSUPPORTED,
