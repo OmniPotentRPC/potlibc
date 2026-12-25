@@ -99,6 +99,39 @@ cosine of an angle there can also lie beyond 1. The source holds the angle at 0
 or 180 degrees in that whole region. The energy is smooth there, and the forces
 are returned.
 
+Energies that jump
+------------------
+
+The out-of-plane bend of methane takes its angles from the normal of the plane
+of three hydrogens. With these three exactly in line there is no such plane. The
+energy has another limit from each side, and no value is right. The limits were
+up to 0.3 hartree apart at the shapes that were checked. In the deposited code
+rounding decides which one comes out. Every call returns
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` there, also a call for the energy
+alone. This holds for ``ch4*``, ``ch5*``, ``geh4oh-2014``, ``geh5*``, ``nh4``,
+``nh42001``, ``nich4``, ``sih4cl`` and ``sih5*``. ``ch4*`` and ``ch5*`` stand for
+the surfaces that also have the kinks above. For ``nich4``, the surface point below
+or above carbon can take the place of a hydrogen.
+
+``c2h7`` and ``c2h7pot5`` use the torsion about the C-C bond. It has no value
+with a hydrogen exactly in line with both carbons, so they return the same error
+there. They also have the out-of-plane bend, for the methyl group of atoms 5 to 8.
+Its third hydrogen is a point on the C-C bond, at 72 % of the way from atom 5 to
+atom 1. The energy jumps by up to 0.2 hartree where two hydrogens of the group are
+exactly in line with that point.
+
+The refused shapes are those within 1.4e-14 rad, which is the rounding of the
+coordinates. Next to them the energy and the forces are returned, but the energy
+changes fast. The forces can be 4e5 hartree/bohr at 1e-6 bohr from the line, and
+5e3 at 1e-4 bohr. Two cases have an energy:
+
+- With the central atom on the same line, all normals of the line are
+  perpendicular to its bonds. The energy has a limit and is returned. A force
+  does not exist, and a call for it returns
+  :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
+- Where the term is below 1e-14 hartree, for example with one of the hydrogens
+  far away, the energy and the forces are returned.
+
 Equally near atoms in c2h6f-rev2019
 -----------------------------------
 
@@ -159,9 +192,21 @@ The deposited files of ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno`` and
 lowest eigenvalue of that matrix, with analytic first and second derivatives.
 This is the ground state, and exchanging two hydrogens does not change it.
 
+30 surfaces have a 2x2 matrix: those of LiFH, NaFH and NaH2, ``mch-*``,
+``mxh-*``, ``yrh-der``, ``brh2so``, ``brh2so2001`` and ``brh2secd``. potlibc
+returns the lowest eigenvalue here too. The first element U11 describes the
+reactants. At the products of the LiFH, NaFH and NaH2 surfaces it lies 0.08 to
+0.23 hartree above the ground state. The matrix of the BrH2 surfaces holds the
+spin-orbit coupling. The files of ``lifhd``, ``nah26-der`` and the ``nah2-7``
+surfaces also give the ground state, and it agrees with potlibc.
+
 Where the two lowest states meet, the energy has a kink and no gradient, and
 every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
 surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
+The NaH2 surfaces have one at some shapes with both hydrogens at the same
+distance from Na, and the ``mch-*`` surfaces along a line of bent shapes. States
+within 1e-11 hartree count as equal, so a crossing with a smaller coupling gives
+the same status.
 Next to it the forces are right, and the curvature grows as the inverse of the
 distance from the kink.
 
@@ -179,7 +224,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 423 of 423 tests. This includes 387 of 387
+The complete Meson run passed 425 of 425 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -208,8 +253,8 @@ four geometries: bent shapes, separated fragments and, for three atoms, one long
 distance. The energies agree to a relative 1e-6, and the force along one
 direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
 its source writes constants in single precision. The test lists the deposits that
-had to be corrected first. The deposits of the four H3+ surfaces give a matrix,
-and its lowest eigenvalue is the reference.
+had to be corrected first. Where the deposit gives a diabatic matrix, its lowest
+eigenvalue is the reference.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
 at several geometries and fails when the energy is zero or never changes. One
@@ -230,10 +275,20 @@ A further test puts pairs of hydrogens in line with the atom between them on the
 them. It requires the energy at the kink, no derivative there, and all
 derivatives next to it.
 
+The same is done for three hydrogens in line, and for the shapes of C2H7 above.
+The test compares the energies on different sides of each shape. It requires
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` where they differ and an energy where
+they agree.
+
+The test of ``soc-fh2o-nn`` requires the error where its energy jumps, and the
+energies of the original Fortran next to it and where F is equally far from both
+hydrogens.
+
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
-The comparison with the output files of the deposit takes all 24 orders of its
-hydrogens.
+It also moves CH4 from 21 to 15 bohr above the nickel and looks for steps. The
+comparison with the output files of the deposit takes all 24 orders of the
+hydrogens at the along-surface saddle point, and two orders elsewhere.
 
 Results that differ from the deposited code
 -------------------------------------------
@@ -336,9 +391,49 @@ Where the four points of the test lie in one plane, the hand changes and the
 energy has a small step. It was at most 2e-4 kcal/mol for the shapes below 40
 kcal/mol that were scanned, and 0.17 kcal/mol at 505 kcal/mol.
 
+The deposited ``nich4`` also has steps far above the nickel. The energy of free
+CH4 rises by 9.9 kcal/mol when carbon comes down to 18.7 bohr and falls again at
+16.7 bohr. The bend term takes the distance of an atom from the surface from the
+electron density there. ``DISTA`` sets ``R(MAPB2(KC,1))`` to ``R(MAPB2(KC,5))``
+to 200 bohr when the density is zero, and uses 20 bohr when it is below 1e-6.
+The atoms leave the range of the nickel one after the other, and the weights of
+the 20 ways are wrong while some atoms are at 20 and others at 200 bohr. potlibc
+replaces 200.0 by 20.0 in these six lines. The energy of free CH4 then has no
+steps, and its forces follow the slope. Energies with all atoms in range of the
+nickel do not change. One step stays as deposited: at a density of 1e-6 the
+distance goes from 20.07 to 20 bohr, which changes the energy by 0.003 kcal/mol
+when a bond of CH4 is stretched to twice its length.
+
 One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
 H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
 about 1e-8 hartree.
+
+Steps in the spin-orbit term of soc-fh2o-nn
+-------------------------------------------
+
+``soc-fh2o-nn`` adds a spin-orbit term to ``fh2o-pipnn``. The term takes a
+torsion, and at some shapes no torsion exists: H1-O-H2 is straight, or F is in
+line with H2 and the centre of mass of O-H1. Near the products the same holds
+where O-H or H-F is in line with the centres of mass of O-H and H-F. The deposit
+takes a fixed torsion there, but the energy next to such a shape depends on the
+direction of the bend, by up to 0.21 kcal/mol. No value is right, and potlibc
+returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` within 1e-8 rad of it. A
+small bend gives the energy on that side. The forces grow without limit towards
+the shape. ``fh2o-pipnn`` has no such term and no such steps.
+
+A switch in the O-H distance leads from the term of the reactants to that of the
+products. Where it leaves a term less than a millionth of its size, a missing
+torsion in that term does not matter and potlibc returns the energy. An example
+is a straight H-O-H with one O-H bond of 2 Angstrom.
+
+The term also has one form for each hydrogen that F can be closer to. Where F is
+equally far from both, the energy can change by up to 0.023 kcal/mol from one
+side to the other when an O-H bond is long. Below 45 kcal/mol the step was at
+most 0.0007 kcal/mol. potlibc returns the deposited energy at these shapes. It
+returns forces and products where both forms agree to 1e-8 hartree and
+hartree/bohr, which holds for ordinary shapes of water with O-H bonds up to
+about 1.25 Angstrom. Otherwise it returns
+:c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------
@@ -380,8 +475,7 @@ of each surface unless the entry says otherwise.
    energy by up to 2.9, 4.5 and 4.9 for shapes less than 60 above O2 + O.
 ``soc-fh2o-nn``
    Trading the two hydrogens changes the energy by up to 0.07. The energy also
-   has a step of up to 0.2 where H-O-H is straight, because the spin-orbit term
-   takes a torsion that is undefined there.
+   has steps, see `Steps in the spin-orbit term of soc-fh2o-nn`_.
 
 The attacking hydrogen has a role of its own in the other surfaces for H + CH4,
 H + SiH4, H + GeH4 and OH + CH4 too. A program that follows a reaction has to

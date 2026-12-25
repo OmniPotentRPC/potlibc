@@ -90,11 +90,22 @@ module jet3_mod
   interface slope_at_kink
     module procedure slope_at_kink_jjjjjj, slope_at_kink_jjjjrr
   end interface
+  interface plane_at_line
+    module procedure plane_at_line_j
+  end interface
   interface
     pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
+    integer(c_int) function potlibc_plane_kind(a, b, bond, strength, slope) &
+      bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: a(3), b(3), bond(3)
+      real(c_double), value :: strength, slope
+    end function
+    subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
+    end subroutine
   end interface
   interface atan
     module procedure jet3_atan
@@ -604,6 +615,23 @@ contains
       if (kind == 2_c_int) c%re = ieee_value(0d0, ieee_quiet_nan)
     end if
   end function
+
+  subroutine plane_at_line_j(cx, cy, cz, norm, a1, a2, a3, b1, b2, b3, &
+    bond1, bond2, bond3, f, h, slope)
+    type(jet3), intent(inout) :: cx, cy, cz, norm
+    type(jet3), intent(in) :: a1, a2, a3, b1, b2, b3, bond1, bond2, bond3
+    type(jet3), intent(in) :: f, h, slope
+    integer(c_int) :: kind
+    kind = potlibc_plane_kind([a1%re, a2%re, a3%re], [b1%re, b2%re, b3%re], &
+      [bond1%re, bond2%re, bond3%re], max(abs(f%re), abs(h%re)), slope%re)
+    if (kind == 0_c_int) return
+    if (kind == 3_c_int) call potlibc_discontinuous()
+    cx = jet3(0d0, 0d0, 0d0, 0d0)
+    cy = cx
+    cz = cx
+    norm = jet3(1d0, 0d0, 0d0, 0d0)
+    if (kind == 2_c_int) cx%re = ieee_value(0d0, ieee_quiet_nan)
+  end subroutine
 
   impure elemental function jet3_atan(a) result(c)
     type(jet3), intent(in) :: a

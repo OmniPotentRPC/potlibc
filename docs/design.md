@@ -31,9 +31,9 @@ curvature with the extrapolated slope of the analytic gradient, corrects it when
 it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
 at the halfway point. Away from the line the check costs a few comparisons.
 
-Some deposits give the elements of a diabatic matrix and no state. For the four
-H3+ surfaces, `DIABATIC_STATES` in `tools/generate_surface.py` names the size of
-the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
+Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
+and the 30 surfaces with two states, `DIABATIC_STATES` in
+`tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
 matrix with the first and second derivatives of each element. The energy routine
 passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
 eigenvalue analytically. States within 1e-11 hartree of the lowest one meet it.
@@ -46,6 +46,10 @@ A bend term takes its angle from an inverse cosine, which has no derivative at
 decides from the rest angle and the strength of the term whether the energy has
 a kink there. At a kink the derivative lanes are NaN, so the call returns
 `POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
+Where a term needs the plane of three atoms in line, or a torsion about a bond
+with an atom on its line, the energy itself jumps. The generator adds
+`plane_at_line` or `no_torsion` there, and every call returns
+`POTLIBC_ERROR_DISCONTINUOUS`.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one

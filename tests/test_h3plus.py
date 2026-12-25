@@ -78,8 +78,11 @@ def _slope(function, x: list[float], direction: list[float]) -> float:
     return (8 * (value[0] - value[1]) - (value[2] - value[3])) / (12 * step)
 
 
-def _print_elements(surface_id: str, x: list[float]) -> None:
-    """Print the matrix of a plugin, U11, U12, U22, U13, U23 and U33."""
+def _print_elements(surface_id: str, x: list[float], states: int) -> None:
+    """Print the upper triangle of a plugin's matrix by columns.
+
+    It goes to stderr because some deposits write to stdout.
+    """
     plugin = ctypes.CDLL(
         str(next(Path(os.environ["POTLIBC_PLUGIN_DIR"]).glob(
             f"libpotlibc-{surface_id}.*[!p]")))
@@ -88,19 +91,19 @@ def _print_elements(surface_id: str, x: list[float]) -> None:
     coordinates = (ctypes.c_double * 36)()
     for atom, axis in itertools.product(range(3), range(3)):
         coordinates[4 * (atom + 3 * axis)] = x[3 * atom + axis]
-    matrix, atoms = (ctypes.c_double * 36)(), ctypes.c_int(3)
+    matrix, atoms = (ctypes.c_double * (4 * states**2))(), ctypes.c_int(3)
     plugin.potlib_plugin_initialize()
     plugin.potlibc_generated_diabats_(coordinates, matrix, ctypes.byref(atoms))
     print(json.dumps([
-        matrix[4 * (row + 3 * column)]
-        for column in range(3) for row in range(column + 1)
-    ]))
+        matrix[4 * (row + states * column)]
+        for column in range(states) for row in range(column + 1)
+    ]), file=sys.stderr)
 
 
-def _elements(surface_id: str, x: list[float]) -> list[float]:
+def _elements(surface_id: str, x: list[float], states: int = 3) -> list[float]:
     # The library loads its own copy of a plugin, so this one has its process.
-    command = [sys.executable, __file__, surface_id, json.dumps(x)]
-    return json.loads(subprocess.run(command, check=True, capture_output=True).stdout)
+    command = [sys.executable, __file__, surface_id, json.dumps(x), str(states)]
+    return json.loads(subprocess.run(command, check=True, capture_output=True).stderr)
 
 
 def _failures(api, handle, surface_id: str) -> list[str]:
@@ -158,8 +161,8 @@ def _crossing_failures(api, handle, surface_id: str) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) == 3:
-        _print_elements(sys.argv[1], json.loads(sys.argv[2]))
+    if len(sys.argv) == 4:
+        _print_elements(sys.argv[1], json.loads(sys.argv[2]), int(sys.argv[3]))
         return 0
     api = _load_api()
     api.potlibc_hessian_vector_product.argtypes = [
