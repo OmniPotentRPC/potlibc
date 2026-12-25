@@ -92,6 +92,23 @@ _CENTERED_OXYGEN_NOTE = (
     "through zero, with 0.12 hartree/bohr on either side for O-H distances of "
     "2.1 bohr. oh2m3a removes the cusp with one more parameter."
 )
+_DIABATIC_ION_NOTE = (
+    "potlibc returns the energy of the ground state: the lowest eigenvalue of "
+    "the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited "
+    "file gives only the elements of that matrix, which NSURF selects in the "
+    "order U11, U12, U22, U13, U23 and U33. The elements depend on the "
+    "order of the three hydrogens, and the ground state does not. {crossing}"
+)
+_KBNN_NOTE = _DIABATIC_ION_NOTE.format(
+    crossing="The two lowest states meet at equilateral shapes with a side "
+    "below 0.676 bohr, more than 0.85 hartree above the zero. The energy has "
+    "a kink there and no gradient, and potlibc returns "
+    "POTLIBC_ERROR_NONFINITE_RESULT."
+)
+_UNO_NOTE = _DIABATIC_ION_NOTE.format(
+    crossing="The ground state meets no other state at equilateral shapes "
+    "with a side from 0.4 to 30 bohr."
+)
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
@@ -128,6 +145,10 @@ SURFACE_NOTES = {
         "potlibc converts them once, so it agrees with oh2sl, which holds the "
         "same surface. It also returns the energy uncut, as for oh2sl."
     ),
+    "H3plus/h3plusKBNN.f": _KBNN_NOTE,
+    "H3plus/h3plusKBNNd.f": _KBNN_NOTE,
+    "H3plus/h3plusUNO.f": _UNO_NOTE,
+    "H3plus/h3plusUNOd.f": _UNO_NOTE,
     "NinR/nich4.f": (
         "The energy jumps when carbon crosses z = 0, the plane of the top "
         "nickel layer. The bend term uses a surface point at z = 0 above or "

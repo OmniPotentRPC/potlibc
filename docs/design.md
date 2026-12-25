@@ -31,6 +31,16 @@ curvature with the extrapolated slope of the analytic gradient, corrects it when
 it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
 at the halfway point. Away from the line the check costs a few comparisons.
 
+Some deposits give the elements of a diabatic matrix and no state. For the four
+H3+ surfaces, `DIABATIC_STATES` in `tools/generate_surface.py` names the size of
+the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
+matrix with the first and second derivatives of each element. The energy routine
+passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
+eigenvalue analytically. States within 1e-11 hartree of the lowest one meet it.
+The eigenvalue then has a derivative only if all of these states change alike,
+as they do where all atoms are far apart. Otherwise the derivative is NaN, and
+the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
 direction, with exact product rules. `tools/catalog.py::to_jet3` retypes the

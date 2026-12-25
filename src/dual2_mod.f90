@@ -1142,4 +1142,73 @@ contains
     end do
   end subroutine
 
+  ! Lowest eigenvalue of a real symmetric matrix, with its derivatives.
+  !
+  ! seed_a and seed_b are the largest components of the two seeds. They give
+  ! the derivatives of the matrix a scale. Where the lowest state meets another
+  ! one, the eigenvalue has a derivative only when both states change alike.
+  ! Otherwise the surface has a kink there and the derivative is NaN.
+  function lowest_eigenvalue(matrix,seed_a,seed_b) result(lowest)
+    use, intrinsic :: ieee_arithmetic, only: ieee_quiet_nan, ieee_value
+    type(dual2), intent(in) :: matrix(:,:)
+    real(c_double), intent(in) :: seed_a,seed_b
+    type(dual2) :: lowest
+    ! States closer than this meet, in units of the energy.
+    real(c_double), parameter :: meeting = 1d-11
+    ! States whose derivatives differ by less than this change alike. It is
+    ! above the difference that two states closer than `meeting` have where
+    ! their coupling fades with the distance.
+    real(c_double), parameter :: alike = 1d-10
+    real(c_double) :: states(size(matrix,1),size(matrix,1))
+    real(c_double), dimension(size(matrix,1),size(matrix,1)) :: da,db,dab
+    real(c_double) :: values(size(matrix,1)),work(8*size(matrix,1)),undefined
+    integer :: n,met,other,p,q,info
+
+    n=size(matrix,1)
+    undefined=ieee_value(undefined,ieee_quiet_nan)
+    states=matrix%re
+    call dsyev('V','U',n,states,n,values,work,size(work),info)
+    if (info /= 0) then
+      lowest=dual2(undefined,undefined,undefined,undefined)
+      return
+    end if
+    da=between_states(matrix%a)
+    db=between_states(matrix%b)
+    dab=between_states(matrix%ab)
+    met=count(values-values(1) <= meeting)
+    do other=met+1,n
+      do q=1,met
+        do p=1,met
+          dab(p,q)=dab(p,q)+(da(p,other)*db(other,q)+db(p,other)*da(other,q)) &
+            /(values(1)-values(other))
+        end do
+      end do
+    end do
+    lowest=dual2(values(1),da(1,1),db(1,1),dab(1,1))
+    if (.not. change_alike(da,seed_a)) lowest%a=undefined
+    if (.not. change_alike(db,seed_b)) lowest%b=undefined
+    if (lowest%a /= lowest%a .or. lowest%b /= lowest%b .or. &
+        .not. change_alike(dab,seed_a*seed_b)) lowest%ab=undefined
+
+  contains
+
+    function between_states(derivative) result(block)
+      real(c_double), intent(in) :: derivative(:,:)
+      real(c_double) :: block(n,n)
+      block=matmul(transpose(states),matmul(derivative,states))
+    end function
+
+    logical function change_alike(derivative,seed)
+      real(c_double), intent(in) :: derivative(:,:),seed
+      integer :: row,column
+      change_alike=.true.
+      do column=1,met
+        do row=1,met
+          if (abs(derivative(row,column)-merge(derivative(1,1),0.0_c_double, &
+              row == column)) > alike*seed) change_alike=.false.
+        end do
+      end do
+    end function
+  end function
+
 end module dual2_mod

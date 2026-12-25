@@ -154,6 +154,11 @@ returns
 :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are still
 available. See :doc:`accuracy`.
 
+The energy of ``h3pluskbnn`` and ``h3pluskbnnd`` has a kink at very small
+equilateral shapes, where the two lowest states meet. No force exists there, and
+the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
+:doc:`accuracy`.
+
 The energy of ``nich4`` jumps when carbon crosses z = 0. With carbon at z = 0
 no energy is right, and the call returns
 :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole

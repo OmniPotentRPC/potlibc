@@ -63,6 +63,20 @@ derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
 
+Ground state of a diabatic matrix
+---------------------------------
+
+The deposited files of ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno`` and
+``h3plusunod`` give the elements of a 3x3 diabatic matrix. potlibc returns the
+lowest eigenvalue of that matrix, with analytic first and second derivatives.
+This is the ground state, and exchanging two hydrogens does not change it.
+
+Where the two lowest states meet, the energy has a kink and no gradient, and
+every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
+surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
+Next to it the forces are right, and the curvature grows as the inverse of the
+distance from the kink.
+
 Measured checks
 ---------------
 

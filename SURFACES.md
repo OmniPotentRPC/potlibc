@@ -403,6 +403,11 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
   J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees
   with it, at 11.45 kcal/mol. The difference comes from the published code:
   potlibc returns its values unchanged.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno`, `h3plusunod`: potlibc returns the
+  ground state, the lowest eigenvalue of the 3x3 diabatic matrix. The deposited
+  files give only the elements of that matrix. The two lowest states of the KBNN
+  surfaces meet at equilateral shapes with a side below 0.676 bohr. The energy
+  has no gradient there, and potlibc returns `POTLIBC_ERROR_NONFINITE_RESULT`.
 - `oh2dim`: the energy is zero with O far from H2, as the source states and as
   in `oh2dim2001`. Compiled unchanged, the deposited file gives energies that
   are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are

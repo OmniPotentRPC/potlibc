@@ -228,6 +228,13 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno` and `h3plusunod` return the ground
+  state of H3+, the lowest eigenvalue of the 3x3 diabatic matrix that the
+  deposited files give. They had returned the first diagonal element, whose
+  energy changed when the third hydrogen was exchanged with another one. Forces
+  and Hessian-vector products follow. The two KBNN surfaces return
+  `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
+  bohr, where two states meet and the energy has no gradient.
 
 ## [0.2.2] - 2026-11-22
 

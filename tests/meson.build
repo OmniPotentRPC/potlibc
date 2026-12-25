@@ -215,6 +215,13 @@ test(
 )
 
 test(
+  'ground state of H3+',
+  python,
+  args: [files('test_h3plus.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],
