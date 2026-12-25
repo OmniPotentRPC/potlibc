@@ -22612,7 +22612,7 @@
     },
     {
       "path": "src/CH5/ch5jg2008.f",
-      "sha256": "28dcf3989050556a2c4f6d2981a9fd77a89b8d697dee2d144a3f19d1540f80df",
+      "sha256": "8abc8ca1225b1365c6199b27e89c7a1674ae2f0b33fde7e5e5b16befba1cf06f",
       "classification": "surface_entry",
       "source_dependencies": [],
       "external_data_files": [
@@ -22633,7 +22633,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "M. J. T. Jordan, R. G. Gilbert, J. Chem. Phys., Vol. 102, p. 5669, 1995.",
-        "dois": []
+        "dois": [],
+        "note": "The energies and forces differ from those of the deposited file. Its reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of methane, but this file numbers carbon first, so it has to test 2, 3 and 4. The deposited test picks the wrong hand of every methane. At the saddle point of the header that raises the energy by 2.32 kcal/mol and leaves a force of 9e-3 hartree/bohr. With the corrected test the surface agrees with ch5jg2001."
       },
       "atom_count": {
         "kind": "fixed",

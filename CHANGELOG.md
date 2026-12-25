@@ -200,6 +200,12 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_metadata.reference_geometry` holds a geometry of the deposit for 102
   surfaces, `ch52008` among them. Before, it held zeros for all 387. It still
   does for the 285 surfaces without a geometry in the deposit.
+- `ch5jg2008` returns the energies and forces of the Jordan-Gilbert surface, the
+  same as `ch5jg2001`. The deposited `ch5jg2008.f` tests the wrong three
+  hydrogens for the handedness of methane and then swaps two that were in order.
+  This raised the H + CH4 saddle point of its own header by 2.32 kcal/mol and
+  left a force of 9e-3 hartree/bohr there. The result now differs from the
+  deposited code; `PROVENANCE.md` gives the correction.
 
 ## [0.2.2] - 2026-11-22
 

@@ -79,6 +79,15 @@ _ETHANE_NOTE = (
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
+    "CH5/ch5jg2008.f": (
+        "The energies and forces differ from those of the deposited file. Its "
+        "reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of "
+        "methane, but this file numbers carbon first, so it has to test 2, 3 "
+        "and 4. The deposited test picks the wrong hand of every methane. At the "
+        "saddle point of the header that raises the energy by 2.32 kcal/mol "
+        "and leaves a force of 9e-3 hartree/bohr. With the corrected test the "
+        "surface agrees with ch5jg2001."
+    ),
     "OH2/oh2dim.f": (
         "The energy is zero with O far from H2, as the source states and as in "
         "oh2dim2001. The deposited file does not do that when it is compiled "
