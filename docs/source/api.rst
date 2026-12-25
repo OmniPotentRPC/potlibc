@@ -40,6 +40,23 @@ Types
    :project: potlibc
    :members:
 
+.. doxygenenum:: potlibc_charge_source
+   :project: potlibc
+
+.. doxygendefine:: POTLIBC_UNKNOWN_CHARGE
+   :project: potlibc
+
+.. doxygenstruct:: potlibc_electronic_state
+   :project: potlibc
+   :members:
+
+.. doxygenenum:: potlibc_geometry_source
+   :project: potlibc
+
+.. doxygenstruct:: potlibc_reference_geometry
+   :project: potlibc
+   :members:
+
 Functions
 ---------
 
@@ -56,6 +73,12 @@ Functions
    :project: potlibc
 
 .. doxygenfunction:: potlibc_get_atom
+   :project: potlibc
+
+.. doxygenfunction:: potlibc_get_electronic_state
+   :project: potlibc
+
+.. doxygenfunction:: potlibc_get_reference_geometry
    :project: potlibc
 
 .. doxygenfunction:: potlibc_evaluate

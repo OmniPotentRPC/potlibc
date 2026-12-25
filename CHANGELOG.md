@@ -18,6 +18,13 @@ All notable changes to potlibc are documented here. The format follows
   number, whether it is an element, a merged group of atoms or a model atom, and
   the mass of a pseudo-atom with its publication. `potlibc_metadata` keeps its
   layout, so compiled callers still work.
+- `potlibc_get_electronic_state()` gives the charge of a surface, its spin
+  multiplicity where the deposit states it, and the file and words that say so.
+  Four H3+ surfaces have charge 1 and 361 are neutral. The charge of 22 surfaces
+  is `POTLIBC_UNKNOWN_CHARGE`. 53 surfaces state a multiplicity.
+- `potlibc_get_reference_geometry()` gives the reference geometry of a surface
+  with its description and its place in the deposit, or says that there is none.
+  `data/surfaces.json` holds the same charges, spins and geometries.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
@@ -184,6 +191,9 @@ All notable changes to potlibc are documented here. The format follows
 - The surface catalog notes that the deposited source of `c2h7` and `c2h7pot5`
   gives a reaction energy of -1.09 kcal/mol for H + C2H6, where its publication
   gives -0.43. potlibc returns the values of the source.
+- `potlibc_metadata.reference_geometry` holds a geometry of the deposit for 102
+  surfaces, `ch52008` among them. Before, it held zeros for all 387. It still
+  does for the 285 surfaces without a geometry in the deposit.
 
 ## [0.2.2] - 2026-11-22
 

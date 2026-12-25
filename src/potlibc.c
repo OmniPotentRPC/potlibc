@@ -36,6 +36,9 @@
  * Metadata returns zero on success and nonzero when atom_count is invalid.
  * Optional: const potlibc_atom potlib_plugin_pseudo_atoms[atom_count]; the
  * entries of atoms that are elements have no label.
+ * Optional: const potlibc_electronic_state potlib_plugin_electronic_state, and
+ *   const potlibc_reference_geometry potlib_plugin_reference_geometry, whose
+ *   3 * atom_count coordinates replace those of potlib_plugin_metadata.
  *
  * src/plugin_state.c adds potlibc_state_on_stop(handler, data). A STOP in the
  * deposited source calls handler(data), which returns control to the setjmp
@@ -58,6 +61,8 @@ struct potlibc_handle {
     char *surface_id;
     int *atomic_numbers;
     const potlibc_atom *pseudo_atoms;
+    potlibc_electronic_state electronic_state;
+    potlibc_reference_geometry geometry;
     char *atom_ordering;
     double *reference_geometry;
     size_t atom_count;
@@ -74,6 +79,30 @@ static void leave_stopped_surface(void *data)
 {
     potlibc_handle *handle = data;
     longjmp(handle->stop_target, 1);
+}
+
+static void read_deposit_facts(potlibc_handle *handle)
+{
+    const potlibc_electronic_state *state = dlsym(
+        handle->image, "potlib_plugin_electronic_state");
+    const potlibc_reference_geometry *geometry = dlsym(
+        handle->image, "potlib_plugin_reference_geometry");
+    handle->electronic_state = state != NULL ? *state
+        : (potlibc_electronic_state){
+              .charge = POTLIBC_UNKNOWN_CHARGE,
+              .charge_reference = "",
+              .multiplicity_reference = "",
+          };
+    handle->geometry = (potlibc_reference_geometry){
+        .description = "",
+        .reference = "",
+    };
+    if (geometry != NULL) {
+        handle->geometry = *geometry;
+        memcpy(handle->reference_geometry, geometry->coordinates,
+               3 * handle->atom_count * sizeof(*handle->reference_geometry));
+        handle->geometry.coordinates = handle->reference_geometry;
+    }
 }
 
 static bool valid_id(const char *id)
@@ -367,6 +396,7 @@ static potlibc_status create_handle(const char *surface_id,
     }
     handle->pseudo_atoms = (const potlibc_atom *)dlsym(
         handle->image, "potlib_plugin_pseudo_atoms");
+    read_deposit_facts(handle);
     handle->atom_ordering = describe_ordering(handle);
     if (handle->atom_ordering == NULL) {
         potlibc_destroy(handle);
@@ -485,6 +515,26 @@ potlibc_status potlibc_get_atom(const potlibc_handle *handle, size_t index,
         .mass_source = POTLIBC_MASS_ELEMENT,
         .mass_reference = "",
     };
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_get_electronic_state(const potlibc_handle *handle,
+                                            potlibc_electronic_state *state)
+{
+    if (handle == NULL || state == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    *state = handle->electronic_state;
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_get_reference_geometry(
+    const potlibc_handle *handle, potlibc_reference_geometry *geometry)
+{
+    if (handle == NULL || geometry == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    *geometry = handle->geometry;
     return POTLIBC_SUCCESS;
 }
 
