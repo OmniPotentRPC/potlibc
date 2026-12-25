@@ -244,6 +244,14 @@ test(
 )
 
 test(
+  'original energies across the catalog',
+  python,
+  args: [files('test_deposit_energies.py'), surface_test_cases],
+  env: test_env,
+  timeout: 600,
+)
+
+test(
   'smooth forces at symmetric torsions',
   python,
   args: [files('test_torsions.py')],

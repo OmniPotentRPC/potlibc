@@ -25,6 +25,16 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_get_reference_geometry()` gives the reference geometry of a surface
   with its description and its place in the deposit, or says that there is none.
   `data/surfaces.json` holds the same charges, spins and geometries.
+- The catalog and the accuracy guide say where equal atoms have different roles,
+  so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
+  `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
+  `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- A test compares every surface with energies of the original Fortran, compiled
+  outside potlibc.
+- The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
+  their Morse term between carbon and fluorine or oxygen uses the C-H length, and
+  why potlibc keeps it. Those of the first two name the paper with the published
+  saddle points, which their headers do not cite.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
