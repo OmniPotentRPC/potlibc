@@ -8026,7 +8026,8 @@
         "formula": "C2H6F",
         "coordinates": "",
         "reference": "J. Espinosa-Garcia, J. C. Corchado, M. Garcia-Chamorro, and C. Rangel, Phys. Chem. Chem. Phys. 2018, 20, 19860 (original fit) J. Espinosa-Garcia, M. Garcia-Chamorro, J. C. Corchado, S. Bhowmick, and Y. V. Suleimanov, Phys. Chem. Chem. Phys. 2020, 22, 13790 (revised fit)",
-        "dois": []
+        "dois": [],
+        "note": "The C-H-F bend uses only the carbon and the hydrogen nearest to F. Where F is equally far from both carbons, the energy jumps, by up to 2.5 kcal/mol for shapes less than 60 kcal/mol above C2H6 + F, and potlibc returns POTLIBC_ERROR_DISCONTINUOUS. Where F is equally far from its two nearest hydrogens, the energy jumps if their C-H-F bends differ, with the same error. If they are the same, only the force jumps, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT for it."
       },
       "atom_count": {
         "kind": "fixed",
@@ -32695,7 +32696,8 @@
         "formula": "FH2",
         "coordinates": "R(1) = R(F-H) R(2) = R(H-H') R(3) = R(F-H')",
         "reference": "Unpublished, R. Steckler and D. G. Truhlar (1985).",
-        "dois": []
+        "dois": [],
+        "note": "The hydrogens are not equivalent. The Sato parameter of both H-F pairs uses the distance from F to the first hydrogen. Trading the hydrogens changes the energy by up to 1.8 kcal/mol for shapes less than 60 kcal/mol above the lowest energy. fh2n5 has no such change."
       },
       "atom_count": {
         "kind": "fixed",
@@ -32774,7 +32776,8 @@
         "formula": "FH2",
         "coordinates": "",
         "reference": "unpublished (See Steckler's comp index)",
-        "dois": []
+        "dois": [],
+        "note": "The hydrogens are not equivalent. The Sato parameter of both H-F pairs uses the distance from F to the first hydrogen. Trading the hydrogens changes the energy by up to 1.8 kcal/mol for shapes less than 60 kcal/mol above the lowest energy. fh2n5 has no such change."
       },
       "atom_count": {
         "kind": "fixed",
@@ -58094,7 +58097,8 @@
         "reference": "Z. Varga, Y. Shu, J. Ning, D. G. Truhlar, \"Diabatic potential energy surfaces and semiclassical multi-state dynamics for fourteen coupled 3A' states of O3\" Electron. Struct. 2022, 4, 047002. DOI 10.1088/2516-1075/ac94ac ***********************************************************************",
         "dois": [
           "10.1088/2516-1075/ac94ac"
-        ]
+        ],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 2.9 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",
@@ -58452,7 +58456,8 @@
         "formula": "O3",
         "coordinates": "",
         "reference": "F. Badichi Akher, Y. Shu, Z. Varga, S. Bhaumik, D. G. Truhlar, \"Activation function for constraining the behavior of a neural network potential with a lower-level potential\", in preparation ***********************************************************************",
-        "dois": []
+        "dois": [],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 4.5 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",
@@ -61322,7 +61327,8 @@
         "formula": "O3",
         "coordinates": "",
         "reference": "F. Badichi Akher, Y. Shu, Z. Varga, D. G. Truhlar, \"Semiclassical multi-state dynamics for six coupled 5A' states of O3\", in preparation ***********************************************************************",
-        "dois": []
+        "dois": [],
+        "note": "The oxygen atoms are not equivalent. The fit restrains the neural network to be nearly the same for each order of the atoms, but does not enforce it. Trading two atoms changes the ground-state energy by up to 4.9 kcal/mol for shapes less than 60 kcal/mol above O2 + O."
       },
       "atom_count": {
         "kind": "fixed",

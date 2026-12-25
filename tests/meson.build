@@ -298,6 +298,13 @@ test(
   timeout: 300,
 )
 
+test(
+  'equally near atoms of c2h6f-rev2019',
+  python,
+  args: [files('test_nearest_atoms.py')],
+  env: test_env,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

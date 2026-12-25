@@ -1448,6 +1448,49 @@ def _mark_methane_kinks(text: str, surface_id: str) -> str:
     return text
 
 
+def _mark_equally_near_atoms(text: str) -> str:
+    """Compare the C-H-F bends of all equally near atoms in the C2H6F source.
+
+    ``chfbend`` uses the carbon and the hydrogen that are nearest to fluorine.
+    The bend changes when another atom becomes the nearest, and with it the
+    energy or the force. The loops run over the nearest atoms, so elsewhere they
+    evaluate the bend of the source once. ``src/kink.c`` decides on the others.
+    """
+    for pattern, replacement in (
+        (
+            r"^ +i = ihchf *\n(?=c *\n +if \(jchf\.eq\.1\) then *\n)",
+            "       nties = 0\n"
+            "       do jchf = 1, 2\n"
+            "       if (jchf.eq.1.and..not.equally_near(rc1b,rcb)) cycle\n"
+            "       if (jchf.eq.2.and..not.equally_near(rc2b,rcb)) cycle\n"
+            "       do i = 1, 6\n"
+            "       if (.not.equally_near(rbh(i),rbh(ihchf))) cycle\n",
+        ),
+        (
+            r"^ +vchf = FK0CHF\*\((0\.75d0\*Pi - *\n(?:     -.*\n){4}?"
+            r"     - +FK0CHF,1\.0d0,1\.0d0\))\)\*\*4\* *\n"
+            r"     -  \((1 - Tanh\(.*\n     -.*\*\*2)\) *\n",
+            r"       bend = \1" "\n"
+            r"       fade = \2" "\n"
+            "       vtie = FK0CHF*bend**4*fade\n"
+            "       if (nties.eq.0) then\n"
+            "       vchf = vtie\n"
+            "       else\n"
+            "       if (jumps_at_tie(vchf,vtie,0.03812d0))\n"
+            "     *       call potlibc_discontinuous()\n"
+            "       vchf = term_at_tie(vchf,FK0CHF*bend**3*fade,0.03812d0)\n"
+            "       endif\n"
+            "       nties = nties+1\n"
+            "       enddo\n"
+            "       enddo\n",
+        ),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != 1:
+            raise ValueError(f"C2H6F source has {found} matches for {pattern!r}")
+    return text
+
+
 def _drop_unused_ethane_angles(text: str) -> str:
     """Drop angles that a C2H6X surface computes outside its arrays.
 
@@ -1543,6 +1586,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         original = _drop_unused_ethane_angles(original)
     original = _mark_bend_kinks(original, plan.record["id"])
     original = _mark_methane_kinks(original, plan.record["id"])
+    if plan.record["id"] == "c2h6f-rev2019":
+        original = _mark_equally_near_atoms(original)
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:

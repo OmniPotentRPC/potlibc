@@ -29,6 +29,11 @@ All notable changes to potlibc are documented here. The format follows
   so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
   `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
   `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- The catalog and the accuracy guide also list `fh2n5b`, `fh2n5b2001`,
+  `o3-14-3ap-2022`, `o3-14-3ap-2023` and `o3-6-5ap-2023`. Trading equal atoms
+  changes their energies by up to 1.8, 1.8, 2.9, 4.5 and 4.9 kcal/mol for shapes
+  less than 60 kcal/mol above the lowest energy. The values are those of the
+  deposit.
 - A test compares every surface with energies of the original Fortran, compiled
   outside potlibc.
 - The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
@@ -48,6 +53,13 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `c2h6f-rev2019` says where its energy or force jumps. Its C-H-F bend uses only
+  the carbon and the hydrogen nearest to fluorine. With fluorine equally far from
+  both carbons, or from two hydrogens with different bends, the call returns
+  `POTLIBC_ERROR_DISCONTINUOUS`. With fluorine equally far from two hydrogens with
+  the same bend, a call for a force returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+  Before, the order of the atoms picked one side, and the call succeeded. All
+  other shapes keep their values.
 - `ch4f-so` uses its own parameters. It had read `CONST-noso` from
   `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
   millihartree away.
