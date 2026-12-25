@@ -50,6 +50,15 @@ All notable changes to potlibc are documented here. The format follows
   bohr. The deposited file converts the distances from bohr to angstrom several
   times there, and the energy of OH + H was 5.16 hartree instead of 0.03. The
   surface catalog notes this departure from the deposit.
+- `c2h6f-rev2019` returns the same energy whichever hydrogen the fluorine takes,
+  and no longer crashes the process. The source writes past the end of three
+  arrays that it never reads, which changed the energy by up to 0.05 hartree
+  when the sixth hydrogen left.
+- `c2h6f-rev2019`, `c2h6h-rev2019`, `c2h6cl-rev2019`, `c2h6o-v2020` and
+  `c2h6oh-v2020` no longer read coordinates outside their arrays. The reads
+  belong to a term that the source multiplies by zero. They could make the
+  result non-finite at distorted shapes, or end the program. The build now
+  leaves that term out, and no other energy changes.
 - `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
   loading the weights. It now also returns the spin-orbit corrected energy that
   its readme describes, where it had asked for the uncorrected one, and it has

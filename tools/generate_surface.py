@@ -1082,6 +1082,31 @@ def _smooth_spin_orbit_angles(text: str, name: str) -> str:
     return text
 
 
+def _drop_unused_ethane_angles(text: str) -> str:
+    """Drop angles that a C2H6X surface computes outside its arrays.
+
+    ``switchf`` sets s3(4) and s3(8) to 1, and ``opbend`` multiplies its
+    angles by 1-s3(4) and 1-s3(8), so its term is always zero. ``calcdelta2``
+    counts the hydrogens of the second methyl group from 5 to 7 where the
+    arrays hold them at 4 to 6, and reads outside ``q``, ``tc2h`` and ``rc2h``.
+    ``chfbend`` in the C2H6F source fills three arrays that nothing reads, with
+    an index up to 6 where they hold 4 values.
+    """
+    text, found = re.subn(
+        r"^( +)call opbend\(vop\) *$", r"\1vop=0d0", text, flags=re.I | re.M
+    )
+    constant = re.findall(r"^ +s3\([48]\)=1\.0d0 *$", text, flags=re.I | re.M)
+    if found != 1 or len(constant) != 2:
+        raise ValueError("C2H6X source has another out-of-plane term")
+    text, found = re.subn(
+        r"^ +coschb\(i\)=tc[12]h\(i,1\).*?^ +dthchb\(i\)=pi-thetachb\(i\) *\n",
+        "", text, flags=re.I | re.M | re.S,
+    )
+    if found != (2 if "chfbend" in text else 0):
+        raise ValueError("C2H6F source has other unused angles")
+    return text
+
+
 def _keep_distant_energy(text: str) -> str:
     """Evaluate an OH2 surface once at every distance and keep its derivatives.
 
@@ -1106,6 +1131,8 @@ def _keep_distant_energy(text: str) -> str:
 
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    if plan.record["id"].startswith("c2h6"):
+        original = _drop_unused_ethane_angles(original)
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
