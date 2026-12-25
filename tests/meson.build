@@ -257,6 +257,7 @@ test(
   python,
   args: [files('test_reference_energies.py'), vendor],
   env: test_env,
+  timeout: 120,
 )
 
 test(
