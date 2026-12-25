@@ -539,12 +539,63 @@ TORSIONS = {
 }
 
 
-def _smooth_torsions(text: str, surface_id: str) -> str:
-    for pattern, replacement in TORSIONS.get(surface_id, ()):
+# A straight shape has a cosine of exactly 1 or -1, where the inverse cosine has
+# no derivative, or fails a triangle check by rounding. These entries keep the
+# energy where the formula has a limit. A torsion or an out-of-plane angle around
+# three atoms in line has none, so it stops. The sine of an angle that comes from
+# an inverse cosine is only known to about 3e-8.
+_THIOL_STRAIGHT_ANGLES = (
+    (r"\bif[ \t]*\(cosBA>1\)", "if(cosBA>=1)"),
+    (r"\bif[ \t]*\(cosBA<-1\)", "if(cosBA<=-1)"),
+    (
+        r"^([ \t]*)qtp\(iterm,iset\) = evalTO\(x, ii, jj, kk, ll\)$",
+        r"\1if (sin(evalBA(x, ii, jj, kk)) < 1d-7) stop 'atoms in line'\n"
+        r"\1if (sin(evalBA(x, jj, kk, ll)) < 1d-7) stop 'atoms in line'\n\g<0>",
+    ),
+    (
+        r"^([ \t]*)sinjlk = sin\(evalBA\(x, j, l, k\)\)$",
+        r"\g<0>\n\1if (sinjlk < 1d-7) stop 'atoms in line'",
+    ),
+    (
+        r"^([ \t]*)sinjik = sin\(evalBA\(x, j, i, k\)\)$",
+        r"\g<0>\n\1if (sinjik < 1d-7) stop 'atoms in line'",
+    ),
+    (
+        r"^([ \t]*)ep\(:\) = etmp\(:\)/sqrt\(dot_product\(etmp, etmp\)\)$",
+        r"\1if (dot_product(etmp, etmp) < 1d-20) stop 'atoms in line'\n\g<0>",
+    ),
+)
+_PHENOL_STRAIGHT_ANGLES = (
+    (
+        r"^([ \t]*)a=a/\(dsin\(aijk\)\*dsin\(ajkl\)\)$",
+        r"\1if (min(dsin(aijk),dsin(ajkl)).lt.1d-7) stop 'atoms in line'\n\g<0>",
+    ),
+    (
+        r"^([ \t]*)a=a/si$",
+        r"\1if (si.lt.1d-7) stop 'atoms in line'\n\g<0>",
+    ),
+)
+_TRIANGLE_CHECK = (
+    (r"\bIF\(R\(I1\) \.GT\. T\)", "IF(R(I1) .GT. T*(1.0D0+1.0D-12))"),
+)
+STRAIGHT_SHAPES = {
+    **dict.fromkeys(
+        (name for name, edits in TORSIONS.items() if edits is _THIOL_TORSIONS),
+        _THIOL_STRAIGHT_ANGLES,
+    ),
+    "phoh-aprp": _PHENOL_STRAIGHT_ANGLES,
+    **dict.fromkeys(("fh26sec", "fh26sec2001"), _TRIANGLE_CHECK),
+}
+
+
+def _edit_angles(text: str, surface_id: str) -> str:
+    for pattern, replacement in (
+        *TORSIONS.get(surface_id, ()), *STRAIGHT_SHAPES.get(surface_id, ()),
+    ):
         text, count = re.subn(pattern, replacement, text, flags=re.I | re.M)
         if count != 1:
             raise ValueError(
-                f"{surface_id} has {count} matches for the torsion {pattern!r}"
+                f"{surface_id} has {count} matches for the angle {pattern!r}"
             )
     return text
 
@@ -2277,7 +2328,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         )
         if count == 0:
             raise ValueError(f"{plan.record['id']}: the angle index changed")
-    real_source = _smooth_torsions(real_source, plan.record["id"])
+    real_source = _edit_angles(real_source, plan.record["id"])
     if plan.record["id"] in {"niheam6", "niheam7"}:
         # SUREAM leaves these at the previous contents of the memory where the
         # electron density is low. The deposit's own output has them at zero.

@@ -310,9 +310,11 @@ their adapter: the output files that the deposit ships for its nickel surfaces,
 the POTLIB 2001 edition of the same surface, and the published barrier of
 H + C2H6.
 
-Two tests look for faults that depend on the geometry or on the calling program.
+Three tests look for faults that depend on the geometry or on the calling program.
 One requires the forces to go over smoothly where a torsion is 0, 90 or 180
-degrees, as in planar and staggered molecules. The other fills the free memory
+degrees, as in planar and staggered molecules. One turns shapes with three atoms
+in line and requires the same energy each time, or an error each time where the
+formula has no limit. The third fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
 

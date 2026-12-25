@@ -277,6 +277,14 @@ test(
 )
 
 test(
+  'shapes with atoms in line',
+  python,
+  args: [files('test_straight_shapes.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
   'independence of earlier memory contents',
   unset_memory_test,
   args: surface_test_cases,

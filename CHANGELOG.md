@@ -54,6 +54,15 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- Shapes with three atoms exactly in line no longer depend on rounding. Some
+  orientations of the same shape had returned an energy and others an error.
+  - `fh26sec` and `fh26sec2001` return the energy of every collinear shape.
+  - `phsh-aprp` returns the energy at a C-S-H angle of 180 degrees, and the
+    `phsch3-*` surfaces at an H-C-H angle of 180 degrees.
+  - `phoh-aprp`, `phsh-aprp` and the `phsch3-*` surfaces return an error where a
+    torsion or an out-of-plane angle that they need is undefined, such as at a
+    straight C-O-H or C-S-C angle. The energy there depends on the direction of
+    approach, and about a third of the orientations had returned an arbitrary one.
 - `ch4f-so` uses its own parameters. It had read `CONST-noso` from
   `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
   millihartree away.
