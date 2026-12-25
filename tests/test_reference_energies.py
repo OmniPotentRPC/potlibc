@@ -6,14 +6,16 @@
 The consistency checks compare a surface with its own derivatives, so they
 pass for an adapter that converts its constants twice. The references here are
 the output files that the deposit ships for its nickel surfaces, the POTLIB 2001
-edition of the same surface, the published barrier of H + C2H6, and the original
-Fortran for an order of the hydrogens that it treats right.
+edition of the same surface, the published barrier of H + C2H6, the original
+Fortran for an order of the hydrogens that it treats right, and the same molecule
+with its hydrogens in another order.
 """
 
 from __future__ import annotations
 
 import ctypes
 import itertools
+import math
 import re
 import sys
 import tarfile
@@ -213,6 +215,60 @@ def main() -> int:
         for number, energy in enumerate(energies):
             expect(f"{surface_id} with hydrogen order {number}", energy,
                    reference, 1.0e-12)
+
+    methane = [[1.194 * value for value in corner] for corner in
+               ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    shapes = {
+        "saddle point": (METHANE_CARBON,
+                         [METHANE_HYDROGENS[3], *METHANE_HYDROGENS[:3]],
+                         ATTACKING_HYDROGEN),
+        "reactants": ([0.0, 0.0, 0.0], methane, [9.0, 1.0, 0.5]),
+    }
+    for surface_id in ("ch5j1", "ch5j2"):
+        for shape, (carbon, hydrogens, incoming) in shapes.items():
+            orders = [
+                [hydrogens[0], *order, incoming]
+                for order in itertools.permutations(hydrogens[1:])
+            ]
+            for place in range(4):
+                traded = [*hydrogens, incoming]
+                traded[place], traded[4] = traded[4], traded[place]
+                orders.append(traded)
+            energies = _energies(api, surface_id, [
+                sum([*order[:4], carbon, order[4]], []) for order in orders
+            ])
+            for number, energy in enumerate(energies):
+                expect(f"{surface_id} {shape} with hydrogen order {number}",
+                       energy, energies[0], 1.0e-12)
+        # H2 beside a bent CH3, just above and just below the plane of its
+        # hydrogens: a hand taken from atom 1 changes there.
+        bent = [[2.0 * math.cos(angle), 2.0 * math.sin(angle), -0.3]
+                for angle in (0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0)]
+        above, below = _energies(api, surface_id, [
+            sum([[2.2, 3.9, height], *bent, [0.0, 0.0, 0.0], [2.9, 5.1, height]], [])
+            for height in (-0.3 + 1.0e-6, -0.3 - 1.0e-6)
+        ])
+        expect(f"{surface_id} with H2 in the plane of CH3", above, below, 1.0e-7)
+
+    # Carbon just before and just past the plane of three hydrogens, for a flat
+    # CH3 below H2 and for methane with a straight H-C-H angle.
+    flat = [[2.04 * math.cos(angle), 2.04 * math.sin(angle), 0.0]
+            for angle in (0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0)]
+    straight = [[2.0, 0.0, 0.0], [-2.1, 0.0, 0.0], [0.3, 1.9, 0.6]]
+    for surface_id in ("ch5jg2", "ch5jg2001", "ch5jg2008"):
+        for shape, plane, first, last in (
+            ("flat CH3", flat, [0.0, 0.0, 2.6], [0.0, 0.0, 4.0]),
+            ("straight H-C-H", straight, [0.2, -0.7, 1.9], [4.0, 5.0, 6.0]),
+        ):
+            geometries = []
+            for step in (1.0e-6, -1.0e-6):
+                carbon = [0.0, 0.3 * step, step]
+                atoms = [carbon, *plane, first] if surface_id == "ch5jg2008" else [
+                    first, carbon, *plane]
+                geometries.append(sum([*atoms, last], []))
+            before, past = _energies(api, surface_id, geometries)
+            expect(f"{surface_id} {shape} on both sides of the plane",
+                   before, past, 1.0e-6)
 
     if failures:
         raise SystemExit("\n".join(failures))

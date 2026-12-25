@@ -101,6 +101,10 @@ atoms in line and for a torsion without a value, the generator adds
 ``plane_at_line`` and ``no_torsion``, and ``src/kink.c`` decides whether the
 energy jumps.
 
+``ch5j1`` and ``ch5j2`` pick a hydrogen by its distance from carbon. Where two
+are equally far, the adapter evaluates both choices, and ``src/kink.c`` decides
+whether their energies jump, their derivatives differ, or both agree.
+
 Shared libraries and COMMON blocks
 ----------------------------------
 

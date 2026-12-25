@@ -355,6 +355,29 @@ All notable changes to potlibc are documented here. The format follows
   there. This left an energy step of up to 3e-4 hartree about 0.001 bohr from the
   line, an energy that depended on the order of the two hydrogens, and products
   that followed the surface on one side of the step or on the other.
+- `ch5j1` and `ch5j2` return one energy for every order of hydrogens 2, 3 and 4,
+  and when the incoming hydrogen trades places with a hydrogen of methane. The
+  deposited code expects one handedness of methane and never tests it, which
+  raised the H + CH4 saddle point by 0.93 kcal/mol for the other hand. Its
+  out-of-plane term also took the coordinates in the order of the caller. With
+  the incoming hydrogen as atom 1, the reactants were 5.9 kcal/mol too high. The
+  surfaces now take the hand from carbon, as `ch5jg2001` does. The result differs
+  from the deposited code for these orders, and where carbon has passed through
+  the plane of hydrogens 2, 3 and 4. The force on carbon jumps at that plane, and
+  is refused exactly in it.
+- `ch5j1` and `ch5j2` return `POTLIBC_ERROR_DISCONTINUOUS` where the two
+  hydrogens farthest from carbon are equally far from it and the energy jumps, by
+  up to 12 kcal/mol. The source takes the farthest hydrogen as the incoming one,
+  and before, the call returned the energy of one of the two choices.
+- The energy of `ch5jg2`, `ch5jg2001` and `ch5jg2008` no longer jumps where
+  carbon passes through the plane of three methane hydrogens, or where an H-C-H
+  angle is straight. The deposited code tests the handedness of one group of
+  three hydrogens for all four. Its energy jumps by up to 3 kcal/mol when carbon
+  crosses CH3 near H2, and by up to 11 at a straight H-C-H angle. The surfaces
+  now test each group, as `ch4o98-2001` does. Past the plane of three hydrogens
+  this changes the energy by up to 4 kcal/mol for shapes less than 20 kcal/mol
+  above CH4 + H, and by up to 14 for shapes less than 100 above. The force on
+  carbon still jumps there, and is refused exactly in the plane.
 
 ## [0.2.2] - 2026-11-22
 

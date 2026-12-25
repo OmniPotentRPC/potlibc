@@ -113,8 +113,10 @@ The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
 where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
 size of the tilt between a C-H or C-C bond and the normal of a plane through
 three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
-lies in the plane, for example with H-H-C in line. The refused shapes there are
-those within 1.4e-14 rad.
+lies in the plane, for example with H-H-C in line. ``ch5j1``, ``ch5j2``,
+``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` have that kink where carbon lies in
+the plane of three methane hydrogens, as in a flat CH3 with H2 near it. The
+refused shapes there are those within 1.4e-14 rad.
 
 A bend that has no strength at the shape, because an atom is far away or a
 switch is zero, makes no kink, and nothing is refused. Neither is a straight
@@ -253,7 +255,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 425 of 425 tests. This includes 387 of 387
+The complete Meson run passed 429 of 429 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -349,7 +351,69 @@ computes the coefficients of that switch from ``F``, and sets ``F`` to ``PI/2``
 three lines later. Its energy in this band depends on what was in memory.
 Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
-agree with the slope of the energy. Outside the band nothing changes.
+agree with the slope of the energy.
+
+These two surfaces also differ from the deposit for some orders of the
+hydrogens. The surface treats the hydrogen farthest from carbon as the incoming
+one, and trades its distances with those of atom 6. The deposit leaves the
+coordinates of the out-of-plane term untraded. That term also expects one
+handedness of atoms 2, 3 and 4, and nothing tests it. With the incoming hydrogen
+as atom 1, the energy of the reactants is 5.9 kcal/mol too high. At the H + CH4
+saddle point, the wrong hand is 0.93 kcal/mol too high. potlibc trades the
+coordinates too, and swaps atoms 2 and 3 for the wrong hand. It takes the hand
+from carbon, as the later surface ``ch5jg2001`` of the authors does. The energy
+stays the same for the order that the deposit expects, as long as carbon does
+not pass through the plane of atoms 2, 3 and 4.
+
+Two jumps remain in ``ch5j1`` and ``ch5j2``:
+
+* Where carbon passes through the plane of atoms 2, 3 and 4, the energy is
+  continuous and the force on carbon jumps. The jump is up to 0.012 hartree/bohr
+  while atom 1 is 3.5 to 5 bohr from carbon. With carbon exactly in the plane
+  no force exists, and a call that asks for one returns
+  :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Past the plane the energy is
+  lower than in the deposited code. With carbon at most 0.3 bohr past the plane,
+  the difference is up to 2.4 kcal/mol. Farther past it, the difference is up to
+  9 for shapes less than 60 kcal/mol above CH4 + H.
+* Where atoms 1 and 6 are equally far from carbon, the surface changes which of
+  them is the incoming hydrogen, and the energy jumps. The largest jumps found
+  are 12 kcal/mol at 2.8 to 3.5 bohr, 9 at 3.5 to 5 bohr and 0.3 at 5 to 8 bohr.
+  The deposited code has jumps of about the same size, and returns one of the
+  two energies. potlibc computes both and returns
+  :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` where they differ by more than
+  1e-10 hartree. The same holds for atom 6 with atom 2, 3 or 4, and for any two
+  hydrogens that are the farthest from carbon. Where a mirror plane swaps the
+  two hydrogens, both energies are the same. The call then returns the energy,
+  and refuses forces and products if those of the two choices differ.
+
+The out-of-plane bend of ``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` is a sum over
+the four groups of three methane hydrogens. The deposit tests the handedness of
+one group, and a swap turns all four terms. The energy then jumps where carbon
+passes through the plane of that group, which includes a straight H-C-H angle.
+The jump is 0.6 kcal/mol with H2 straight above CH3, 2.6 to 3 bohr from carbon,
+and up to 3 for other places of H2. At a straight H-C-H angle it is up to 11
+kcal/mol, for shapes less than 100 kcal/mol above CH4 + H.
+
+potlibc tests each group, as the authors do in ``ch4o98-2001``, and the energy is
+continuous. That changes nothing while carbon is inside the four hydrogens. Past
+the plane of three of them the energy differs from that of the deposit. With H2
+straight above CH3 and carbon 0.6 bohr past the plane, it is 1.0 kcal/mol higher
+at 2.6 bohr and 0.2 at 4.5 bohr. In less regular shapes it is higher or lower:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Energy above CH4 + H
+     - Largest difference from the deposit
+   * - Up to 20 kcal/mol
+     - 4 kcal/mol
+   * - 20 to 40 kcal/mol
+     - 6 kcal/mol
+   * - 40 to 100 kcal/mol
+     - 14 kcal/mol
+
+The force on carbon still jumps at the plane, by up to 0.017 hartree/bohr, and is
+refused exactly in the plane.
 
 ``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
 methane hydrogens. Their out-of-plane bend needs three hydrogens in a

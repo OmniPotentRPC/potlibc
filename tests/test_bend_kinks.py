@@ -54,6 +54,12 @@ TRIPLES = (
     (("c2h7",), ((0, 6, 5), (0, 1, 2))),
     (("c2h7pot5",), ((0, 7, 6), (5, 0, 6))),
 )
+# The plane of CH3 is such a plane too. The atoms are CH3, then H2 above it.
+FLAT_METHYL = {
+    "ch5j1": (4, 1, 2, 3, 0, 5), "ch5j2": (4, 1, 2, 3, 0, 5),
+    "ch5jg2": (1, 2, 3, 4, 0, 5), "ch5jg2001": (1, 2, 3, 4, 0, 5),
+    "ch5jg2008": (0, 1, 2, 3, 4, 5),
+}
 RADII = {1: 0.6, 6: 1.45, 7: 1.35, 8: 1.3, 17: 1.9, 32: 2.3}
 
 # H, H, H, H, C with hydrogens at the height of the top nickel layer. The
@@ -377,6 +383,44 @@ def _check_triples(
     return failures
 
 
+def _check_flat_methyl(
+    surface: Surface, surface_id: str, counts: dict[str, int]
+) -> list[str]:
+    failures = []
+    for axis in AXES:
+        side, third, along = _frame(list(axis))
+        points = [(0.0, 0.0, 0.0)]
+        for turn in (0.1, 0.1 + 2.0 * math.pi / 3.0, 0.1 + 4.0 * math.pi / 3.0):
+            points.append((2.04 * math.cos(turn), 2.04 * math.sin(turn), 0.0))
+        points += [(0.2, 0.1, 2.8), (0.3, 0.2, 4.2)]
+        shape = {
+            atom: [_dot(list(point), [side[k], third[k], along[k]])
+                   for k in range(3)]
+            for atom, point in zip(FLAT_METHYL[surface_id], points)
+        }
+        x = [value for atom in range(6) for value in shape[atom]]
+        carbon = 3 * FLAT_METHYL[surface_id][0]
+        direction = [0.0] * 18
+        direction[carbon : carbon + 3] = along
+        label = f"{surface_id}, flat CH3, axis {axis}"
+        status, energy = surface.energy(x)
+        slopes = []
+        for lift in (1.0e-6, -1.0e-6):
+            lifted = [a + lift * b for a, b in zip(x, direction)]
+            lifted_status, force = surface.forces(lifted)
+            status = status or lifted_status
+            slopes.append(_dot(force, direction))
+            if not abs(surface.energy(lifted)[1] - energy) < 1.0e-7:
+                failures.append(f"{label}: the energy jumps")
+        if status:
+            failures.append(f"{label}: no energy, or no force next to it")
+        if not abs(slopes[0] - slopes[1]) > 1.0e-3:
+            failures.append(f"{label}: no kink")
+        counts["kinks"] += 1
+        failures += [f"{label}: {text}" for text in _refused(surface, x, direction)]
+    return failures
+
+
 def _check_nickel(surface: Surface) -> list[str]:
     failures = []
     for name, (x, reference, kink) in NICKEL.items():
@@ -429,6 +473,8 @@ def main() -> int:
             failures += _check_straight_cyanide(surface, surface_id)
         if surface_id == "nich4":
             failures += _check_nickel(surface)
+        if surface_id in FLAT_METHYL:
+            failures += _check_flat_methyl(surface, surface_id, counts)
         for names, triples in TRIPLES:
             if surface_id in names:
                 failures += _check_triples(surface, surface_id, triples, counts)

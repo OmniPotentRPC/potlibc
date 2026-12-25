@@ -1420,6 +1420,18 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         r"     *       -\2(i,in(ii))",
         2 if ethane else 1,
     )
+    if surface_id in {"ch5jg2", "ch5jg2001", "ch5jg2008"}:
+        # HORDER trades two hydrogens when one group of three has the wrong hand,
+        # which turns the normals of all four groups, so the energy jumps where
+        # carbon is in the plane of that group. ch4o98-2001 by the same authors
+        # tests each group. That is the angle to the normal on the far side of
+        # carbon, which the size of the cosine gives.
+        replace(
+            r"angle_at_kink(\(argd\(in\(ii\)\),\n +\* +theta0\(i,in\(ii\)\),"
+            r"fdelta\(i\)),1\.0d0,1\.0d0\)",
+            r"tilt_at_kink\1)",
+            1,
+        )
     if surface_id == "ch52008":
         # The deposit computes these forces itself.
         replace(
@@ -1555,13 +1567,25 @@ def _mark_methane_kinks(text: str, surface_id: str) -> str:
             rf"     *       {rest},DK(I),1.0D0,1.0D0)-{rest}",
             1,
         )
-    replace(
-        r"^( +)DELTA\(I\) = ACOS\(GAMMA\(I\)\)-PHINOT *$",
-        r"\1DELTA(I) = angle_at_kink(GAMMA(I),PHINOT," "\n"
-        r"     *       TANH(A3*(RSTAR-RNOT)*(RSTAR-B3)**2)," "\n"
-        r"     *       1.0D0,1.0D0)-PHINOT",
-        1,
-    )
+    delta = r"^( +)DELTA\(I\) = ACOS\(GAMMA\(I\)\)-PHINOT *$"
+    strength = r"     *       TANH(A3*(RSTAR-RNOT)*(RSTAR-B3)**2)"
+    if surface_id in {"ch5j1", "ch5j2"}:
+        # GAMMA is positive for one hand of methane, which the source does not
+        # test. The angle of the other hand comes from the size of GAMMA.
+        replace(
+            delta,
+            r"\1DELTA(I) = tilt_at_kink(GAMMA(I),PHINOT," "\n"
+            + strength + ")-PHINOT",
+            1,
+        )
+    else:
+        replace(
+            delta,
+            r"\1DELTA(I) = angle_at_kink(GAMMA(I),PHINOT," "\n"
+            + strength + "," "\n"
+            r"     *       1.0D0,1.0D0)-PHINOT",
+            1,
+        )
     if surface_id == "nich4":
         replace(
             r"^ +IF \(X \.(?:GE\. |LE\. -)1\.0\) THEN *\n"
@@ -1812,6 +1836,64 @@ def _set_quintic_end(text: str) -> str:
     return text
 
 
+def _trade_incoming_hydrogen(text: str) -> str:
+    """Give the out-of-plane term of a CH5 surface the hydrogens that it expects.
+
+    The surface treats the hydrogen farthest from carbon as the incoming one.
+    SWITCH trades its distances with those of atom 6, but OOPB gets the
+    coordinates in the order of the caller. The derivatives of the dual numbers
+    follow the trade, so the forces need no trade back.
+    """
+    text, found = re.subn(
+        r"^( +CALL OOPB \(VOOP,DVOOP,V,COORD,DXX\) *\n)",
+        """\
+      IF (KMAX.LT.5) THEN
+         DO I = 1, 3
+            STORE = COORD(3*KMAX-3+I)
+            COORD(3*KMAX-3+I) = COORD(15+I)
+            COORD(15+I) = STORE
+         ENDDO
+      ENDIF
+\\1""", text, flags=re.M,
+    )
+    if found != 1:
+        raise ValueError("CH5 source has another out-of-plane term")
+    return text
+
+
+def _find_tied_hydrogens(text: str) -> str:
+    """List the hydrogens that a CH5 surface could take as the incoming one.
+
+    That is the hydrogen farthest from carbon. Where two of them are equally far,
+    the energy has a value for each choice. LTIED marks the choices that the
+    source did not take, and KTAKE makes it take one. The energy bridge compares
+    the values.
+    """
+    for pattern, replacement in (
+        (
+            r"^( +DATA EVCON .*\nC *\n +CALL CARTOU)",
+            r"      COMMON /TIEDCM/ KTAKE,LTIED(5)" "\n" r"\1",
+        ),
+        (
+            r"^   40 (CALL SWITCH \(KMAX,1,)",
+            """\
+   40 IF (KTAKE.GT.0) THEN
+         KMAX = KTAKE
+      ELSE
+         DO I = 1, 5
+            LTIED(I) = 0
+            IF (I.NE.KMAX.AND.AR(I).GE.RHMAX*(1.0D0-1.4D-14)) LTIED(I)=1
+         ENDDO
+      ENDIF
+      \\1""",
+        ),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.M)
+        if found != 1:
+            raise ValueError(f"CH5 source has {found} matches for {pattern!r}")
+    return text
+
+
 def _always_interchange_bonds(text: str) -> str:
     """Evaluate the second orientation of an OH2 surface at equal bonds too.
 
@@ -1877,6 +1959,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         original = _keep_small_bends(original)
     if plan.record["id"] in {"ch5j1", "ch5j2"}:
         original = _set_quintic_end(original)
+        original = _trade_incoming_hydrogen(original)
+        original = _find_tied_hydrogens(original)
     if plan.record["id"] in {"oh2m3a", "oh2m3a2001", "oh2m3n", "oh2m3n2001"}:
         original = _always_interchange_bonds(original)
     if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:
@@ -2655,6 +2739,17 @@ KCAL_PER_HARTREE = "627.5094740631d0"
 EV_PER_HARTREE = "27.211386245988d0"
 
 
+_POTLIB_COMMONS = """\
+  integer, parameter :: maxatom=25,isurf=5,jsurf=15
+  type(dual2) :: pengygs,pengyes(isurf),pengyij(jsurf)
+  type(dual2) :: dgscart(maxatom,3),descart(maxatom,3,isurf)
+  type(dual2) :: dijcart(maxatom,3,jsurf),cart(maxatom,3),anuzero
+  integer :: nullbl(maxatom),nflag(20),nasurf(isurf+1,isurf+1),nder
+  common /zusrocm/ pengygs,pengyes,pengyij,dgscart,descart,dijcart
+  common /zusricm/ cart,anuzero,nullbl,nflag,nasurf,nder
+"""
+
+
 def _energy_bridge(plan: SurfacePlan) -> str:
     entry = "z" + plan.entry_name
     if plan.strategy in {"triatomic-function", "distance-function"}:
@@ -2688,6 +2783,43 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   nder=0
   call zpot()
   value=pengygs"""
+    elif plan.record["id"] in {"ch5j1", "ch5j2"}:
+        # An energy for each choice of the incoming hydrogen. See
+        # _find_tied_hydrogens.
+        module_use = (
+            "  use iso_c_binding, only: c_int\n"
+            "  use ieee_arithmetic, only: ieee_quiet_nan,ieee_value\n"
+        )
+        body = _POTLIB_COMMONS + """\
+  integer :: ktake,ltied(5),hydrogen
+  common /ztiedcm/ ktake,ltied
+  interface
+    pure integer(c_int) function potlibc_meeting_kind(step,turn_a,turn_b) &
+      bind(c)
+      use iso_c_binding, only: c_double,c_int
+      real(c_double), value :: step,turn_a,turn_b
+    end function
+  end interface
+  ktake=0
+  cart(1:natoms,:)=coords
+  call zpot()
+  value=pengygs
+  do hydrogen=1,5
+    if (ltied(hydrogen)==0) cycle
+    ktake=hydrogen
+    cart(1:natoms,:)=coords
+    call zpot()
+    select case (potlibc_meeting_kind(value%re-pengygs%re, &
+      value%a-pengygs%a,value%b-pengygs%b))
+    case (2)
+      value%a=ieee_value(0d0,ieee_quiet_nan)
+      value%b=value%a
+      value%ab=value%a
+    case (3)
+      call potlibc_discontinuous()
+    end select
+  end do
+  ktake=0"""
     elif plan.record["id"] in DIABATIC_STATES:
         states = DIABATIC_STATES[plan.record["id"]]
         body = f"""\
@@ -2695,15 +2827,8 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   call potlibc_generated_diabats(coords,matrix,natoms)
   value=lowest_eigenvalue(matrix,maxval(abs(coords%a)),maxval(abs(coords%b)))"""
     elif plan.strategy == "potlib-common":
-        body = """\
-  integer, parameter :: maxatom=25,isurf=5,jsurf=15
-  type(dual2) :: pengygs,pengyes(isurf),pengyij(jsurf)
-  type(dual2) :: dgscart(maxatom,3),descart(maxatom,3,isurf)
-  type(dual2) :: dijcart(maxatom,3,jsurf),cart(maxatom,3),anuzero
-  integer :: nullbl(maxatom),nflag(20),nasurf(isurf+1,isurf+1),nder
+        body = _POTLIB_COMMONS + """\
   integer :: atom,axis
-  common /zusrocm/ pengygs,pengyes,pengyij,dgscart,descart,dijcart
-  common /zusricm/ cart,anuzero,nullbl,nflag,nasurf,nder
   do atom=1,natoms
     do axis=1,3
       cart(atom,axis)=coords(atom,axis)

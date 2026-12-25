@@ -81,7 +81,7 @@ _ETHANE_NOTE = (
     "a methyl group can stand in any order there, and in strongly distorted "
     "shapes their order changes the energy by at most 0.07 kcal/mol."
 )
-_ANGLE_SWITCH_NOTE = (
+_CH5J_NOTE = (
     "The energies and forces differ from those of the deposited file when the "
     "mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from "
     "carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 "
@@ -89,12 +89,41 @@ _ANGLE_SWITCH_NOTE = (
     "and sets F to PI/2 three lines later. Its energy then depends on what was in "
     "memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when "
     "gfortran compiles it. potlibc sets F first, and the energy and the forces "
-    "are smooth."
-    " Atom 1 is the hydrogen that forms H-H with atom 6, as the source states. "
-    "With another methane hydrogen in its place the energy rises by 0.64 "
-    "kcal/mol at the saddle point and by 8.9 kcal/mol in the products."
+    "are smooth there. They also differ for some orders of the hydrogens. The "
+    "out-of-plane term of the deposit is right only when atoms 2, 3 and 4 have "
+    "one handedness and when the hydrogen farthest from carbon is atom 6. The "
+    "other hand is 0.93 kcal/mol too high at the H + CH4 saddle point, and the "
+    "reactants with the incoming hydrogen as atom 1 are 5.9 kcal/mol too high. "
+    "potlibc puts the hydrogens in order for that term, with the handedness test "
+    "of ch5jg2001. Where carbon crosses the plane of atoms 2, 3 and 4, the energy "
+    "is continuous and the force on carbon jumps by up to 0.012 hartree/bohr. "
+    "Exactly in the plane no force exists, and potlibc returns "
+    "POTLIBC_ERROR_NONFINITE_RESULT for one. "
+    "Past that plane the energy is lower than in the deposit, by up to 2.4 "
+    "kcal/mol with carbon at most 0.3 bohr past it, and by up to 9 farther past "
+    "it, for shapes less than 60 kcal/mol above CH4 + H. As in the deposit, "
+    "the energy jumps where atoms 1 and 6 are equally far from carbon: by up to "
+    "12 kcal/mol at 2.8 to 3.5 bohr, 9 at 3.5 to 5 bohr and 0.3 at 5 to 8 bohr. "
+    "The deposit returns one of the two energies there, and potlibc returns "
+    "POTLIBC_ERROR_DISCONTINUOUS. The same holds for any two hydrogens that are "
+    "the farthest from carbon. "
+    "Atom 1 is the hydrogen that forms H-H with atom 6, as the source states. "
+    "With another methane hydrogen in its place the energy rises by 0.64 kcal/mol "
+    "at the saddle point and by 8.9 kcal/mol in the products."
 )
-
+_EACH_HAND_NOTE = (
+    "The deposit tests the handedness of one group of three methane hydrogens, "
+    "and its energy jumps where carbon passes through the plane of that group: by "
+    "0.6 kcal/mol with H2 straight above CH3, up to 3 for other places of H2, and "
+    "up to 11 at a straight H-C-H angle, for shapes less than 100 kcal/mol above "
+    "CH4 + H. potlibc tests each of the four groups, as ch4o98-2001 does, and the "
+    "energy is continuous. It is that of the deposit while carbon is inside the "
+    "four hydrogens. Past the plane of three of them it differs, by up to 4 "
+    "kcal/mol for shapes less than 20 kcal/mol above CH4 + H and by up to 14 for "
+    "shapes less than 100 above. The force on carbon still jumps at the plane, by "
+    "up to 0.017 hartree/bohr. Exactly in the plane no force exists, and potlibc "
+    "returns POTLIBC_ERROR_NONFINITE_RESULT for one."
+)
 _ORDER_BUG = (
     "The authors state in the file that it contains a bug related to the ordering "
     "of the H atoms and that a corrected version replaced it on 9/8/2011."
@@ -293,8 +322,8 @@ SURFACE_NOTES = {
     "CH4F/ch4f-so.f": _METHANE_HAND_FLUORINE_NOTE,
     "CH4O/ch4o95-2001.f": _METHANE_HAND_NOTE,
     "CH4O/ch4o98.f": _METHANE_HAND_NOTE,
-    "CH5/ch5j1.f": _ANGLE_SWITCH_NOTE,
-    "CH5/ch5j2.f": _ANGLE_SWITCH_NOTE,
+    "CH5/ch5j1.f": _CH5J_NOTE,
+    "CH5/ch5j2.f": _CH5J_NOTE,
     "CH5/ch5jg2008.f": (
         "The energies and forces differ from those of the deposited file. Its "
         "reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of "
@@ -302,8 +331,10 @@ SURFACE_NOTES = {
         "and 4. The deposited test picks the wrong hand of every methane. At the "
         "saddle point of the header that raises the energy by 2.32 kcal/mol "
         "and leaves a force of 9e-3 hartree/bohr. With the corrected test the "
-        "surface agrees with ch5jg2001."
+        "surface agrees with ch5jg2001. " + _EACH_HAND_NOTE
     ),
+    "CH5/ch5jg2.f": _EACH_HAND_NOTE,
+    "CH5/ch5jg2001.f": _EACH_HAND_NOTE,
     "CH5/ch5jg2001X.f": _hand_note(3, 2),
     "CH5/ch5jg2X.f": _hand_note(3, 2),
     "CH5/ch5jgX.f": _hand_note(3, 2, (

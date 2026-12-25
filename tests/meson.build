@@ -338,6 +338,13 @@ test(
   timeout: 900,
 )
 
+test(
+  'energy jumps at equal distances',
+  python,
+  args: [files('test_equal_distances.py')],
+  env: test_env,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
