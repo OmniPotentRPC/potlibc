@@ -32,7 +32,7 @@ SHAPES = (
 )
 # The middle atom is this far off the line, in bohr.
 OFFSETS = (0.0, 1.0e-7, 1.0e-5)
-STEPS = (4.0e-3, 2.0e-3, 1.0e-3, 5.0e-4)
+STEPS = (1.0e-3, 5.0e-4, 4.0e-3, 2.0e-3)
 TOLERANCE = 1.0e-5
 # The spline of this source has rounded coefficients and a knot at 2 bohr, so
 # its forces jump by 1e-8 there.
@@ -120,29 +120,32 @@ class Surface:
         return total
 
 
-def _error(surface: Surface, x: Vector, motion: Vector, product: Vector) -> float:
-    """Smallest relative error of the product over the steps.
+def _error(
+    surface: Surface, x: Vector, motion: Vector, product: Vector, enough: float
+) -> float:
+    """Relative error of the product at the first step below ``enough``, or the
+    smallest one.
 
-    A term such as |r1 - r2|**3 leaves an error that is linear in the step, so
-    each pair of steps also gives an extrapolated reference.
+    A term such as |r1 - r2|**3 leaves an error that is linear in the step, so a
+    step and its half also give an extrapolated reference.
     """
-    references = []
-    previous = None
+    value = _dot(motion, product)
+    best = math.inf
+    curvatures = {}
     for step in STEPS:
         reference = surface.differences(x, motion, step)
         if reference is None:
             continue
-        curvature = _dot(motion, reference)
-        references.append(curvature)
-        if previous is not None:
-            references.append(2.0 * curvature - previous)
-        previous = curvature
-    value = _dot(motion, product)
-    return min(
-        (abs(reference - value) / max(abs(reference), SMALLEST_CURVATURE)
-         for reference in references),
-        default=math.inf,
-    )
+        curvatures[step] = _dot(motion, reference)
+        references = [curvatures[step]]
+        if 2.0 * step in curvatures:
+            references.append(2.0 * curvatures[step] - curvatures[2.0 * step])
+        for curvature in references:
+            size = max(abs(curvature), SMALLEST_CURVATURE)
+            best = min(best, abs(curvature - value) / size)
+        if best < enough:
+            break
+    return best
 
 
 def _check(surface: Surface, surface_id: str, counts: dict[str, int]) -> list[str]:
@@ -181,7 +184,7 @@ def _check(surface: Surface, surface_id: str, counts: dict[str, int]) -> list[st
                             if not MAY_FAIL.fullmatch(surface_id):
                                 failures.append(f"{label}, {name}: {status}")
                             continue
-                        error = _error(surface, x, motion, product)
+                        error = _error(surface, x, motion, product, tolerance)
                         counts["products"] += 1
                         if not error < tolerance:
                             failures.append(f"{label}, {name}: error {error:.1e}")

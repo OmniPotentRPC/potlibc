@@ -49,9 +49,10 @@ extrapolates it to a step of zero.
 
 A few sources leave out the term for very small bends too, not only on the line.
 For ``clh2dima`` this range ends about 0.0001 bohr from the line, and the product
-describes the surface around it. For ``brh2dim3c`` and ``clh2dim3c`` it is wider
-than 0.001 bohr, and the product describes the surface inside it. Differences of
-the forces depend on whether their step leaves the range.
+describes the surface around it. For ``brh2dim3c`` and ``clh2dim3c`` with the
+halogen in the middle it is wider than 0.001 bohr, and the product describes the
+surface inside it. Differences of the forces depend on whether their step leaves
+the range.
 
 A product on a line takes two to three times as long as elsewhere, and five to
 seven times with the middle atom exactly halfway. Other shapes cost the same as
@@ -76,7 +77,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 414 of 414 tests. This includes 387 of 387
+The complete Meson run passed 415 of 415 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
