@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Rohit Goswami
 # SPDX-License-Identifier: BSD-3-Clause
-"""Compare surfaces that read a parameter file with the original Fortran.
+"""Compare surfaces with parameters set at start-up with the original Fortran.
 
 A parameter that never reaches a surface leaves its forces consistent with its
 energy, so only an energy from outside the library shows the loss. The energies
 come from the unedited deposit, compiled with gfortran. The exceptions are
 oh2dim, whose deposit loses its energy zero to a misplaced date stamp that was
-removed for this, and the N4 surface, whose authors ship them with the source.
+removed for this, h3dmbev, which compiles only with its IMPLICIT statement moved
+from column 6 to 7, and the N4 surface, whose authors ship them with the source.
 """
 
 from __future__ import annotations
@@ -35,7 +36,19 @@ TRIATOMIC = {
         (2.6, 1.9, 4.4): 0.01083535244020,
         (2.7, 2.2, 3.6): 0.02973716551280,
     },
+    "h3dmbev": {
+        (1.4, 2.1, 2.6): 0.03727770362116,
+        (1.6, 2.0, 3.5): 0.01595770740673,
+        (1.757, 1.757, 3.514): 0.01537761546788,
+    },
 }
+# Coordinates in bohr, in the order H C H H H F, and energies in hartree. The
+# two surfaces read files of the same name from two archives.
+FLUORINE_ATTACK = [
+    0.15, -0.10, 2.55, 0.0, 0.0, 0.0, 1.95, 0.12, -0.65,
+    -1.02, 1.70, -0.60, -0.95, -1.62, -0.80, 0.30, -0.20, 4.45,
+]
+CH4F = {"ch4f-so": -0.73286686133636, "ch4f-noso": -0.73387637851369}
 # Coordinates in Angstrom, in the order H H H Cl, and energies in eV
 H3CL = [
     ([0, 0, 0, 0.9, 0, 0.1, 2.2, 0.3, 0, 3.6, 0.5, 0.4], 0.954136308845),
@@ -73,6 +86,8 @@ def main() -> int:
                      for r, energy in energies.items()]
         for surface_id, energies in TRIATOMIC.items()
     }
+    for surface_id, energy in CH4F.items():
+        cases[surface_id] = [(FLUORINE_ATTACK, energy, 1.0e-12)]
     cases["ch4t8"] = [(x, energy, 1.0e-12) for x, energy in METHANE]
     cases["pes-h3cl"] = [
         ([value / BOHR for value in x], energy / EV_PER_HARTREE, 1.0e-12)

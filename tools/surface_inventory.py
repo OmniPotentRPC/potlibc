@@ -467,6 +467,8 @@ def active_lines(text: str, fixed_form: bool) -> list[str]:
     for raw in physical:
         fixed_continuation = fixed_form and (
             len(raw) > 5 and raw[5] not in {" ", "0"} and not raw[:5].strip()
+            # h3dmbev.f starts this statement one column too early.
+            and not re.match(r"(?i) {5}implicit\b", raw)
         )
         if fixed_continuation and fixed:
             fixed[-1] += " " + raw[6:].strip()

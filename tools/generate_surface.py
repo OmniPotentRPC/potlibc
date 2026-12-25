@@ -161,25 +161,25 @@ def _embed_parameter_files(
                 )
                 contents = chosen.read_text(encoding="latin-1").splitlines()
             if contents is None:
-                for archive in sorted(source_directory.glob("*.tar")):
+                # The header names the archive that belongs to this source.
+                declared = {
+                    path
+                    for item in record["external_data_files"]
+                    for path in item["resolved_paths"]
+                }
+                for archive in sorted(
+                    source_directory.glob("*.tar"),
+                    key=lambda path: (
+                        path.relative_to(vendor).as_posix() not in declared, path
+                    ),
+                ):
                     with tarfile.open(archive) as package:
                         members = [
                             member for member in package.getmembers()
                             if Path(member.name).name.lower().startswith(name.lower())
                         ]
-                        preferred = [
-                            member for member in members
-                            if (
-                                ("noso" in record["id"] and "noso" in member.name)
-                                or (
-                                    record["id"].endswith("-so")
-                                    and member.name.endswith("-so")
-                                )
-                            )
-                        ]
-                        selected = (preferred or members)
-                        if selected:
-                            extracted = package.extractfile(selected[0])
+                        if members:
+                            extracted = package.extractfile(members[0])
                             if extracted is not None:
                                 contents = extracted.read().decode(
                                     "latin-1"
