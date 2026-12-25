@@ -228,6 +228,17 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- Hessian-vector products of flat and straight molecules equal the differences of
+  the forces. The square of a distance or an angle that is zero at such a shape
+  had lost its curvature.
+  - `phsch3-*` and `phsh-aprp` at a flat ring were off by up to 0.07
+    hartree/bohr^2. `phsh-aprp` also lost the turn of the S-H bond in some
+    orientations of the flat molecule.
+  - `nh3cn` and `ch4cn-2016` at a straight H-C-N were off by up to 0.13
+    hartree/bohr^2. Their bend now rests at 180 degrees, where the source has
+    3.1415926 rad. This changes energies and forces by a few 1e-9 at most.
+  - `c2h7` and `c2h7pot5` at a flat CH2 group. The forces of these surfaces jump
+    there, and the product is now the mean of both sides.
 
 ## [0.2.2] - 2026-11-22
 

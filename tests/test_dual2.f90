@@ -5,7 +5,7 @@ program test_dual2
   use dual2_mod
   implicit none
 
-  type(dual2) :: x, y, z
+  type(dual2) :: x, y, z, first(3), second(3)
 
   x = dual2(0d0, 1d0, -2d0, 3d0)
   z = sqrt(x)
@@ -88,6 +88,33 @@ program test_dual2
   call expect(z, -1.5d0, 1d0, 2d0, 3d0, "dble keeps derivatives")
   z = real(x)
   call expect(z, -1.5d0, 1d0, 2d0, 3d0, "real keeps derivatives")
+
+  x = dual2(0d0, 1d0, -2d0, 3d0)
+  z = square_of_shifted_abs(x, dual2(0.5d0, 0d0, 0d0, 0d0))
+  call expect(z, 0.25d0, 0d0, 0d0, -4d0, "shifted square at zero")
+  x%re = -1d0
+  z = square_of_shifted_abs(x, dual2(0.5d0, 0d0, 0d0, 0d0))
+  call expect(z, 2.25d0, -3d0, 6d0, -13d0, "shifted square of a negative value")
+
+  x = dual2(0d0, 1d0, 2d0, 3d0)
+  z = mean_size_of_torsions(x, -x)
+  call expect(z, 0d0, 1d0, 2d0, 3d0, "torsion at the flat molecule")
+  x%re = 0.25d0
+  y = dual2(-0.75d0, 1d0, 1d0, 1d0)
+  z = mean_size_of_torsions(x, y)
+  call expect(z, 0.5d0, 0d0, 0.5d0, 1d0, "mean size of two torsions")
+
+  first = dual2(0d0, 0d0, 0d0, 0d0)
+  first(1)%re = 1d0
+  second = first
+  second(1)%re = 2d0
+  second(2) = dual2(0d0, 1d0, 1d0, 0d0)
+  z = angle_squared(first, second)
+  call expect(z, 0d0, 0d0, 0d0, 0.5d0, "squared angle of parallel vectors")
+  second(1)%re = 0d0
+  second(2) = dual2(1d0, 0d0, 0d0, 0d0)
+  z = angle_squared(first, second)
+  if (abs(z%re - acos(0d0)**2) > 1d-15) error stop "squared right angle"
 
   x = dual2(1000d0, 0d0, 0d0, 0d0)
   z = exp(x)

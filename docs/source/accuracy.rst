@@ -63,6 +63,31 @@ derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
 
+Flat and straight molecules
+---------------------------
+
+Some larger surfaces have the square of a distance or an angle that is zero for
+a flat or a straight molecule. Their sources take it from an absolute value or
+an inverse cosine, which have no derivative at that shape, although the square
+has one. potlibc computes the square directly, so that the Hessian-vector
+product keeps its curvature:
+
+- the distance of a ring atom or substituent from the plane of its neighbours in
+  the ``phsch3`` surfaces and ``phsh-aprp``
+- the bend of H-C-N in ``nh3cn`` and ``ch4cn-2016``. The sources give the rest
+  angle as 3.1415926. potlibc uses 180 degrees, which changes energies and forces
+  by a few 1e-9 atomic units at most.
+
+Two published models are not smooth at a flat shape:
+
+- ``c2h7`` and ``c2h7pot5`` have a rest angle that is not zero for the
+  out-of-plane bend of each carbon, so the forces jump where a CH2 group is flat.
+  potlibc returns the mean of both sides, for the forces and for the product.
+- ``phsh-aprp`` has rest distances of up to 5e-5 angstrom instead of zero, so its
+  forces jump slightly at a flat ring. At the fully flat molecule, the second
+  derivative between the turn of the S-H bond and the folding of the ring does not
+  exist. That element of the product, about 5e-4 hartree/bohr**2, has no meaning.
+
 Measured checks
 ---------------
 
@@ -77,7 +102,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 418 of 418 tests. This includes 387 of 387
+The complete Meson run passed 419 of 419 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with

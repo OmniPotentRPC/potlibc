@@ -1181,6 +1181,71 @@ def _repair_nickel_methane(text: str) -> str:
     return text
 
 
+# The energy has the square of a distance or an angle that is zero at a flat or a
+# straight shape. ABS and an inverse cosine have no derivative there, so the dual
+# numbers would lose the curvature of the square. Each entry is a pattern, its
+# replacement and its number of matches.
+_OUT_OF_PLANE_DISTANCES = (
+    (
+        r"^([ \t]*)evalod = abs\((dot_product\(ril, eijxeik\)/sinjik)\)$",
+        r"\1evalod = \2", 1,
+    ),
+    (
+        r"^([ \t]*)ee = 0\.5d0\*k\*\(q-q0\)\*\*2\n[ \t]*gg = k\*\(q-q0\)$",
+        r"\1ee = 0.5d0*k*square_of_shifted_abs(q, -q0)\n\1gg = k*(abs(q)-q0)", 1,
+    ),
+)
+_THIOPHENOL_TORSION = (
+    (
+        r"^([ \t]*)qps\(2\) = 0\.5\*\(abs\((evalSP1\([^()]*\))\)\+[ \t]*"
+        r"(?:&[ \t]*\n)?[ \t]*abs\((evalSP1\([^()]*\))\)\)$",
+        r"\1qps(2) = mean_size_of_torsions(\2, &\n\1  \3)", 1,
+    ),
+)
+_ETHANE_OUT_OF_PLANE_ANGLES = (
+    (r"^([ \t]*)doti=-dabs\(doti\)$", r"\1continue", 1),
+    (r"^([ \t]*)deltai=dacos\(", r"\1deltai=dasin(", 1),
+    (r"^([ \t]*)delta(\d\d)=d\2-theta0\2$", r"\1delta\2=0.5d0*PI-theta0\2", 12),
+    (
+        r"^([ \t]*)(t[123])=delta(\d\d)\*delta\3$",
+        r"\1\2=square_of_shifted_abs(d\3,delta\3)", 12,
+    ),
+)
+# The bend of H-C-N rests at 180 degrees. The sources give it as 3.1415926, which
+# would leave a cusp of 5e-8 rad at the straight shape.
+_CYANIDE_BENDS = (
+    (
+        r"^[ \t]*dang = \(angh2o\(i\) - ang?h2oeq\)\n"
+        r"([ \t]*vip=vip\+0\.5d0\* fkh2o\(i\) \* )dang \* dang$",
+        r"\1angle_squared(tno, tbh(i,1:3))", 1,
+    ),
+)
+FLAT_AND_STRAIGHT_SHAPES = {
+    **dict.fromkeys(
+        (
+            "phsch3-aprp", "phsch3-ia", "phsch3-ii", "phsch3-iii",
+            "phsch3-s-1-8", "phsch3-s-2-0", "phsch3-s-2-2", "phsch3-s-2-5",
+        ),
+        _OUT_OF_PLANE_DISTANCES,
+    ),
+    "phsh-aprp": _OUT_OF_PLANE_DISTANCES + _THIOPHENOL_TORSION,
+    **dict.fromkeys(("c2h7", "c2h7pot5"), _ETHANE_OUT_OF_PLANE_ANGLES),
+    **dict.fromkeys(("nh3cn", "ch4cn-2016"), _CYANIDE_BENDS),
+}
+
+
+def _keep_curvature_of_squares(text: str, surface_id: str) -> str:
+    for pattern, replacement, expected in FLAT_AND_STRAIGHT_SHAPES.get(
+        surface_id, ()
+    ):
+        text, count = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if count != expected:
+            raise ValueError(
+                f"{surface_id} has {count} matches for the square {pattern!r}"
+            )
+    return text
+
+
 def _drop_unused_ethane_angles(text: str) -> str:
     """Drop angles that a C2H6X surface computes outside its arrays.
 
@@ -1588,6 +1653,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         )
         if count != 1:
             raise ValueError("nah2-7l2001: POT11 changed")
+    real_source = _keep_curvature_of_squares(real_source, plan.record["id"])
     # The linear combinations of these surfaces read all entries of tables that
     # are set only in part, so the unset indexes point outside the array.
     real_source = re.sub(

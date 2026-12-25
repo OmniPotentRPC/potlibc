@@ -611,6 +611,61 @@ contains
     end if
   end function
 
+  ! (abs(x) + shift)**2. At x = 0 the zero subgradient of ABS drops the
+  ! curvature of x**2, so the source's own form loses it. The force there stays
+  ! the mean of the two sides, also where the shift gives the square a cusp.
+  elemental function square_of_shifted_abs(x, shift) result(z)
+    type(dual2), intent(in) :: x, shift
+    type(dual2) :: z
+    z = (abs_d(x) + shift)**2
+    if (x%re == 0.0_c_double) z%ab = z%ab + 2.0_c_double*x%a*x%b
+  end function
+
+  ! (abs(x) + abs(y))/2 for two torsions that a turn changes by opposite amounts.
+  ! At 0 and 180 degrees the zero subgradient, or signs that rounding chooses,
+  ! would lose that turn. There the derivatives are those of (x - y)/2.
+  elemental function mean_size_of_torsions(x, y) result(z)
+    type(dual2), intent(in) :: x, y
+    type(dual2) :: z
+    z = 0.5_c_double*(abs_d(x) + abs_d(y))
+    if (max(abs(sin(x%re)), abs(sin(y%re))) < 1.0e-8_c_double) then
+      z%a = 0.5_c_double*(x%a - y%a)
+      z%b = 0.5_c_double*(x%b - y%b)
+      z%ab = 0.5_c_double*(x%ab - y%ab)
+    end if
+  end function
+
+  ! The square of the angle between two vectors. It is smooth where they are
+  ! parallel, which the angle is not. The square of the sine comes from the cross
+  ! product, because one minus the squared cosine has no digits left there.
+  function angle_squared(left, right) result(z)
+    type(dual2), intent(in) :: left(3), right(3)
+    type(dual2) :: z
+    type(dual2) :: normal(3), cosine, sine_squared, term
+    integer :: order
+    normal(1) = left(2)*right(3) - left(3)*right(2)
+    normal(2) = left(3)*right(1) - left(1)*right(3)
+    normal(3) = left(1)*right(2) - left(2)*right(1)
+    cosine = left(1)*right(1) + left(2)*right(2) + left(3)*right(3)
+    sine_squared = (normal(1)**2 + normal(2)**2 + normal(3)**2) / &
+      ((left(1)**2 + left(2)**2 + left(3)**2) * &
+       (right(1)**2 + right(2)**2 + right(3)**2))
+    if (cosine%re > 0.0_c_double .and. sine_squared%re < 1.0e-2_c_double) then
+      ! The series of asin(s)**2 in s**2.
+      term = sine_squared
+      z = term
+      do order = 1, 9
+        term = term*sine_squared*(2.0_c_double*real(order,c_double)**2 / &
+          (real(order+1,c_double)*real(2*order+1,c_double)))
+        z = z + term
+      end do
+    else
+      cosine = cosine/sqrt_d((left(1)**2 + left(2)**2 + left(3)**2) * &
+                             (right(1)**2 + right(2)**2 + right(3)**2))
+      z = atan2(sqrt_d(sine_squared), cosine)**2
+    end if
+  end function
+
   elemental function sin_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z

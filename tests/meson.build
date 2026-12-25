@@ -267,6 +267,14 @@ test(
   timeout: 600,
 )
 
+test(
+  'products of flat and straight molecules',
+  python,
+  args: [files('test_flat_products.py')],
+  env: test_env,
+  timeout: 300,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
