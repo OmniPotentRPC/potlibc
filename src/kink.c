@@ -243,8 +243,9 @@ int potlibc_half_turn(const double first[3], const double axis[3],
 
 /*
  * For a shape whose source needs a plane or torsion that is not there, or has
- * two values. It was evaluated for two ways off the line or out of the plane. `step` is the difference of the energies
- * in hartree, `change` the largest difference of a derivative of size `size`.
+ * two values. It was evaluated for two ways off the line or out of the plane.
+ * `step` is the difference of the energies in hartree, `change` the largest
+ * difference of a derivative of size `size`.
  */
 int potlibc_limit_kind(double step, double change, double size)
 {

@@ -199,7 +199,7 @@ contains
     if (torsion_at_line(angle, atoms, [1, 2, 3, 4])) &
       error stop "four atoms with a torsion are in line"
     call expect(angle, 7d0, 1d0, 2d0, 3d0, "torsion away from a line")
-    if (line_met) error stop "no atoms were in line"
+    if (line_ways /= 1) error stop "no atoms were in line"
     atoms(1:3)%re = [0d0, 0d0, -1d0]
     do way = 0, 3
       line_way = way
@@ -212,7 +212,7 @@ contains
         error stop "the normal is not perpendicular to the line"
     end do
     line_way = 0
-    if (.not. line_met) error stop "atoms in line were not reported"
+    if (line_ways /= 4) error stop "atoms in line were not reported"
     if (abs(abs(found(2)-found(1))-acos(-1d0)) > 1d-12 .or. &
       abs(abs(found(4)-found(3))-acos(-1d0)) > 1d-12 .or. &
       abs(found(3)-found(1)) < 0.1d0) error stop "the ways off a line agree"

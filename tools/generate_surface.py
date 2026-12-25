@@ -1825,7 +1825,7 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
 
     ``normal_at_line``, ``torsion_at_line``, ``no_perpendicular_part`` and
     ``trisector_at_line`` do nothing at other shapes. In line they set the result
-    for one way off the line. The adapter compares four ways, see
+    for one way off the line. The adapter compares several ways, see
     ``_line_limit_bridge``. This finds out whether the energy depends on the
     missing plane, however the source uses it.
     """
@@ -3458,7 +3458,7 @@ end function slope_at_fold
 
 
 def _line_limit_bridge(plan: SurfacePlan) -> str:
-    """Compare the limits from four sides where atoms in line lack a plane."""
+    """Compare the limits from several sides where atoms in line lack a plane."""
     bridge = _energy_bridge(plan)
     if plan.record["id"] not in _LINE_LIMITS:
         return bridge
@@ -3477,7 +3477,7 @@ subroutine potlibc_generated_energy(coords,value,natoms)
   type(dual2) :: other
   integer :: way,ways,choice
   call potlibc_source_energy(coords,value,natoms)
-  ways=merge(4,1,line_met)
+  ways=line_ways
   do choice=1,ways*2**half_turns-1
     way=mod(choice,ways)
     call potlibc_generated_restore()

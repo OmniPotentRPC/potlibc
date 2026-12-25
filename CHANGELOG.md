@@ -401,7 +401,10 @@ All notable changes to potlibc are documented here. The format follows
   Na halfway between the hydrogens. Their sources take a torsion, a normal or an
   axis from atoms in line, where it does not exist. Before, rounding decided the
   energy, and forces of up to 9e16 hartree/bohr came back as a success. Where all
-  sides have the same limit, the energy and the forces are now that limit.
+  sides have the same limit, the energy and the forces are now that limit. For
+  `nh3code1` and `nh3code2` this compares 17 sides instead of 4, because with one
+  atom about 14 bohr away the energy can differ in a few degrees around the line
+  only.
 - A cosine that rounding takes past 1 or -1 counts as 1 or -1 in an inverse
   cosine, and a call for the energy alone returns the energy there. Some shapes
   with atoms in line had no energy in one orientation and an energy in another,

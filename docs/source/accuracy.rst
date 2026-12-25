@@ -171,7 +171,10 @@ exactly in line with that point.
 exactly in line. ``nh3code1`` and ``nh3code2`` use the axis that has the same angle
 to the three N-H bonds. There is no single one where two hydrogens are in line with
 nitrogen, on the same side of it. For these surfaces, potlibc compares the limits
-from four sides:
+from four sides, and from 17 for ``nh3code1`` and ``nh3code2``. With one atom about
+14 bohr away, the energy of these two can differ in a few degrees around the line
+only. Of 1280 random straight shapes, one jump was still missed, by 1e-10 hartree.
+The rules are:
 
 - Where the energies differ by more than 1e-11 hartree, every call returns
   :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. The limits were up to 0.3 hartree

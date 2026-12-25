@@ -16,10 +16,10 @@ module dual2_mod
   real(c_double), parameter, private :: smallest_power_base = 1d-100
   real(c_double), parameter, private :: largest_power_base = 1d150
 
-  ! `line_met` tells that the source needed a plane, torsion or axis that atoms
-  ! in line do not have. `line_way` is the way off the line that stood in for it.
-  logical :: line_met = .false.
-  integer :: line_way = 0
+  ! `line_ways` is above 1 if the source needed a plane, torsion or axis that atoms
+  ! in line do not have. It is the number of ways off the line to compare, and
+  ! `line_way` is the one that stood in for the missing direction.
+  integer :: line_ways = 1, line_way = 0
   ! The sine of an angle from an inverse cosine loses digits close to a line. It
   ! has ten of them at this angle, in rad. Below it the next routines take the
   ! sine from the cross product, which keeps all.
@@ -1008,9 +1008,9 @@ contains
 
   ! Three atoms in line have no normal, and a torsion about them has no value.
   ! The next routines then give the limit for atoms that approach the line along
-  ! `way_off_line`. An adapter evaluates the source for each of four ways and
-  ! passes the results to `same_limit`. Ways 0 and 1 are opposite, as are 2 and 3,
-  ! so a step along any plane through the line is found.
+  ! `way_off_line`. An adapter evaluates the source for each of `line_ways` ways
+  ! and passes the results to `same_limit`. Ways 0 and 1 are opposite, as are 2 and
+  ! 3, so a step along any plane through the line is found.
   pure function way_off_line(atom) result(step)
     integer, intent(in) :: atom
     real(c_double) :: step(3)
@@ -1053,7 +1053,7 @@ contains
       normal = normal/sqrt(dot_product(normal, normal))
       return
     end if
-    line_met = .true.
+    line_ways = max(line_ways, 4)
     middle = way_off_line(atoms(2))
     n = cross_r(a, way_off_line(atoms(3))-middle) + &
       cross_r(way_off_line(atoms(1))-middle, b)
@@ -1106,7 +1106,7 @@ contains
     real(c_double) :: step(3)
     no_perpendicular_part = potlibc_in_line(bond%re, axis%re) /= 0_c_int
     if (.not. no_perpendicular_part) return
-    line_met = .true.
+    line_ways = max(line_ways, 4)
     step = way_off_line(atoms(2))-way_off_line(atoms(1))
     step = step-axis%re*dot_product(axis%re, step)/dot_product(axis%re, axis%re)
     part = constant_d(step/norm2(step))
@@ -1114,10 +1114,16 @@ contains
 
   ! Set `axis` to the direction with the same angle to all three bonds of the
   ! first atom in `x`, and return true, if two bonds have the same direction.
+  ! With another atom far away the energy can jump in a few degrees around the
+  ! line only. So these ways are at equal angles from the plane of the third bond.
+  ! It takes an odd number, because opposite ways give the same energy. The first
+  ! angle is not zero, because the two sides of that plane do too.
   logical function trisector_at_line(axis, x)
     type(dual2), intent(inout) :: axis(3)
     type(dual2), intent(in) :: x(12)
-    real(c_double) :: u(3, 3), turn(3, 3), length, n(3)
+    integer, parameter :: ways = 17
+    real(c_double), parameter :: pi = acos(-1.0_c_double)
+    real(c_double) :: u(3, 3), turn(3, 3), length, n(3), side(3)
     integer :: i, j, k
     trisector_at_line = .false.
     do i = 1, 3
@@ -1133,12 +1139,19 @@ contains
       if (dot_product(u(:, i), u(:, j)) < 0.0_c_double) cycle
       trisector_at_line = potlibc_in_line(u(:, i), u(:, j)) /= 0_c_int
       if (.not. trisector_at_line) cycle
-      line_met = .true.
+      line_ways = ways
       if (dot_product(u(:, i), u(:, k)) > 0.0_c_double .and. &
           potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) then
         n = cross_r(turn(:, j)-turn(:, i), turn(:, k)-turn(:, i))
       else
-        n = cross_r(turn(:, j)-turn(:, i), u(:, k)-u(:, i))
+        side = u(:, k)-u(:, i)*dot_product(u(:, i), u(:, k))
+        ! With all atoms in line every plane is the same.
+        if (potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) side = turn(:, j)-turn(:, i)
+        side = side/norm2(side)
+        associate (angle => (2*line_way+0.25_c_double)*pi/ways)
+          n = cross_r(cos(angle)*side+sin(angle)*cross_r(u(:, i), side), &
+            u(:, k)-u(:, i))
+        end associate
       end if
       axis = constant_d(n/norm2(n))
       return
@@ -1146,7 +1159,8 @@ contains
   end function
 
   ! Compare the results of two ways off the line, or of two signs of a torsion of
-  ! 180 degrees. The energy jumps if they differ. If only the derivatives differ, `value` keeps the energy.
+  ! 180 degrees. The energy jumps if they differ. If only the derivatives differ,
+  ! `value` keeps the energy.
   subroutine same_limit(value, other)
     type(dual2), intent(inout) :: value
     type(dual2), intent(in) :: other
