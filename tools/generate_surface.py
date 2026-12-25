@@ -692,6 +692,155 @@ def _smooth_dimer_orientation(text: str) -> str:
     return text
 
 
+# The spin-orbit fit depends on its angles through cosines and one sine only.
+# An inverse cosine has no derivative at a planar shape, so the angle variables
+# hold cosines. In the reactant frame, which does not use its first angle, that
+# slot holds the sine of the second one. A zero cross product leaves the
+# dihedral cosine at the value that the deposited code falls back to.
+_SOC_COSINES = {
+    "jcb3_xyz.f": (
+        (
+            """\
+      rt(4)=dacos(max(-1.0d0,min(1.0d0,rt(4))))
+      rt(5)=dacos(max(-1.0d0,min(1.0d0,rt(5))))
+""",
+            "",
+        ),
+        (
+            """\
+      rt(6)=dot_product(crop1,crop2)/dsqrt(dot_product(crop1,crop1))/
+     $dsqrt(dot_product(crop2,crop2))
+      
+      rt(6)=dacos(max(-1.0d0,min(1.0d0,rt(6))))
+
+      rt(6)=dacos(-1.d0)-rt(6) 
+""",
+            """\
+      rt(4)=dsqrt(dot_product(crop2,crop2))/rt(2)/rt(3)
+      rt(6)=-1.0d0
+      if(dot_product(crop1,crop1).gt.0.0d0.and.
+     $ dot_product(crop2,crop2).gt.0.0d0)then
+      rt(6)=-dot_product(crop1,crop2)/dsqrt(dot_product(crop1,crop1))/
+     $dsqrt(dot_product(crop2,crop2))
+      endif
+""",
+        ),
+        (
+            """\
+      r(4) = dacos( max(-1.0d0,min(1.0d0,costh1))) ! in radians
+      r(5) = dacos( max(-1.0d0,min(1.0d0,costh2))) ! in radians
+""",
+            """\
+      r(4) = costh1
+      r(5) = costh2
+""",
+        ),
+        ("      if (dabs(dcos(r(4))*dcos(r(5))).lt.1.0d-16)then\n",
+         "      if (.false.)then\n"),
+        ("        r(6) = 0.0d0\n", "        r(6) = 1.0d0\n"),
+        ("       r(6) = dacos( max(-1.0d0,min(1.0d0,costh3)))\n",
+         "       r(6) = costh3\n"),
+    ),
+    "soc-fh2o-nn.f": (
+        ("       call soc_react_ground(rcom,the2,phi,socrg)\n",
+         "       call soc_react_ground(rcom,the2,rint(4),phi,socrg)\n"),
+        (
+            """\
+      subroutine soc_react_ground(rcom,t2,phi,socrg)
+      use nnparam
+      implicit none
+      real*8 rcom,t2,phi,socrg,r1function
+""",
+            """\
+      subroutine soc_react_ground(rcom,t2,s2,phi,socrg)
+      use nnparam
+      implicit none
+      real*8 rcom,t2,s2,phi,socrg,r1function
+      real*8 ck(0:3),cl(0:3),sl(0:3)
+""",
+        ),
+        (
+            "      tr1basis=0.0d0\n",
+            """\
+      call soc_cosines(phi,ck)
+      call soc_cosines(t2,cl)
+      sl(0)=0.0d0
+      sl(1)=s2
+      sl(2)=2.0d0*t2*sl(1)
+      sl(3)=2.0d0*t2*sl(2)-sl(1)
+      tr1basis=0.0d0
+""",
+        ),
+        (
+            """\
+          tr1basis(j)=r1function(rcom,nrcom)*dcos(dble(k)*phi)*
+     $                dcos(dble(l)*t2)
+""",
+            "          tr1basis(j)=r1function(rcom,nrcom)*ck(k)*cl(l)\n",
+        ),
+        (
+            """\
+          tr1basis(j)=r1function(rcom,nrcom)*dcos(dble(k)*phi)*
+     $                 dsin(dble(l-3)*t2)
+""",
+            "          tr1basis(j)=r1function(rcom,nrcom)*ck(k)*sl(l-3)\n",
+        ),
+        (
+            "      real*8 rcom,t1,t2,phi,socpg,socps,p2function\n",
+            """\
+      real*8 rcom,t1,t2,phi,socpg,socps,p2function
+      real*8 ck(0:3),cl(0:3),cm(0:3)
+""",
+        ),
+        (
+            "      tp2basis=0.0d0\n",
+            """\
+      call soc_cosines(phi,ck)
+      call soc_cosines(t1,cl)
+      call soc_cosines(t2,cm)
+      tp2basis=0.0d0
+""",
+        ),
+        (
+            """\
+          tp2basis(j)=p2function(rcom,nrcom)*dcos(dble(k)*phi)*
+     $ dcos(dble(l)*t1)*dcos(dble(m)*t2)
+""",
+            "          tp2basis(j)=p2function(rcom,nrcom)*ck(k)*cl(l)*cm(m)\n",
+        ),
+        (
+            "      end subroutine soc_product_ground\n",
+            """\
+      end subroutine soc_product_ground
+
+      subroutine soc_cosines(c,multiple)
+      implicit none
+      real*8 c,multiple(0:3)
+      multiple(0)=1.0d0
+      multiple(1)=c
+      multiple(2)=2.0d0*c*c-1.0d0
+      multiple(3)=2.0d0*c*multiple(2)-c
+      return
+      end subroutine soc_cosines
+""",
+        ),
+    ),
+}
+
+
+def _smooth_spin_orbit_angles(text: str, name: str) -> str:
+    text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
+    # The network source, the third file of this surface, has no angles.
+    for pattern, replacement in _SOC_COSINES.get(name, ()):
+        pattern = re.sub(r"[ \t]+\n", "\n", pattern)
+        if text.count(pattern) != 1:
+            raise ValueError(
+                f"{name} has {text.count(pattern)} matches for {pattern!r}"
+            )
+        text = text.replace(pattern, replacement)
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["path"] in {
@@ -701,6 +850,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         "src/F2H2/f2h2sqsbde2001.f",
     }:
         original = _smooth_dimer_orientation(original)
+    if plan.record["id"] == "soc-fh2o-nn":
+        original = _smooth_spin_orbit_angles(original, plan.source.name)
     if plan.record["id"] == "n4pes-l-imls-g2-v1":
         package_path = plan.source.with_suffix(".tar")
         prepot_member = f"{package_path.stem}/prepot.f"
@@ -788,7 +939,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     )
     real_source = re.sub(
         r"(?i)minval\s*\(\s*rb\s*(?:\(\s*:\s*\))?\s*\)",
-        "min(min(rb(1),rb(2)),min(rb(3),rb(4)))",
+        "min(min(min(rb(1),rb(2)),min(rb(3),rb(4))),min(rb(5),rb(6)))",
         real_source,
     )
     real_source = re.sub(
@@ -851,8 +1002,13 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     if plan.record["id"] in {"pes-shell", "soc-fh2o-nn"}:
         for dependency in plan.record["source_dependencies"]:
             dependency_path = vendor / dependency["path"]
+            dependency_text = _source_text(dependency_path)
+            if plan.record["id"] == "soc-fh2o-nn":
+                dependency_text = _smooth_spin_orbit_angles(
+                    dependency_text, dependency_path.name
+                )
             dependencies.append(
-                _free_source(_source_text(dependency_path), dependency_path.suffix)
+                _free_source(dependency_text, dependency_path.suffix)
             )
     real_source = "\n".join(dependencies) + _free_source(
         real_source, plan.source.suffix, normalize_source=False
@@ -860,7 +1016,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     real_source = _suppress_formatted_output(real_source)
     real_source = re.sub(
         r"(?i)minval\s*\(\s*rb\s*(?:\(\s*:\s*\))?\s*\)",
-        "min(min(rb(1),rb(2)),min(rb(3),rb(4)))",
+        "min(min(min(rb(1),rb(2)),min(rb(3),rb(4))),min(rb(5),rb(6)))",
         real_source,
     )
     real_source = re.sub(
@@ -1096,6 +1252,9 @@ def _initialization_name(plan: SurfacePlan) -> str | None:
         return "prepot"
     if plan.record["id"] in {"h3pluskbnnd", "h3plusunod"}:
         return None
+    if plan.record["id"] == "soc-fh2o-nn":
+        # The network that this surface calls comes from a second source file.
+        return "pes_init"
     declarations = {
         item["name"].lower()
         for item in plan.record["declarations"]
@@ -1489,7 +1648,7 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   type(dual2) :: matrix(3,natoms),vg,socg,vgsoc
   matrix=transpose(coords)*{BOHR_TO_ANGSTROM}
   call zfh2o_soc_nn(matrix,vg,socg,vgsoc)
-  value=vg/{KCAL_PER_HARTREE}"""
+  value=vgsoc/{KCAL_PER_HARTREE}"""
     elif plan.strategy == "triatomic-function":
         body = f"""\
   type(dual2) :: r12,r13,r23
@@ -1925,42 +2084,33 @@ def _adapter(plan: SurfacePlan) -> str:
         else f"  if (natoms.ne.{fixed_atoms}) then"
     )
     metadata = plan.record.get("atomic_metadata", {"kind": "unknown"})
-    fixed_numbers = (
-        metadata.get("numbers")
-        if metadata.get("kind") == "fixed" and isinstance(metadata.get("numbers"), list)
-        else None
-    )
-    variable_number = (
-        int(metadata["number"])
-        if metadata.get("kind") == "homonuclear-variable" and "number" in metadata
-        else None
-    )
-    if fixed_numbers is not None and len(fixed_numbers) == fixed_atoms and fixed_atoms > 0:
+    numbers: list[int] = []
+    if metadata["kind"] in {"fixed", "pseudo-atoms"}:
+        if len(metadata["numbers"]) == fixed_atoms:
+            numbers = metadata["numbers"]
+    elif metadata["kind"] == "repeating-variable":
+        numbers = metadata["numbers"]
+    elif metadata["kind"] == "homonuclear-variable":
+        numbers = [metadata["number"]]
+    if numbers and fixed_atoms:
         atom_metadata = "\n".join(
             f"  atomic_numbers({index})={number}"
-            for index, number in enumerate(fixed_numbers, 1)
+            for index, number in enumerate(numbers, 1)
         )
-    elif variable_number is not None:
+    elif len(numbers) == 1:
         atom_metadata = f"""\
   do index=1,natoms
-    atomic_numbers(index)={variable_number}
+    atomic_numbers(index)={numbers[0]}
   end do"""
-    elif plan.record["id"] in {"vbo-beta1", "vbo2-beta1"}:
-        atom_metadata = """\
+    elif numbers:
+        cases = "\n".join(
+            f"    case ({index})\n      atomic_numbers(index)={number}"
+            for index, number in enumerate(numbers)
+        )
+        atom_metadata = f"""\
   do index=1,natoms
-    atomic_numbers(index)=13
-  end do
-"""
-    elif plan.record["id"] == "sioh":
-        atom_metadata = """\
-  do index=1,natoms
-    select case (mod(index-1,3))
-    case (0)
-      atomic_numbers(index)=14
-    case (1)
-      atomic_numbers(index)=8
-    case (2)
-      atomic_numbers(index)=1
+    select case (mod(index-1,{len(numbers)}))
+{cases}
     end select
   end do"""
     else:
@@ -2120,6 +2270,39 @@ end subroutine potlibc_generated_restore
 {_energy_bridge(plan)}"""
 
 
+def _pseudo_atom_table(plan: SurfacePlan) -> str:
+    """Give the C table that marks the atoms that are not one element."""
+    metadata = plan.record.get("atomic_metadata", {})
+    if metadata.get("kind") != "pseudo-atoms":
+        return ""
+    rows = []
+    for index, atom in enumerate(metadata["atoms"]):
+        if atom["kind"] == "element":
+            continue
+        mass = "NAN" if atom["mass"] is None else repr(float(atom["mass"]))
+        source = atom["mass_source"].upper().replace(" ", "_")
+        rows.append(
+            f"""\
+    [{index}] = {{
+        .label = "{atom['label']}",
+        .description = "{atom['description']}",
+        .kind = POTLIBC_ATOM_{atom['kind'].upper()},
+        .mass = {mass},
+        .mass_source = POTLIBC_MASS_{source},
+        .mass_reference = "{atom['reference']}",
+    }},
+"""
+        )
+    return f"""\
+#include <math.h>
+#include "potlibc.h"
+
+extern const potlibc_atom potlib_plugin_pseudo_atoms[];
+const potlibc_atom potlib_plugin_pseudo_atoms[{len(metadata['atoms'])}] = {{
+{''.join(rows)}}};
+"""
+
+
 def generate(
     vendor: Path,
     surface_id: str,
@@ -2213,7 +2396,8 @@ __attribute__((destructor)) static void close_data(void)
             )
         else:
             output_data_c.write_text(
-                "/* No embedded binary data for this surface. */\n",
+                _pseudo_atom_table(plan)
+                or "/* No embedded data for this surface. */\n",
                 encoding="utf-8",
             )
             output_data_bin.write_bytes(b"")

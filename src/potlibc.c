@@ -32,6 +32,8 @@
  *       const double *direction, double *jet[order][count][3 * atom_count],
  *       int64_t *operations, double *scale);
  * Metadata returns zero on success and nonzero when atom_count is invalid.
+ * Optional: const potlibc_atom potlib_plugin_pseudo_atoms[atom_count]; the
+ * entries of atoms that are elements have no label.
  */
 typedef void (*initialize_fn)(void);
 typedef int (*atom_count_fn)(void);
@@ -48,6 +50,8 @@ struct potlibc_handle {
     int image_fd;
     char *surface_id;
     int *atomic_numbers;
+    const potlibc_atom *pseudo_atoms;
+    char *atom_ordering;
     double *reference_geometry;
     size_t atom_count;
     uint32_t capabilities;
@@ -70,6 +74,69 @@ static bool valid_id(const char *id)
         }
     }
     return true;
+}
+
+static const char *element_symbol(int atomic_number)
+{
+    static const char *const symbols[] = {
+        "", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg",
+        "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr",
+        "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr",
+        "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd",
+        "In", "Sn", "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+        "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf",
+        "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi", "Po",
+        "At", "Rn"
+    };
+    const int count = (int)(sizeof(symbols) / sizeof(symbols[0]));
+    return atomic_number > 0 && atomic_number < count ? symbols[atomic_number]
+                                                      : NULL;
+}
+
+static const potlibc_atom *pseudo_atom(const potlibc_handle *handle,
+                                       size_t index)
+{
+    if (handle->pseudo_atoms == NULL ||
+        handle->pseudo_atoms[index].label == NULL) {
+        return NULL;
+    }
+    return &handle->pseudo_atoms[index];
+}
+
+static char *describe_ordering(const potlibc_handle *handle)
+{
+    char *text = NULL;
+    size_t length = 0;
+    FILE *stream;
+    if (handle->pseudo_atoms == NULL) {
+        return strdup("POTLIB developer order (atomic numbers array)");
+    }
+    stream = open_memstream(&text, &length);
+    if (stream == NULL) {
+        return NULL;
+    }
+    fputs("POTLIB developer order: ", stream);
+    for (size_t i = 0; i < handle->atom_count; ++i) {
+        const potlibc_atom *pseudo = pseudo_atom(handle, i);
+        const char *separator = i == 0 ? "" : ", ";
+        if (pseudo == NULL) {
+            const char *symbol = element_symbol(handle->atomic_numbers[i]);
+            fprintf(stream, "%s%s", separator, symbol == NULL ? "?" : symbol);
+        } else if (pseudo->mass_source == POTLIBC_MASS_NOT_STATED) {
+            fprintf(stream, "%s%s (pseudo-atom: %s, mass not stated)",
+                    separator, pseudo->label, pseudo->description);
+        } else {
+            fprintf(stream, "%s%s (pseudo-atom: %s, mass %g u%s)", separator,
+                    pseudo->label, pseudo->description, pseudo->mass,
+                    pseudo->mass_source == POTLIBC_MASS_INFERRED ? ", inferred"
+                                                                 : "");
+        }
+    }
+    if (fclose(stream) != 0) {
+        free(text);
+        return NULL;
+    }
+    return text;
 }
 
 static bool finite_values(size_t n, const double *values)
@@ -277,6 +344,13 @@ static potlibc_status create_handle(const char *surface_id,
                    ? POTLIBC_ERROR_INVALID_ATOM_COUNT
                    : POTLIBC_ERROR_PLUGIN_ABI;
     }
+    handle->pseudo_atoms = (const potlibc_atom *)dlsym(
+        handle->image, "potlib_plugin_pseudo_atoms");
+    handle->atom_ordering = describe_ordering(handle);
+    if (handle->atom_ordering == NULL) {
+        potlibc_destroy(handle);
+        return POTLIBC_ERROR_ALLOCATION;
+    }
     if (derivatives < 0) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_PLUGIN_ABI;
@@ -320,6 +394,7 @@ void potlibc_destroy(potlibc_handle *handle)
         }
         free(handle->reference_geometry);
         free(handle->atomic_numbers);
+        free(handle->atom_ordering);
         free(handle->surface_id);
         free(handle);
     }
@@ -335,11 +410,43 @@ potlibc_status potlibc_get_metadata(const potlibc_handle *handle,
     metadata->atom_count = handle->atom_count;
     metadata->atomic_numbers = handle->atomic_numbers;
     metadata->reference_geometry = handle->reference_geometry;
-    metadata->atom_ordering = "POTLIB developer order (atomic numbers array)";
+    metadata->atom_ordering = handle->atom_ordering;
     metadata->length_unit = "bohr";
     metadata->energy_unit = "hartree";
     metadata->force_unit = "hartree/bohr";
     metadata->capabilities = handle->capabilities;
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_get_atom(const potlibc_handle *handle, size_t index,
+                                potlibc_atom *atom)
+{
+    const potlibc_atom *pseudo;
+    const char *symbol;
+    if (handle == NULL || atom == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    if (index >= handle->atom_count) {
+        return POTLIBC_ERROR_ATOM_INDEX;
+    }
+    pseudo = pseudo_atom(handle, index);
+    if (pseudo != NULL) {
+        *atom = *pseudo;
+        return POTLIBC_SUCCESS;
+    }
+    symbol = element_symbol(handle->atomic_numbers[index]);
+    if (symbol == NULL) {
+        return POTLIBC_ERROR_UNSUPPORTED;
+    }
+    *atom = (potlibc_atom){
+        .label = symbol,
+        .description = "",
+        .atomic_number = handle->atomic_numbers[index],
+        .kind = POTLIBC_ATOM_ELEMENT,
+        .mass = NAN,
+        .mass_source = POTLIBC_MASS_ELEMENT,
+        .mass_reference = "",
+    };
     return POTLIBC_SUCCESS;
 }
 
@@ -481,7 +588,8 @@ const char *potlibc_status_string(potlibc_status status)
         "non-finite result", "operation unsupported by surface",
         "atom count required for variable-size surface",
         "atom count is only valid for variable-size surfaces",
-        "invalid atom count", "jet order outside 1..3"
+        "invalid atom count", "jet order outside 1..3",
+        "atom index outside the surface"
     };
     size_t index = (size_t)status;
     return index < sizeof(messages) / sizeof(messages[0])

@@ -30,6 +30,16 @@ Types
    :project: potlibc
    :members:
 
+.. doxygenenum:: potlibc_atom_kind
+   :project: potlibc
+
+.. doxygenenum:: potlibc_mass_source
+   :project: potlibc
+
+.. doxygenstruct:: potlibc_atom
+   :project: potlibc
+   :members:
+
 Functions
 ---------
 
@@ -43,6 +53,9 @@ Functions
    :project: potlibc
 
 .. doxygenfunction:: potlibc_get_metadata
+   :project: potlibc
+
+.. doxygenfunction:: potlibc_get_atom
    :project: potlibc
 
 .. doxygenfunction:: potlibc_evaluate

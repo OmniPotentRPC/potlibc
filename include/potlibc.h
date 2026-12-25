@@ -76,7 +76,9 @@ typedef enum potlibc_status {
     /** The requested atom count is not valid for the surface. */
     POTLIBC_ERROR_INVALID_ATOM_COUNT,
     /** The requested jet order is outside 1..POTLIBC_JET_MAX_ORDER. */
-    POTLIBC_ERROR_JET_ORDER
+    POTLIBC_ERROR_JET_ORDER,
+    /** The atom index is not less than the atom count of the surface. */
+    POTLIBC_ERROR_ATOM_INDEX
 } potlibc_status;
 
 /** Surface capability bits reported by potlibc_metadata.capabilities. */
@@ -122,11 +124,17 @@ typedef struct potlibc_metadata {
     const char *surface_id;
     /** Number of atoms expected in each geometry. */
     size_t atom_count;
-    /** Atomic numbers in the deposited atom ordering; length atom_count. */
+    /**
+     * Atomic numbers in the deposited atom ordering; length atom_count.
+     *
+     * Zero marks a pseudo-atom, which is not one element.
+     * potlibc_get_atom() gives its label, kind and mass.
+     */
     const int *atomic_numbers;
     /** Cartesian reference geometry; length 3 * atom_count. */
     const double *reference_geometry;
-    /** Human-readable description of the deposited atom ordering. */
+    /** Human-readable description of the deposited atom ordering. It names
+     *  each pseudo-atom. */
     const char *atom_ordering;
     /** Coordinate unit, currently "bohr". */
     const char *length_unit;
@@ -137,6 +145,50 @@ typedef struct potlibc_metadata {
     /** Bitwise OR of POTLIBC_CAP_* values. */
     uint32_t capabilities;
 } potlibc_metadata;
+
+/** What one atom of a surface stands for. */
+typedef enum potlibc_atom_kind {
+    /** An element, given by its atomic number. */
+    POTLIBC_ATOM_ELEMENT = 0,
+    /** A pseudo-atom: a group of atoms merged into one mass point. */
+    POTLIBC_ATOM_GROUP,
+    /** A pseudo-atom: a model atom that stands for no particular element. */
+    POTLIBC_ATOM_MODEL
+} potlibc_atom_kind;
+
+/** Where potlibc_atom.mass comes from. */
+typedef enum potlibc_mass_source {
+    /** The atom is an element. The caller chooses the isotope, and mass is NaN. */
+    POTLIBC_MASS_ELEMENT = 0,
+    /** The publication of the surface states the mass. */
+    POTLIBC_MASS_STATED,
+    /** The mass is that of the published surfaces of the same family. */
+    POTLIBC_MASS_INFERRED,
+    /** No source states the mass, and mass is NaN. */
+    POTLIBC_MASS_NOT_STATED
+} potlibc_mass_source;
+
+/**
+ * One atom of a surface, as potlibc_get_atom() describes it.
+ *
+ * String pointers remain valid until the associated handle is destroyed.
+ */
+typedef struct potlibc_atom {
+    /** Element symbol, or the letter of a pseudo-atom followed by a star. */
+    const char *label;
+    /** What a pseudo-atom stands for; empty for an element. */
+    const char *description;
+    /** Atomic number; zero for a pseudo-atom and only for a pseudo-atom. */
+    int atomic_number;
+    /** Element, merged group or model atom. */
+    potlibc_atom_kind kind;
+    /** Mass of a pseudo-atom in unified atomic mass units, or NaN. */
+    double mass;
+    /** Where the mass comes from, or why there is none. */
+    potlibc_mass_source mass_source;
+    /** Publication that gives the mass; empty when there is none. */
+    const char *mass_reference;
+} potlibc_atom;
 
 /**
  * Create an isolated handle for a fixed-size surface.
@@ -185,6 +237,23 @@ POTLIBC_API void potlibc_destroy(potlibc_handle *handle);
  */
 POTLIBC_API potlibc_status potlibc_get_metadata(
     const potlibc_handle *handle, potlibc_metadata *metadata);
+
+/**
+ * Describe one atom of a surface.
+ *
+ * @param handle Live surface handle.
+ * @param index Position of the atom in the deposited ordering, from zero.
+ * @param atom Receives the description.
+ * @return POTLIBC_SUCCESS, POTLIBC_ERROR_NULL_POINTER,
+ * POTLIBC_ERROR_ATOM_INDEX, or POTLIBC_ERROR_UNSUPPORTED when the catalog does
+ * not know the element.
+ *
+ * Some surfaces replace a group of atoms by one mass point, or use model
+ * atoms. Their kind is not POTLIBC_ATOM_ELEMENT and their atomic number is
+ * zero.
+ */
+POTLIBC_API potlibc_status potlibc_get_atom(
+    const potlibc_handle *handle, size_t index, potlibc_atom *atom);
 
 /**
  * Evaluate a batch of geometries.

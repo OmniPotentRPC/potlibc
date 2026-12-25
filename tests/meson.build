@@ -167,6 +167,20 @@ test(
   env: test_env,
 )
 
+test(
+  'atom kinds and pseudo-atoms',
+  python,
+  args: [files('test_atom_kinds.py')],
+  env: test_env,
+)
+
+test(
+  'FH2O surfaces',
+  python,
+  args: [files('test_fh2o.py')],
+  env: test_env,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

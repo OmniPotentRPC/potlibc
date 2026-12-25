@@ -14,9 +14,37 @@ All notable changes to potlibc are documented here. The format follows
   author, license and repository, and cites the PotLib 2023 deposit.
   `RELEASING.md` lists their version strings and release dates with the
   other release versions.
+- `potlibc_get_atom()` describes one atom of a surface: a label, the atomic
+  number, whether it is an element, a merged group of atoms or a model atom, and
+  the mass of a pseudo-atom with its publication. `potlibc_metadata` keeps its
+  layout, so compiled callers still work.
 
 ### Fixed
 
+- Every surface now publishes a real atomic number or marks the atom as a
+  pseudo-atom, apart from `nich4`, `niheam5`, `niheam6` and `niheam7`, which
+  still publish 0. Before, 91 surfaces published 0 without a reason.
+  - The 59 aluminium cluster surfaces publish 13 for each atom.
+  - Seven deposits without a header publish the order that their readme, test
+    geometry or sketch gives: H H F O for `fh2o-pipnn` and `soc-fh2o-nn`,
+    H O O O for `ho3-pes`, H H H O O for `h3o2-pipnn`, H H H Cl for `pes-h3cl`,
+    C H H H C H H H H for `c2h7pot5` and H H H C N H O C C H H H for
+    `pes-shell`.
+  - The 21 `chc*`, `mch-*`, `mxh-*` and `yrh-der` surfaces have atoms that are
+    not one element. These keep the atomic number 0, and `potlibc_get_atom()`,
+    the atom-order text and `data/surfaces.json` mark each one. The mass is 15 u
+    for the two groups of `chc*`, which is inferred for `chc`, `chc5m0`,
+    `chc6m0` and `chc7m10`. No source states the masses of the `mch-*` surfaces.
+  - `data/surfaces.json` lists the elements of `vbo-beta1`, `vbo2-beta1` and
+    `sioh`, which the library already published.
+- `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
+  loading the weights. It now also returns the spin-orbit corrected energy that
+  its readme describes, where it had asked for the uncorrected one, and it has
+  finite derivatives at planar shapes.
+- `fh2o-pipnn` compares all six distances with the range of its fit. It had left
+  out H2-O and F-O, so with the first hydrogen far away it returned the constant
+  energy for shapes outside the fit, and exchanging the two hydrogens changed
+  the energy.
 - `h3bkmp` and `h3bkmp3` Hessian-vector products now agree with a central
   difference of the force at the symmetric collinear H3 saddle. The London
   term had squared the absolute value of an exchange gap. That gap is zero

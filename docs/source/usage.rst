@@ -22,6 +22,29 @@ This complete example evaluates one six-atom geometry:
 required. For a batch of ``count`` geometries, flatten coordinates and forces
 as ``[count][atom_count][3]`` and provide ``count`` energy values.
 
+Elements and pseudo-atoms
+-------------------------
+
+:c:member:`potlibc_metadata.atomic_numbers` gives the element of each atom in
+the order that the surface expects. In 21 surfaces (``chc*``, ``mch-*``,
+``mxh-*`` and ``yrh-der``) some atoms are not one element. Their atomic number
+is zero, and :c:func:`potlibc_get_atom` says what they are:
+
+.. code-block:: c
+
+   potlibc_atom atom;
+   if (potlibc_get_atom(surface, 0, &atom) == POTLIBC_SUCCESS &&
+       atom.kind != POTLIBC_ATOM_ELEMENT) {
+       printf("%s is a %s\n", atom.label, atom.description);
+   }
+
+A pseudo-atom is either a group of atoms merged into one mass point or a model
+atom that stands for no particular element. Its label ends with a star, because
+the source letters ``C`` and ``Y`` would otherwise read as carbon and yttrium.
+Check :c:member:`potlibc_atom.mass_source` before you use the mass:
+:c:member:`potlibc_atom.mass` is NaN when no source states one, and for an
+element, where the caller chooses the isotope.
+
 Hessian-vector products
 -----------------------
 
