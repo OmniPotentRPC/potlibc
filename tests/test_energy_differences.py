@@ -6,7 +6,8 @@
 The energy, its derivative and the product all come from one dual number, so a
 conversion that drops the derivative leaves them in agreement with each other.
 The geometries are the ones where a deposited source converts a value, leaves
-its arrays, or fails because its atoms are on a line.
+its arrays, uses a value before it sets it, takes a shortcut that skips a
+derivative, or fails because its atoms are on a line.
 """
 
 from __future__ import annotations
@@ -92,6 +93,35 @@ H3CL = [
 ]
 
 
+def stretched_methane(*lengths: float) -> list[float]:
+    """Place H H H H C H: an H atom and tetrahedral C-H bonds of these lengths."""
+    corners = ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))
+    first, second, third, fourth = (
+        [length * sign / math.sqrt(3.0) for sign in corner]
+        for length, corner in zip(lengths, corners)
+    )
+    return [6.0, 1.0, 0.5, *first, *second, *third, 0.0, 0.0, 0.0, *fourth]
+
+
+# Mean C-H distances from 3.019 to 3.119 bohr, where one quintic ends the switch
+# of the methane angle.
+CH5_SWITCH = [
+    (stretched_methane(3.04, 3.04, 3.04, 3.04), None),
+    (stretched_methane(3.08, 3.08, 3.08, 3.08), None),
+    (stretched_methane(2.6, 3.0, 3.2, 3.44), None),
+]
+# Atoms O H H with equal O-H distances. oh2m3n has no single slope on the line,
+# with the oxygen halfway between the hydrogens.
+EQUAL_BONDS = [
+    (triangle(1.9, 2.8, 1.9), None),
+    (triangle(2.4, 3.1, 2.4), None),
+]
+EQUAL_BONDS_ON_A_LINE = [
+    (on_a_line(0.0, 2.1, -2.1), None),
+    (on_a_line(0.0, 1.8, -1.8), None),
+]
+
+
 # Geometries in bohr, each with the energy of the deposited Fortran in hartree
 # where one is known.
 CASES = {
@@ -109,6 +139,12 @@ CASES = {
     "clh2gq": CLH2,
     "clh2gqq": CLH2,
     "pes-h3cl": H3CL,
+    "ch5j1": CH5_SWITCH,
+    "ch5j2": CH5_SWITCH,
+    "oh2m3a": EQUAL_BONDS + EQUAL_BONDS_ON_A_LINE,
+    "oh2m3a2001": EQUAL_BONDS + EQUAL_BONDS_ON_A_LINE,
+    "oh2m3n": EQUAL_BONDS,
+    "oh2m3n2001": EQUAL_BONDS,
 }
 # pes-h3cl joins energies that are tabulated to eight decimals with splines, so
 # its third derivatives jump.

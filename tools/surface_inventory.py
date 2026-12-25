@@ -76,9 +76,27 @@ _ETHANE_NOTE = (
     "kcal/mol. The difference comes from the published code: potlibc returns "
     "its values unchanged."
 )
+_ANGLE_SWITCH_NOTE = (
+    "The energies and forces differ from those of the deposited file when the "
+    "mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from "
+    "carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 "
+    "degrees there. The deposit computes the coefficients of that switch from F "
+    "and sets F to PI/2 three lines later. Its energy then depends on what was in "
+    "memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when "
+    "gfortran compiles it. potlibc sets F first, and the energy and the forces "
+    "are smooth."
+)
+_CENTERED_OXYGEN_NOTE = (
+    "The surface has a cusp where oxygen is halfway between the two hydrogens "
+    "on the H-O-H line. The force on oxygen changes sign there without passing "
+    "through zero, with 0.12 hartree/bohr on either side for O-H distances of "
+    "2.1 bohr. oh2m3a removes the cusp with one more parameter."
+)
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
+    "CH5/ch5j1.f": _ANGLE_SWITCH_NOTE,
+    "CH5/ch5j2.f": _ANGLE_SWITCH_NOTE,
     "CH5/ch5jg2008.f": (
         "The energies and forces differ from those of the deposited file. Its "
         "reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of "
@@ -96,6 +114,8 @@ SURFACE_NOTES = {
         "lower by the H2 well depth, 109.489 kcal/mol, except where both bonds "
         "are longer than 2.2 Angstrom. The forces are the same."
     ),
+    "OH2/oh2m3n.f": _CENTERED_OXYGEN_NOTE,
+    "OH2/oh2m3n2001.f": _CENTERED_OXYGEN_NOTE,
     "OH2/oh2sl.f": (
         "When H-H is longer than 37.8 bohr, the deposit cuts the energy to "
         "eight decimals. That energy has no derivative, so potlibc returns it "

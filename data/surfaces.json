@@ -21493,7 +21493,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "T. Joseph, R. Steckler, and D. G. Truhlar J. Chem. Phys. Vol. 87, p. 7036, 1987",
-        "dois": []
+        "dois": [],
+        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth."
       },
       "atom_count": {
         "kind": "fixed",
@@ -21734,7 +21735,8 @@
         "formula": "CH5",
         "coordinates": "",
         "reference": "T. Joseph, R. Steckler, and D. G. Truhlar J. Chem. Phys. Vol. 87, p. 7036, 1987",
-        "dois": []
+        "dois": [],
+        "note": "The energies and forces differ from those of the deposited file when the mean distance of the four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and 3.119 bohr. The methane angle goes over to 90 degrees there. The deposit computes the coefficients of that switch from F and sets F to PI/2 three lines later. Its energy then depends on what was in memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when gfortran compiles it. potlibc sets F first, and the energy and the forces are smooth."
       },
       "atom_count": {
         "kind": "fixed",
@@ -49801,7 +49803,8 @@
         "formula": "OH2",
         "coordinates": "",
         "reference": "unpublished; T. Joseph, D. G. Truhlar, and B. C. Garrett J. Chem. Phys. 88, 6982-6990 (1988).",
-        "dois": []
+        "dois": [],
+        "note": "The surface has a cusp where oxygen is halfway between the two hydrogens on the H-O-H line. The force on oxygen changes sign there without passing through zero, with 0.12 hartree/bohr on either side for O-H distances of 2.1 bohr. oh2m3a removes the cusp with one more parameter."
       },
       "atom_count": {
         "kind": "fixed",
@@ -49925,7 +49928,8 @@
         "formula": "OH2 A'' surface",
         "coordinates": "",
         "reference": "unpublished; T. Joseph, D. G. Truhlar, and B. C. Garrett J. Chem. Phys. 88, 6982-6990 (1988).",
-        "dois": []
+        "dois": [],
+        "note": "The surface has a cusp where oxygen is halfway between the two hydrogens on the H-O-H line. The force on oxygen changes sign there without passing through zero, with 0.12 hartree/bohr on either side for O-H distances of 2.1 bohr. oh2m3a removes the cusp with one more parameter."
       },
       "atom_count": {
         "kind": "fixed",
