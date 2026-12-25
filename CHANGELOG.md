@@ -25,6 +25,16 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_get_reference_geometry()` gives the reference geometry of a surface
   with its description and its place in the deposit, or says that there is none.
   `data/surfaces.json` holds the same charges, spins and geometries.
+- The catalog and the accuracy guide say where equal atoms have different roles,
+  so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
+  `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
+  `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- A test compares every surface with energies of the original Fortran, compiled
+  outside potlibc.
+- The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
+  their Morse term between carbon and fluorine or oxygen uses the C-H length, and
+  why potlibc keeps it. Those of the first two name the paper with the published
+  saddle points, which their headers do not cite.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
@@ -38,6 +48,12 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `ch4f-so` uses its own parameters. It had read `CONST-noso` from
+  `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
+  millihartree away.
+- `h3dmbev` computes its damping factors before the first evaluation, and now
+  returns the same energies as `h3dmbe`. They had been 0.016 to 0.03 hartree too
+  high.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
@@ -228,17 +244,56 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
-- Hessian-vector products of flat and straight molecules equal the differences of
-  the forces. The square of a distance or an angle that is zero at such a shape
-  had lost its curvature.
-  - `phsch3-*` and `phsh-aprp` at a flat ring were off by up to 0.07
-    hartree/bohr^2. `phsh-aprp` also lost the turn of the S-H bond in some
-    orientations of the flat molecule.
-  - `nh3cn` and `ch4cn-2016` at a straight H-C-N were off by up to 0.13
-    hartree/bohr^2. Their bend now rests at 180 degrees, where the source has
-    3.1415926 rad. This changes energies and forces by a few 1e-9 at most.
-  - `c2h7` and `c2h7pot5` at a flat CH2 group. The forces of these surfaces jump
-    there, and the product is now the mean of both sides.
+- `ch4o98` and `ch4o95-2001` return the same energy for every order of the
+  methane hydrogens. The deposited code depends on the handedness of that order
+  and gives two energies, 3.57 kcal/mol apart near the saddle point of CH4 + O.
+  The surfaces now use the handedness test of `ch4o98-2001`. The result differs
+  from the deposited code for left-handed orders, and where carbon has passed
+  through the plane of three hydrogens.
+- `ch4f-so` and `ch4f-noso` return the same energy for every order of the
+  methane hydrogens. The deposited code gives two energies, up to 0.12 kcal/mol
+  apart on the product side of CH4 + F. The surfaces now use the handedness test
+  of `ch4o98-2001`. The result differs from the deposited code for left-handed
+  orders, and where carbon has passed through the plane of three hydrogens.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno` and `h3plusunod` return the ground
+  state of H3+, the lowest eigenvalue of the 3x3 diabatic matrix that the
+  deposited files give. They had returned the first diagonal element, whose
+  energy changed when the third hydrogen was exchanged with another one. Forces
+  and Hessian-vector products follow. The two KBNN surfaces return
+  `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
+  bohr, where two states meet and the energy has no gradient.
+- `nich4` gives the same energy, to 0.002 kcal/mol at the geometries of the
+  deposit, for every order of the four hydrogens. Its bend term took three
+  points by atom number, which is the wrong hand in about half of the
+  combinations it averages, and the energy of the authors' along-surface saddle
+  point changed by up to 0.83 kcal/mol. Both saddle points and both wells of
+  CH3 + H keep their published energies. Intact CH4 does not: its energy falls
+  by 0.011 kcal/mol far from the metal and by 0.037 adsorbed, and the largest
+  force at the authors' free CH4 rises from 2e-6 to 6.9e-4 hartree/bohr. The
+  result now differs from the deposited code.
+- 51 surfaces of methane, ammonia, silane, germane and ethane reactions refuse
+  the forces and Hessian-vector products where a bend angle is exactly 180
+  degrees and the energy has a kink. The call returns
+  `POTLIBC_ERROR_NONFINITE_RESULT`, whose message now says that no finite energy
+  or derivative exists at the geometry. Before, it returned a force of one side,
+  or products of up to 2e6, or an error, depending on the orientation. A call
+  without forces returns the energy. The angles are H-X-H, and O-H-H, H-O-H,
+  H-C-C and similar ones where the surface has a bend for them. `c2h7` and
+  `c2h7pot5` have the same kink where a carbon lies in the plane of the other
+  carbon and two of its hydrogens, as with a straight H-H-C. Shapes 1e-7 rad
+  away from a kink are not affected.
+- `nich4` returns the energy with two or more hydrogens at z = 0. Before, it
+  often returned an error there. It also returns the forces, unless the energy
+  has a kink at the shape.
+- `ch4cn-2016` and `nh3cn` return the right Hessian-vector products for a
+  straight H-C-N. The bend curvature was off by up to 0.01. `nh3cn` now takes
+  180 degrees as the rest angle of H-C-N, where its source rounds pi to
+  3.1415926. This changes its energies by up to about 1e-8 hartree.
+- Hessian-vector products of `phsch3-*` and `phsh-aprp` at a flat ring equal the
+  differences of the forces. They were off by up to 0.07 hartree/bohr^2, because
+  the square of a distance that is zero at such a shape had lost its curvature.
+  `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
+  molecule.
 
 ## [0.2.2] - 2026-11-22
 

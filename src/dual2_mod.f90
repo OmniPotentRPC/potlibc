@@ -2,7 +2,8 @@
 ! SPDX-License-Identifier: BSD-3-Clause
 ! Two-direction forward-mode arithmetic with the mixed epsilon_a*epsilon_b term.
 module dual2_mod
-  use iso_c_binding, only: c_double
+  use iso_c_binding, only: c_double, c_int
+  use ieee_arithmetic, only: ieee_quiet_nan, ieee_value
   implicit none
 
   type :: dual2
@@ -86,6 +87,29 @@ module dual2_mod
   end interface
   interface acos
     module procedure acos_d
+  end interface
+  interface angle_at_kink
+    module procedure angle_at_kink_ddddd, angle_at_kink_dddrr, &
+      angle_at_kink_ddrrr, angle_at_kink_drdrr, angle_at_kink_drrrr
+  end interface
+  interface slope_at_kink
+    module procedure slope_at_kink_dddddd, slope_at_kink_ddddrr
+  end interface
+  interface straight_bend
+    module procedure straight_bend_ddrr
+  end interface
+  interface tilt_at_kink
+    module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
+  end interface
+  interface
+    pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
+      import c_double, c_int
+      real(c_double), value :: cosine, rest, factor
+    end function
+    pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
+      import c_double, c_int
+      real(c_double), value :: cosine, rest, factor
+    end function
   end interface
   interface asin
     module procedure asin_d
@@ -635,37 +659,6 @@ contains
     end if
   end function
 
-  ! The square of the angle between two vectors. It is smooth where they are
-  ! parallel, which the angle is not. The square of the sine comes from the cross
-  ! product, because one minus the squared cosine has no digits left there.
-  function angle_squared(left, right) result(z)
-    type(dual2), intent(in) :: left(3), right(3)
-    type(dual2) :: z
-    type(dual2) :: normal(3), cosine, sine_squared, term
-    integer :: order
-    normal(1) = left(2)*right(3) - left(3)*right(2)
-    normal(2) = left(3)*right(1) - left(1)*right(3)
-    normal(3) = left(1)*right(2) - left(2)*right(1)
-    cosine = left(1)*right(1) + left(2)*right(2) + left(3)*right(3)
-    sine_squared = (normal(1)**2 + normal(2)**2 + normal(3)**2) / &
-      ((left(1)**2 + left(2)**2 + left(3)**2) * &
-       (right(1)**2 + right(2)**2 + right(3)**2))
-    if (cosine%re > 0.0_c_double .and. sine_squared%re < 1.0e-2_c_double) then
-      ! The series of asin(s)**2 in s**2.
-      term = sine_squared
-      z = term
-      do order = 1, 9
-        term = term*sine_squared*(2.0_c_double*real(order,c_double)**2 / &
-          (real(order+1,c_double)*real(2*order+1,c_double)))
-        z = z + term
-      end do
-    else
-      cosine = cosine/sqrt_d((left(1)**2 + left(2)**2 + left(3)**2) * &
-                             (right(1)**2 + right(2)**2 + right(3)**2))
-      z = atan2(sqrt_d(sine_squared), cosine)**2
-    end if
-  end function
-
   elemental function sin_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
@@ -727,6 +720,158 @@ contains
     z = unary_d(x, acos(x%re), -1.0_c_double/den, -x%re/den**3)
     z%a = -x%a/den
     z%b = -x%b/den
+  end function
+
+  ! The angle of a cosine in a bend term with the slope f*g*h*(angle-rest).
+  ! With the atoms in line it has no derivative, see src/kink.c.
+  elemental function angle_at_kink_ddddd(cosine, rest, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine, rest, f, g, h
+    type(dual2) :: z
+    z = angle_or_kink(cosine, rest%re, f%re*g%re*h%re)
+  end function
+
+  elemental function angle_at_kink_dddrr(cosine, rest, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine, rest, f
+    real(c_double), intent(in) :: g, h
+    type(dual2) :: z
+    z = angle_or_kink(cosine, rest%re, f%re*g*h)
+  end function
+
+  elemental function angle_at_kink_ddrrr(cosine, rest, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine, rest
+    real(c_double), intent(in) :: f, g, h
+    type(dual2) :: z
+    z = angle_or_kink(cosine, rest%re, f*g*h)
+  end function
+
+  elemental function angle_at_kink_drdrr(cosine, rest, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine, f
+    real(c_double), intent(in) :: rest, g, h
+    type(dual2) :: z
+    z = angle_or_kink(cosine, rest, f%re*g*h)
+  end function
+
+  elemental function angle_at_kink_drrrr(cosine, rest, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine
+    real(c_double), intent(in) :: rest, f, g, h
+    type(dual2) :: z
+    z = angle_or_kink(cosine, rest, f*g*h)
+  end function
+
+  elemental function angle_or_kink(cosine, rest, factor) result(z)
+    type(dual2), intent(in) :: cosine
+    real(c_double), intent(in) :: rest, factor
+    type(dual2) :: z
+    integer(c_int) :: kind
+    kind = potlibc_kink_kind(cosine%re, rest, factor)
+    if (kind == 0_c_int) then
+      z = acos_d(cosine)
+      return
+    end if
+    z = constant_d(acos(max(-1.0_c_double, min(1.0_c_double, cosine%re))))
+    if (kind == 2_c_int) then
+      z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      z%b = z%a
+      z%ab = z%a
+    end if
+  end function
+
+  ! The angle whose cosine is -abs(cosine). It also turns at 90 degrees.
+  elemental function tilt_at_kink_ddd(cosine, rest, f) result(z)
+    type(dual2), intent(in) :: cosine, rest, f
+    type(dual2) :: z
+    z = tilt_at_kink_ddr(cosine, rest, f%re)
+  end function
+
+  elemental function tilt_at_kink_ddr(cosine, rest, f) result(z)
+    type(dual2), intent(in) :: cosine, rest
+    real(c_double), intent(in) :: f
+    type(dual2) :: z
+    integer(c_int) :: kind
+    kind = potlibc_fold_kind(cosine%re, rest%re, f)
+    if (kind == 0_c_int) then
+      z = angle_or_kink(-abs(cosine), rest%re, f)
+      return
+    end if
+    z = constant_d(acos(-abs(cosine%re)))
+    if (kind == 2_c_int) then
+      z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      z%b = z%a
+      z%ab = z%a
+    end if
+  end function
+
+  ! The derivative of that angle in its cosine, as a source that computes
+  ! forces itself gives it away from a kink.
+  elemental function slope_at_kink_dddddd(slope, cosine, rest, f, g, h) &
+    result(z)
+    type(dual2), intent(in) :: slope, cosine, rest, f, g, h
+    type(dual2) :: z
+    z = slope_or_kink(slope, cosine%re, rest%re, f%re*g%re*h%re)
+  end function
+
+  elemental function slope_at_kink_ddddrr(slope, cosine, rest, f, g, h) &
+    result(z)
+    type(dual2), intent(in) :: slope, cosine, rest, f
+    real(c_double), intent(in) :: g, h
+    type(dual2) :: z
+    z = slope_or_kink(slope, cosine%re, rest%re, f%re*g*h)
+  end function
+
+  elemental function slope_or_kink(slope, cosine, rest, factor) result(z)
+    type(dual2), intent(in) :: slope
+    real(c_double), intent(in) :: cosine, rest, factor
+    type(dual2) :: z
+    integer(c_int) :: kind
+    kind = potlibc_kink_kind(cosine, rest, factor)
+    if (kind == 0_c_int) then
+      z = slope
+    else if (kind == 2_c_int) then
+      z = constant_d(ieee_value(0.0_c_double, ieee_quiet_nan))
+    else
+      z = constant_d(0.0_c_double)
+    end if
+  end function
+
+  ! (pi - angle)**2, which is smooth at 180 degrees and has a kink at 0. The
+  ! series holds close to 180 degrees, where the angle itself has no
+  ! derivative.
+  elemental function straight_bend_ddrr(cosine, f, g, h) result(z)
+    type(dual2), intent(in) :: cosine, f
+    real(c_double), intent(in) :: g, h
+    type(dual2) :: z
+    real(c_double), parameter :: straight = acos(-1.0_c_double)
+    real(c_double) :: c, u, bend, square
+    integer(c_int) :: kind
+    c = max(-1.0_c_double, min(1.0_c_double, cosine%re))
+    u = 1.0_c_double+c
+    if (u < 0.01_c_double) then
+      z = unary_d(cosine, &
+        u*(2+u*(1/3.0_c_double+u*(4/45.0_c_double+u*(1/35.0_c_double &
+          +u*(16/1575.0_c_double+u*(8/2079.0_c_double &
+          +u*32/21021.0_c_double)))))), &
+        2+u*(2/3.0_c_double+u*(4/15.0_c_double+u*(4/35.0_c_double &
+          +u*(16/315.0_c_double+u*(16/693.0_c_double &
+          +u*32/3003.0_c_double))))), &
+        2/3.0_c_double+u*(8/15.0_c_double+u*(12/35.0_c_double &
+          +u*(64/315.0_c_double+u*(80/693.0_c_double &
+          +u*64/1001.0_c_double)))))
+      return
+    end if
+    bend = acos(-c)
+    kind = potlibc_kink_kind(c, straight, f%re*g*h)
+    if (kind == 0_c_int) then
+      square = (1.0_c_double-c)*u
+      z = unary_d(cosine, bend**2, 2*bend/sqrt(square), &
+        2/square+2*bend*c/(square*sqrt(square)))
+    else
+      z = constant_d(bend**2)
+      if (kind == 2_c_int) then
+        z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+        z%b = z%a
+        z%ab = z%a
+      end if
+    end if
   end function
 
   elemental function asin_d(x) result(z)
@@ -1196,5 +1341,74 @@ contains
       end do
     end do
   end subroutine
+
+  ! Lowest eigenvalue of a real symmetric matrix, with its derivatives.
+  !
+  ! seed_a and seed_b are the largest components of the two seeds. They give
+  ! the derivatives of the matrix a scale. Where the lowest state meets another
+  ! one, the eigenvalue has a derivative only when both states change alike.
+  ! Otherwise the surface has a kink there and the derivative is NaN.
+  function lowest_eigenvalue(matrix,seed_a,seed_b) result(lowest)
+    use, intrinsic :: ieee_arithmetic, only: ieee_quiet_nan, ieee_value
+    type(dual2), intent(in) :: matrix(:,:)
+    real(c_double), intent(in) :: seed_a,seed_b
+    type(dual2) :: lowest
+    ! States closer than this meet, in units of the energy.
+    real(c_double), parameter :: meeting = 1d-11
+    ! States whose derivatives differ by less than this change alike. It is
+    ! above the difference that two states closer than `meeting` have where
+    ! their coupling fades with the distance.
+    real(c_double), parameter :: alike = 1d-10
+    real(c_double) :: states(size(matrix,1),size(matrix,1))
+    real(c_double), dimension(size(matrix,1),size(matrix,1)) :: da,db,dab
+    real(c_double) :: values(size(matrix,1)),work(8*size(matrix,1)),undefined
+    integer :: n,met,other,p,q,info
+
+    n=size(matrix,1)
+    undefined=ieee_value(undefined,ieee_quiet_nan)
+    states=matrix%re
+    call dsyev('V','U',n,states,n,values,work,size(work),info)
+    if (info /= 0) then
+      lowest=dual2(undefined,undefined,undefined,undefined)
+      return
+    end if
+    da=between_states(matrix%a)
+    db=between_states(matrix%b)
+    dab=between_states(matrix%ab)
+    met=count(values-values(1) <= meeting)
+    do other=met+1,n
+      do q=1,met
+        do p=1,met
+          dab(p,q)=dab(p,q)+(da(p,other)*db(other,q)+db(p,other)*da(other,q)) &
+            /(values(1)-values(other))
+        end do
+      end do
+    end do
+    lowest=dual2(values(1),da(1,1),db(1,1),dab(1,1))
+    if (.not. change_alike(da,seed_a)) lowest%a=undefined
+    if (.not. change_alike(db,seed_b)) lowest%b=undefined
+    if (lowest%a /= lowest%a .or. lowest%b /= lowest%b .or. &
+        .not. change_alike(dab,seed_a*seed_b)) lowest%ab=undefined
+
+  contains
+
+    function between_states(derivative) result(block)
+      real(c_double), intent(in) :: derivative(:,:)
+      real(c_double) :: block(n,n)
+      block=matmul(transpose(states),matmul(derivative,states))
+    end function
+
+    logical function change_alike(derivative,seed)
+      real(c_double), intent(in) :: derivative(:,:),seed
+      integer :: row,column
+      change_alike=.true.
+      do column=1,met
+        do row=1,met
+          if (abs(derivative(row,column)-merge(derivative(1,1),0.0_c_double, &
+              row == column)) > alike*seed) change_alike=.false.
+        end do
+      end do
+    end function
+  end function
 
 end module dual2_mod

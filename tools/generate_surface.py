@@ -10,6 +10,7 @@ import re
 import struct
 import sys
 import tarfile
+import textwrap
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,15 @@ except ImportError:
 
 PAIR_FAMILIES = {"3-XS", "3-1S"}
 DISTANCE_FAMILIES = {"3-1V", "3-2V"}
+# Surfaces whose source gives the elements of a diabatic matrix and no state.
+# NSURF counts the elements of the upper triangle by columns. The library
+# returns the lowest eigenvalue.
+DIABATIC_STATES = {
+    "h3pluskbnn": 3,
+    "h3pluskbnnd": 3,
+    "h3plusuno": 3,
+    "h3plusunod": 3,
+}
 POTLIB_FAMILY = "POTLIB-2001"
 FIXED_SUFFIXES = {".f", ".F"}
 ACTIVE_CALL = r"(?im)^(?![c*!])([ \t]*call\s+{}\s*(?:\([^)]*\))?[^\n]*)$"
@@ -163,25 +173,25 @@ def _embed_parameter_files(
                 )
                 contents = chosen.read_text(encoding="latin-1").splitlines()
             if contents is None:
-                for archive in sorted(source_directory.glob("*.tar")):
+                # The header names the archive that belongs to this source.
+                declared = {
+                    path
+                    for item in record["external_data_files"]
+                    for path in item["resolved_paths"]
+                }
+                for archive in sorted(
+                    source_directory.glob("*.tar"),
+                    key=lambda path: (
+                        path.relative_to(vendor).as_posix() not in declared, path
+                    ),
+                ):
                     with tarfile.open(archive) as package:
                         members = [
                             member for member in package.getmembers()
                             if Path(member.name).name.lower().startswith(name.lower())
                         ]
-                        preferred = [
-                            member for member in members
-                            if (
-                                ("noso" in record["id"] and "noso" in member.name)
-                                or (
-                                    record["id"].endswith("-so")
-                                    and member.name.endswith("-so")
-                                )
-                            )
-                        ]
-                        selected = (preferred or members)
-                        if selected:
-                            extracted = package.extractfile(selected[0])
+                        if members:
+                            extracted = package.extractfile(members[0])
                             if extracted is not None:
                                 contents = extracted.read().decode(
                                     "latin-1"
@@ -1148,13 +1158,19 @@ def _drop_inverse_cosines(text: str, surface_id: str) -> str:
 
 
 def _repair_nickel_methane(text: str) -> str:
-    """Report the jump of ``nich4`` and set the densities that it never sets.
+    """Repair the hydrogen order, unset densities and jump error of ``nich4``.
 
     ``SURF2`` averages over the ways to pick partners A and B from the four
     hydrogens and a surface point, and ``OOPB`` bends the other three points
     against carbon. The surface point lies at z = 0 below or above carbon, so
     its angle changes from t to pi - t when carbon crosses z = 0. At z = 0 the
     angle does not exist and the energy jumps.
+
+    ``OOPB`` takes the normal of those three points from their order and needs
+    the partner on its positive side. ``DISTA`` lists them in ascending order,
+    which gives the other side in about half of the combinations, so the energy
+    depended on the order of the hydrogens. The partner is A, or B when A is
+    the surface point.
 
     ``SUREAM`` leaves ``F2`` and ``F3`` unset for a hydrogen in a density of
     0.5 or more. ``niheam7``, by the same authors, starts them at zero.
@@ -1174,6 +1190,28 @@ def _repair_nickel_methane(text: str) -> str:
             "     +   MOD(KD,4) .NE. 0 .AND. IFLAG9 .NE. 1 .AND.\n"
             "     +   COORD(15) .EQ. 0.0D0) CALL POTLIBC_DISCONTINUOUS()\n",
         ),
+        (
+            r"^ +CALL OOPB \(VOOP,DVOOP,V,COORD,DXX,N3TM,DR1DX,IM\) *\n",
+            "C      OOPB needs the partner on the positive side of the other three.\n"
+            "      IQ = IM(1)\n"
+            "      IF (IQ .EQ. 6) IQ = IM(6)\n"
+            "      IH2 = IM(2)\n"
+            "      IH3 = IM(3)\n"
+            "      IH4 = IM(4)\n"
+            "      HAND = (X(IQ)-X(IH2))*((Y(IH3)-Y(IH2))*(Z(IH4)-Z(IH2))\n"
+            "     *   -(Z(IH3)-Z(IH2))*(Y(IH4)-Y(IH2)))\n"
+            "      HAND = HAND+(Y(IQ)-Y(IH2))*((Z(IH3)-Z(IH2))*(X(IH4)-X(IH2))\n"
+            "     *   -(X(IH3)-X(IH2))*(Z(IH4)-Z(IH2)))\n"
+            "      HAND = HAND+(Z(IQ)-Z(IH2))*((X(IH3)-X(IH2))*(Y(IH4)-Y(IH2))\n"
+            "     *   -(Y(IH3)-Y(IH2))*(X(IH4)-X(IH2)))\n"
+            "      IF (HAND .LT. 0.0D0) THEN\n"
+            "         IM(2) = IH3\n"
+            "         IM(3) = IH2\n"
+            "      ENDIF\n"
+            r"\g<0>"
+            "      IM(2) = IH2\n"
+            "      IM(3) = IH3\n",
+        ),
     ):
         text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
         if found != 1:
@@ -1181,10 +1219,9 @@ def _repair_nickel_methane(text: str) -> str:
     return text
 
 
-# The energy has the square of a distance or an angle that is zero at a flat or a
-# straight shape. ABS and an inverse cosine have no derivative there, so the dual
-# numbers would lose the curvature of the square. Each entry is a pattern, its
-# replacement and its number of matches.
+# The energy has the square of a distance that is zero at a flat shape. ABS has no
+# derivative there, so the dual numbers would lose the curvature of the square.
+# Each entry is a pattern, its replacement and its number of matches.
 _OUT_OF_PLANE_DISTANCES = (
     (
         r"^([ \t]*)evalod = abs\((dot_product\(ril, eijxeik\)/sinjik)\)$",
@@ -1202,25 +1239,7 @@ _THIOPHENOL_TORSION = (
         r"\1qps(2) = mean_size_of_torsions(\2, &\n\1  \3)", 1,
     ),
 )
-_ETHANE_OUT_OF_PLANE_ANGLES = (
-    (r"^([ \t]*)doti=-dabs\(doti\)$", r"\1continue", 1),
-    (r"^([ \t]*)deltai=dacos\(", r"\1deltai=dasin(", 1),
-    (r"^([ \t]*)delta(\d\d)=d\2-theta0\2$", r"\1delta\2=0.5d0*PI-theta0\2", 12),
-    (
-        r"^([ \t]*)(t[123])=delta(\d\d)\*delta\3$",
-        r"\1\2=square_of_shifted_abs(d\3,delta\3)", 12,
-    ),
-)
-# The bend of H-C-N rests at 180 degrees. The sources give it as 3.1415926, which
-# would leave a cusp of 5e-8 rad at the straight shape.
-_CYANIDE_BENDS = (
-    (
-        r"^[ \t]*dang = \(angh2o\(i\) - ang?h2oeq\)\n"
-        r"([ \t]*vip=vip\+0\.5d0\* fkh2o\(i\) \* )dang \* dang$",
-        r"\1angle_squared(tno, tbh(i,1:3))", 1,
-    ),
-)
-FLAT_AND_STRAIGHT_SHAPES = {
+FLAT_SHAPES = {
     **dict.fromkeys(
         (
             "phsch3-aprp", "phsch3-ia", "phsch3-ii", "phsch3-iii",
@@ -1229,20 +1248,203 @@ FLAT_AND_STRAIGHT_SHAPES = {
         _OUT_OF_PLANE_DISTANCES,
     ),
     "phsh-aprp": _OUT_OF_PLANE_DISTANCES + _THIOPHENOL_TORSION,
-    **dict.fromkeys(("c2h7", "c2h7pot5"), _ETHANE_OUT_OF_PLANE_ANGLES),
-    **dict.fromkeys(("nh3cn", "ch4cn-2016"), _CYANIDE_BENDS),
 }
 
 
 def _keep_curvature_of_squares(text: str, surface_id: str) -> str:
-    for pattern, replacement, expected in FLAT_AND_STRAIGHT_SHAPES.get(
-        surface_id, ()
-    ):
+    for pattern, replacement, expected in FLAT_SHAPES.get(surface_id, ()):
         text, count = re.subn(pattern, replacement, text, flags=re.I | re.M)
         if count != expected:
             raise ValueError(
                 f"{surface_id} has {count} matches for the square {pattern!r}"
             )
+    return text
+
+
+def _mark_bend_kinks(text: str, surface_id: str) -> str:
+    """Tell the arithmetic which angles set the energy of a bend.
+
+    A bend energy has a kink where the atoms are in line, unless its slope in
+    the angle is zero there. An inverse cosine has no derivative at that point,
+    and a clipped one is a constant, so a force came back that does not exist.
+    ``angle_at_kink`` takes the cosine, the rest angle and three factors of that
+    slope, and ``src/kink.c`` decides.
+    """
+    if not re.search(r"(?im)^ +theta\(i,j\)=acos\(costh\(i,j\)\)", text):
+        return text
+
+    def replace(pattern: str, replacement: str, *counts: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found not in counts:
+            raise ValueError(
+                f"{surface_id} has {found} matches for {pattern!r}"
+            )
+
+    ethane = surface_id.startswith("c2h6")
+    replace(
+        r"^( +)theta\((i(?:\+4)?),(j(?:\+4)?)\)=acos\(costh\(\2,\3\)\) *$",
+        r"\1theta(\2,\3)=angle_at_kink(costh(\2,\3),theta0(\2,\3)," "\n"
+        r"     *       fk0(\2,\3),f1(\2),f1(\3))",
+        4 if ethane else 1,
+    )
+    replace(
+        r"^( +)delta\(in\(ii\)\)=acos\(argd\(in\(ii\)\)\)"
+        r"-((?:op)?theta0)\(i,in\(ii\)\) *$",
+        r"\1delta(in(ii))=angle_at_kink(argd(in(ii))," "\n"
+        r"     *       \2(i,in(ii)),fdelta(i),1.0d0,1.0d0)" "\n"
+        r"     *       -\2(i,in(ii))",
+        2 if ethane else 1,
+    )
+    if surface_id == "ch52008":
+        # The deposit computes these forces itself.
+        replace(
+            r"^( +)termth=(-1\.0d0/sqrt\(1\.0d0-costh\(i,j\)\*costh\(i,j\)\)) *$",
+            r"\1termth=slope_at_kink(\2," "\n"
+            r"     *       costh(i,j),theta0(i,j),fk0(i,j),f1(i),f1(j))",
+            1,
+        )
+        replace(
+            r"^( +)deldot=(-?1\.0d0/sqrt\(1\.0d0-argd\(in\(ii\)\)\*\*2\))\*",
+            r"\1deldot=slope_at_kink(\2," "\n"
+            r"     *       argd(in(ii)),theta0(i,in(ii)),fdelta(i),1.0d0,1.0d0)*",
+            2,
+        )
+    if "angh2o(i) = acos(cosine)" in text:
+        rest = re.search(r"(?im)^ +dang = \(angh2o\(i\) - (\w+)\)", text)[1]
+        stiffness = "fkh2oeq*(1-tanh(alph2o*(rbh(i)-r0hh))),1.0d0,1.0d0)"
+        replace(r"^ +cosine = min\(1\.d0, max\(-1\.d0, cosine\)\) *\n", "", 1)
+        if surface_id in {"ch4cn-2016", "nh3cn"}:
+            # H-C-N rests at 180 degrees, where the energy has no kink.
+            replace(
+                r"^( +)angh2o\(i\) = acos\(cosine\) *$",
+                r"\1angh2o(i) = straight_bend(cosine," "\n"
+                rf"     *       {stiffness}",
+                1,
+            )
+            replace(rf"^ +dang = \(angh2o\(i\) - {rest}\) *\n", "", 1)
+            replace(
+                r"^( +)vip=vip\+0\.5d0\* fkh2o\(i\) \* dang \* dang *$",
+                r"\1vip=vip+0.5d0* fkh2o(i) * angh2o(i)",
+                1,
+            )
+        else:
+            replace(
+                r"^( +)angh2o\(i\) = acos\(cosine\) *$",
+                rf"\1angh2o(i) = angle_at_kink(cosine,{rest}," "\n"
+                rf"     *       {stiffness}",
+                1,
+            )
+    if surface_id == "c2h6f-rev2019":
+        replace(r"^     -   ACos\(\(\(xb", "     -   angle_at_kink(((xb", 1)
+        replace(
+            r"(\(zc - zh\)\*\*2\)\))\)\)\*\*4\*",
+            r"\1,0.75d0*Pi," "\n" r"     -         FK0CHF,1.0d0,1.0d0))**4*",
+            1,
+        )
+    if surface_id in {"c2h7", "c2h7pot5"}:
+        replace(
+            r"^( +)FUNCTION xangle\(a,b,c\) *$",
+            r"\1FUNCTION xangle(a,b,c,rest,factor)",
+            1,
+        )
+        replace(
+            r"^( +)double precision xangle *\n( +double precision xdist)",
+            r"\1double precision xangle,rest,factor" "\n" r"\2",
+            1,
+        )
+        replace(
+            r"^( +)xangle = dabs\(dacos\(sum\)\) *$",
+            r"\1xangle = angle_at_kink(sum,rest,factor,1.0d0,1.0d0)",
+            1,
+        )
+        for name, bond in (("hch", "H"), ("cch", "C")):
+            replace(
+                rf"^( +t{name}\(\d\) = xangle\(\w+,\w+,{bond}\d)\)",
+                rf"\1,t0{name}*PI/180.0d0,kt{name})",
+                6,
+            )
+        # The bends and tilts with H5 leave the energy again.
+        replace(
+            r"^( +theta(\d\d)=xangle\(H(\d),C1,H([34]))\) *$",
+            r"\1,theta0\2," "\n" r"     1   xk0\2*xk\3*xk\4)",
+            3,
+        )
+        replace(
+            r"^( +theta(\d\d)=xangle\(H\d,C1,H5)\) *$",
+            r"\1,theta0\2,0.0d0*xk0\2)",
+            3,
+        )
+        # The tilt of a bond from the normal of three hydrogens takes the size
+        # of its cosine, so it turns where the bond lies in their plane.
+        replace(r"^ +doti=-dabs\(doti\) *\n", "", 1)
+        replace(
+            r"^( +)deltai=dacos\(doti/\(ri\*rn\)\) *$",
+            r"\1deltai=doti/(ri*rn)",
+            1,
+        )
+        strengths = "".join(re.findall(r"(?im)^ +call calcfh\(.*\n", text))
+        replace(r"^ +call calcfh\(.*\n", "", 4)
+        replace(r"^( +delta23=)", strengths + r"\1", 1)
+        replace(
+            r"^( +delta([234])(\d)=)d\2\3-(theta0\2\3) *$",
+            r"\1tilt_at_kink(d\2\3,\4,fd\2)-\4",
+            9,
+        )
+        replace(
+            r"^( +delta(5\d)=)d\2-(theta0\2) *$",
+            r"\1tilt_at_kink(d\2,\3,0.0d0)-\3",
+            3,
+        )
+    return text
+
+
+def _mark_methane_kinks(text: str, surface_id: str) -> str:
+    """Do for the methane of ``ch5j1``, ``ch5j2`` and ``nich4`` what
+    ``_mark_bend_kinks`` does for the other bends.
+
+    These hold six H-C-H angles, and three angles between a C-H bond and the
+    normal of the plane of three hydrogens. ``nich4`` also puts a surface point
+    in that plane, straight below carbon. With two hydrogens at the same height
+    as that point, the bond to it is the normal itself.
+
+    ``nich4`` maps the distances to the surface point, so the cosine of an angle
+    at that point can lie far beyond 1. The source then sets it to 0.999999999,
+    which is 1 in single precision. That would look like a kink, so the cosine
+    is kept and ``src/kink.c`` holds the angle at 0 or 180 degrees.
+    """
+    if surface_id not in {"ch5j1", "ch5j2", "nich4"}:
+        return text
+
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != count:
+            raise ValueError(
+                f"{surface_id} has {found} matches for {pattern!r}"
+            )
+
+    for target, rest in ((r"O", "ASF"), (r"Y1\(I\)", "ASB")):
+        replace(
+            rf"^( +)({target}) = AG\(I\)-{rest} *$",
+            r"\1\2 = angle_at_kink(ACS(I)," "\n"
+            rf"     *       {rest},DK(I),1.0D0,1.0D0)-{rest}",
+            1,
+        )
+    replace(
+        r"^( +)DELTA\(I\) = ACOS\(GAMMA\(I\)\)-PHINOT *$",
+        r"\1DELTA(I) = angle_at_kink(GAMMA(I),PHINOT," "\n"
+        r"     *       TANH(A3*(RSTAR-RNOT)*(RSTAR-B3)**2)," "\n"
+        r"     *       1.0D0,1.0D0)-PHINOT",
+        1,
+    )
+    if surface_id == "nich4":
+        replace(
+            r"^ +IF \(X \.(?:GE\. |LE\. -)1\.0\) THEN *\n"
+            r" +X = -?0\.999999999 *\n +ENDIF *\n",
+            "",
+            6,
+        )
     return text
 
 
@@ -1339,6 +1541,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         original = _repair_nickel_methane(original)
     if plan.record["id"].startswith("c2h6"):
         original = _drop_unused_ethane_angles(original)
+    original = _mark_bend_kinks(original, plan.record["id"])
+    original = _mark_methane_kinks(original, plan.record["id"])
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
@@ -1769,8 +1973,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     if cbe:
         jet_source = to_jet3(transformed_source, identifiers, commons)
         jet_utility = to_jet3(transformed_utility, identifiers, commons)
-        transformed_source = (
-            real_source + "\n" + transformed_source + "\n" + jet_source
+        transformed_source = "\n".join(
+            (real_source, _CBE_KINKS, transformed_source, jet_source)
         )
         transformed_utility = (
             real_utility + "\n" + transformed_utility + "\n" + jet_utility
@@ -1778,7 +1982,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     return transformed_source, transformed_utility
 
 
-def _distance_call(plan: SurfacePlan) -> str:
+def _distance_call(plan: SurfacePlan, nsurf: str = "1") -> str:
     arguments = plan.entry_arguments
     triatomic_order = _internal_distance_order(plan)
     if triatomic_order is None:
@@ -1808,13 +2012,51 @@ def _distance_call(plan: SurfacePlan) -> str:
         elif argument in {"nt", "n", "ni", "nvals"}:
             actual.append("1")
         elif argument in {"nsurf", "ndum"}:
-            actual.append("1")
+            actual.append(nsurf)
         else:
             raise ValueError(
                 f"{plan.record['id']}: unresolved distance argument {argument!r}"
             )
     declarations += [f"  call zpot({','.join(actual)})", "  value=energies(1)"]
     return "\n".join(declarations)
+
+
+def _diabatic_matrix(plan: SurfacePlan) -> str:
+    """Give the subroutine that fills the diabatic matrix of the source."""
+    if plan.record["id"] not in DIABATIC_STATES:
+        return ""
+    states = DIABATIC_STATES[plan.record["id"]]
+    return f"""\
+
+subroutine potlibc_generated_diabats(coords,matrix,natoms)
+  use dual2_mod
+  implicit none
+  integer, intent(in) :: natoms
+  type(dual2), intent(in) :: coords(natoms,3)
+  type(dual2), intent(out) :: matrix({states},{states})
+  integer :: row,column,nsurf
+  interface
+    function distance3(left,right) result(distance)
+      use dual2_mod
+      type(dual2), intent(in) :: left(3),right(3)
+      type(dual2) :: distance
+    end function distance3
+  end interface
+  nsurf=0
+  do column=1,{states}
+    do row=1,column
+      nsurf=nsurf+1
+      call element(matrix(row,column))
+      matrix(column,row)=matrix(row,column)
+    end do
+  end do
+contains
+  subroutine element(value)
+    type(dual2), intent(out) :: value
+{textwrap.indent(_distance_call(plan, "nsurf"), "  ")}
+  end subroutine element
+end subroutine potlibc_generated_diabats
+"""
 
 
 def _initialization_name(plan: SurfacePlan) -> str | None:
@@ -2134,6 +2376,12 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   end do
   call {entry}()
   value=energy"""
+    elif plan.record["id"] in DIABATIC_STATES:
+        states = DIABATIC_STATES[plan.record["id"]]
+        body = f"""\
+  type(dual2) :: matrix({states},{states})
+  call potlibc_generated_diabats(coords,matrix,natoms)
+  value=lowest_eigenvalue(matrix,maxval(abs(coords%a)),maxval(abs(coords%b)))"""
     elif plan.strategy == "distance-batch":
         body = _distance_call(plan)
     elif plan.strategy == "section2-surf":
@@ -2455,6 +2703,38 @@ subroutine pair_distances(coords,natoms,r)
     end do
   end do
 end subroutine pair_distances
+"""
+
+
+# The deposited code of ch52008 runs in plain double precision for energies and
+# forces. dual2_mod and jet3_mod have the same two functions.
+_CBE_KINKS = """\
+double precision function angle_at_kink(cosine,rest,f,g,h)
+  implicit none
+  double precision, intent(in) :: cosine,rest,f,g,h
+  angle_at_kink=acos(max(-1.0d0,min(1.0d0,cosine)))
+end function angle_at_kink
+
+double precision function slope_at_kink(slope,cosine,rest,f,g,h)
+  use iso_c_binding, only: c_double,c_int
+  use ieee_arithmetic, only: ieee_quiet_nan,ieee_value
+  implicit none
+  double precision, intent(in) :: slope,cosine,rest,f,g,h
+  interface
+    pure integer(c_int) function potlibc_kink_kind(cosine,rest,factor) bind(c)
+      import c_double,c_int
+      real(c_double), value :: cosine,rest,factor
+    end function
+  end interface
+  select case (potlibc_kink_kind(cosine,rest,f*g*h))
+  case (0)
+    slope_at_kink=slope
+  case (1)
+    slope_at_kink=0.0d0
+  case default
+    slope_at_kink=ieee_value(0.0d0,ieee_quiet_nan)
+  end select
+end function slope_at_kink
 """
 
 
@@ -2892,7 +3172,7 @@ subroutine potlibc_generated_restore()
   call potlibc_state_restore()
 end subroutine potlibc_generated_restore
 
-{_energy_bridge(plan)}
+{_energy_bridge(plan)}{_diabatic_matrix(plan)}
 {first_call}"""
 
 

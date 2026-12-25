@@ -1,11 +1,11 @@
 ! SPDX-FileCopyrightText: 2026 Rohit Goswami
 ! SPDX-License-Identifier: BSD-3-Clause
 program test_dual2
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_is_nan
   use dual2_mod
   implicit none
 
-  type(dual2) :: x, y, z, first(3), second(3)
+  type(dual2) :: x, y, z, matrix(2,2)
 
   x = dual2(0d0, 1d0, -2d0, 3d0)
   z = sqrt(x)
@@ -56,6 +56,38 @@ program test_dual2
   call expect(z, 0d0, 0d0, 0d0, 0d0, "dual over an overflowed argument")
   z = acos(dual2(1d0, 0d0, 0d0, 0d0))
   call expect(z, 0d0, 0d0, 0d0, 0d0, "acos of a clipped cosine")
+  ! The bend f*(angle - rest)**2 at a cosine that is 1 or -1 up to rounding.
+  x = dual2(-1d0 + 2d0**(-51), 1d0, 2d0, 3d0)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  if (abs(z%re - acos(-1d0)) > 1d-7) error stop "angle at a kink"
+  if (.not. (ieee_is_nan(z%a) .and. ieee_is_nan(z%b) .and. &
+             ieee_is_nan(z%ab))) error stop "derivative at a kink"
+  x%re = 1d0 + 2d0**(-52)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  if (z%re /= 0d0 .or. .not. ieee_is_nan(z%a)) error stop "kink at zero degrees"
+  z = angle_at_kink(x, 1.9d0, 0d0, 1d0, 1d0)
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "bend without strength")
+  x%re = -1d0 + 2d0**(-49)
+  y = acos(x)
+  z = angle_at_kink(x, 1.9d0, 1d0, 1d0, 1d0)
+  call expect(z, y%re, y%a, y%b, y%ab, "angle next to a kink")
+  ! acos(-abs(c)) turns at c = 0.
+  y = dual2(1.9d0, 0d0, 0d0, 0d0)
+  x%re = 2d0**(-48)
+  z = tilt_at_kink(x, y, 1d0)
+  if (abs(z%re - acos(0d0)) > 1d-13 .or. .not. ieee_is_nan(z%b)) &
+    error stop "bond in a plane"
+  z = tilt_at_kink(x, y, 0d0)
+  if (z%a /= 0d0 .or. z%ab /= 0d0) error stop "plane without strength"
+  x%re = 0.5d0
+  y = acos(-x)
+  z = tilt_at_kink(x, y, 1d0)
+  call expect(z, y%re, y%a, y%b, y%ab, "bond next to a plane")
+  ! (pi - acos(c))**2 is 2*(1 + c) + (1 + c)**2/3 + ... at c = -1.
+  x%re = -1d0
+  y = dual2(1d0, 0d0, 0d0, 0d0)
+  z = straight_bend(x, y, 1d0, 1d0)
+  call expect(z, 0d0, 2d0, 4d0, 6d0 + 2d0*(2d0/3d0), "straight bend at rest")
   z = asin(dual2(0d0, 0d0, 0d0, 0d0))
   call expect(z, 0d0, 0d0, 0d0, 0d0, "asin of a constant")
   y = dual2(2d0**(-400), 2d0**(-400), 2d0**(-400), 0d0)
@@ -104,25 +136,43 @@ program test_dual2
   z = mean_size_of_torsions(x, y)
   call expect(z, 0.5d0, 0d0, 0.5d0, 1d0, "mean size of two torsions")
 
-  first = dual2(0d0, 0d0, 0d0, 0d0)
-  first(1)%re = 1d0
-  second = first
-  second(1)%re = 2d0
-  second(2) = dual2(0d0, 1d0, 1d0, 0d0)
-  z = angle_squared(first, second)
-  call expect(z, 0d0, 0d0, 0d0, 0.5d0, "squared angle of parallel vectors")
-  second(1)%re = 0d0
-  second(2) = dual2(1d0, 0d0, 0d0, 0d0)
-  z = angle_squared(first, second)
-  if (abs(z%re - acos(0d0)**2) > 1d-15) error stop "squared right angle"
-
   x = dual2(1000d0, 0d0, 0d0, 0d0)
   z = exp(x)
   if (ieee_is_finite(z%re)) error stop "exp overflow primal hidden"
   if (z%a /= 0d0 .or. z%b /= 0d0 .or. z%ab /= 0d0) &
     error stop "exp constant tangent is nonzero"
 
+  ! The eigenvalues are -5 and 5 with the derivatives (3*3+4*4)/5 of the radius
+  matrix(1,1) = dual2(3d0, 3d0, 0d0, 0d0)
+  matrix(2,2) = -matrix(1,1)
+  matrix(1,2) = dual2(4d0, 0d0, 5d0, 0d0)
+  matrix(2,1) = matrix(1,2)
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  call expect_near(z, -5d0, -1.8d0, -4d0, 1.44d0, "lowest of two states")
+  matrix%re = 0d0
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  if (z%re /= 0d0 .or. ieee_is_finite(z%a) .or. ieee_is_finite(z%b) .or. &
+      ieee_is_finite(z%ab)) error stop "a crossing has a derivative"
+  matrix(2,2) = dual2(0d0, 3d0, 0d0, 0d0)
+  matrix(1,2) = dual2(0d0, 0d0, 0d0, 0d0)
+  matrix(2,1) = matrix(1,2)
+  z = lowest_eigenvalue(matrix, 1d0, 1d0)
+  call expect_near(z, 0d0, 3d0, 0d0, 0d0, "states that change alike")
+
 contains
+
+  subroutine expect_near(value, re, a, b, ab, label)
+    type(dual2), intent(in) :: value
+    double precision, intent(in) :: re, a, b, ab
+    character(len=*), intent(in) :: label
+
+    if (.not. maxval(abs([value%re - re, value%a - a, value%b - b, &
+        value%ab - ab])) < 1d-14) then
+      write(*, '(a,4(1x,es24.16))') trim(label), value%re, value%a, &
+        value%b, value%ab
+      error stop "eigenvalue mismatch"
+    end if
+  end subroutine expect_near
 
   subroutine expect(value, re, a, b, ab, label)
     type(dual2), intent(in) :: value

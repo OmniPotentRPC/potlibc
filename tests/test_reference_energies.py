@@ -6,7 +6,8 @@
 The consistency checks compare a surface with its own derivatives, so they
 pass for an adapter that converts its constants twice. The references here are
 the output files that the deposit ships for its nickel surfaces, the POTLIB 2001
-edition of the same surface, and the published barrier of H + C2H6.
+edition of the same surface, the published barrier of H + C2H6, and the original
+Fortran for an order of the hydrogens that it treats right.
 """
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ import tarfile
 from pathlib import Path
 
 from test_atom_order import _load_api
+from test_energy_differences import (
+    METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY, METHYL_AND_HF,
+    METHYL_AND_HF_ENERGY,
+)
 from test_nonzero_energy import BOHR, SPACINGS, _cluster
 
 
@@ -26,11 +31,17 @@ KCAL_PER_HARTREE = 627.5094740631
 
 # Surface: the geometries whose energies its archive in src/NinR ships
 NICKEL = {
-    "nich4": range(6),
     "niheam5": (6, 7),
     "niheam6": (6, 7),
     "niheam7": (6, 7),
 }
+
+# The archived runs of nich4 depend on the order of the hydrogens. potlibc
+# corrects the hand of the bend term, which moves intact CH4, far from the metal
+# (geom0) and adsorbed (geom3), by these energies in kcal/mol.
+NICKEL_METHANE_SHIFT = {0: -0.01107, 3: -0.03610}
+# What the average over the hydrogens leaves, in kcal/mol, with any order
+NICKEL_METHANE_BOUND = 2.0e-3
 
 # Surface: its atom count and the POTLIB 2001 edition with the same constants
 EDITIONS_2001 = {
@@ -85,6 +96,17 @@ METHANE_HYDROGENS = [
 ]
 ATTACKING_HYDROGEN = [3.961, 0.166, 0.073]
 
+# Surfaces with atoms H C H H H X that have one energy for all orders of the
+# hydrogens: a geometry, and the energy of the deposited code for its order.
+ANY_HYDROGEN_ORDER = {
+    **{
+        surface_id: (METHYL_AND_HF, energy)
+        for surface_id, energy in METHYL_AND_HF_ENERGY.items()
+    },
+    "ch4o95-2001": (METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY),
+    "ch4o98": (METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY),
+}
+
 
 def _energies(
     api: ctypes.CDLL, surface_id: str, geometries: list[list[float]]
@@ -131,6 +153,16 @@ def main() -> int:
         if not abs(actual - expected) <= bound:
             failures.append(f"{name}: {actual:.9g} instead of {expected:.9g}")
 
+    for number in range(6):
+        geometry, reference = _nickel_reference(vendor, "nich4", number)
+        reference += NICKEL_METHANE_SHIFT.get(number, 0.0)
+        hydrogens = [geometry[3 * atom:3 * atom + 3] for atom in range(4)]
+        orders = [sum(order, []) + geometry[12:]
+                  for order in itertools.permutations(hydrogens)]
+        for order, energy in enumerate(_energies(api, "nich4", orders)):
+            expect(f"nich4 geom{number} with hydrogen order {order}",
+                   energy * KCAL_PER_HARTREE, reference, NICKEL_METHANE_BOUND)
+
     for surface_id, numbers in NICKEL.items():
         runs = [_nickel_reference(vendor, surface_id, n) for n in numbers]
         energies = _energies(api, surface_id, [geometry for geometry, _ in runs])
@@ -168,6 +200,15 @@ def main() -> int:
         expect(f"ch5jg2008 with hydrogen order {number}", energy, edition, 1.0e-12)
         expect(f"ch5jg2008 with hydrogen order {number}, against the first",
                energy, corrected[0], 1.0e-12)
+
+    for surface_id, (shape, reference) in ANY_HYDROGEN_ORDER.items():
+        energies = _energies(api, surface_id, [
+            [value for atom in (first, 1, *others, 5) for value in shape[atom]]
+            for first, *others in itertools.permutations((0, 2, 3, 4))
+        ])
+        for number, energy in enumerate(energies):
+            expect(f"{surface_id} with hydrogen order {number}", energy,
+                   reference, 1.0e-12)
 
     if failures:
         raise SystemExit("\n".join(failures))

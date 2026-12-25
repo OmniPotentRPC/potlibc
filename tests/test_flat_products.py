@@ -49,14 +49,6 @@ def _methane_cyanide() -> list[tuple[float, float, float]]:
             (0.0, 0.0, 2.39), (0.0, 0.0, 3.55)]
 
 
-def _ethyl_hydrogen() -> list[tuple[float, float, float]]:
-    """C2H5 with a flat CH2 group, and H2 above it."""
-    methyl = [(-1.5 - z, x, y) for x, y, z in _pyramid(1.09, 1.0 / 3.0)]
-    return [(-1.5, 0.0, 0.0), *methyl, (0.0, 0.0, 0.0),
-            (0.54, 0.935, 0.0), (0.54, -0.935, 0.0),
-            (0.0, 0.0, 4.0), (0.0, 0.0, 4.742)]
-
-
 def _rotated(atoms, seed: int):
     if seed == 0:
         return atoms
@@ -102,7 +94,6 @@ def main() -> int:
     cases = [
         *((f"phsch3-{name}", _thioanisole(0.0), 0) for name in THIOANISOLES),
         ("phsh-aprp", THIOPHENOL(0.4), 0),
-        *((name, _ethyl_hydrogen(), 0) for name in ("c2h7", "c2h7pot5")),
         *((name, molecule, seed) for seed in range(4) for name, molecule in (
             ("nh3cn", _ammonia_cyanide()), ("ch4cn-2016", _methane_cyanide()))),
     ]

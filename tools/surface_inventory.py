@@ -75,6 +75,11 @@ _ETHANE_NOTE = (
     "044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 "
     "kcal/mol. The difference comes from the published code: potlibc returns "
     "its values unchanged."
+    " The two carbons have fixed roles: atom 5, with atoms 6 to 8, is the methyl "
+    "group that reacts with atom 9. At the saddle point, trading it with the "
+    "other methyl group changes the energy by 130 kcal/mol. The hydrogens within "
+    "a methyl group can stand in any order there, and in strongly distorted "
+    "shapes their order changes the energy by at most 0.07 kcal/mol."
 )
 _ANGLE_SWITCH_NOTE = (
     "The energies and forces differ from those of the deposited file when the "
@@ -85,6 +90,38 @@ _ANGLE_SWITCH_NOTE = (
     "memory, jumps at 3.019 bohr, and is 0.27 hartree too high at 3.04 bohr when "
     "gfortran compiles it. potlibc sets F first, and the energy and the forces "
     "are smooth."
+    " Atom 1 is the hydrogen that forms H-H with atom 6, as the source states. "
+    "With another methane hydrogen in its place the energy rises by 0.64 "
+    "kcal/mol at the saddle point and by 8.9 kcal/mol in the products."
+)
+
+_ORDER_BUG = (
+    "The authors state in the file that it contains a bug related to the ordering "
+    "of the H atoms and that a corrected version replaced it on 9/8/2011."
+)
+
+
+def _hand_note(first: int, center: int, origin: str = _ORDER_BUG) -> str:
+    a, b, d = first, first + 1, first + 2
+    return (
+        f"The energy depends on the order of the methane hydrogens. {origin} "
+        "potlibc returns the values of the deposit. Trading two of these hydrogens "
+        "changes the energy by 0.5 kcal/mol in the reactants, 2.3 at the saddle "
+        "point and 3.2 in the products. The order is right when (a - C) . "
+        f"[(b - C) x (d - C)] is positive, with a, b and d the atoms {a}, {b} and "
+        f"{d}, and C the carbon, atom {center}. ch5jg2001 sets the order itself."
+    )
+
+
+_ATTACKING_HYDROGEN_NOTE = (
+    "The three hydrogens of NH3 are atoms 1, 3 and 4, and any order of them gives "
+    "the same energy. The last hydrogen, atom {atom}, has its own role: {role}. "
+    "Trading it with a hydrogen of NH3 changes the energy by tens to hundreds of "
+    "kcal/mol, so the products are NH2 + {product} with the reacting hydrogen "
+    "among the atoms 1, 3 and 4."
+)
+_ATTACKING_H_NOTE = _ATTACKING_HYDROGEN_NOTE.format(
+    atom=5, role="it attacks NH3", product="H2"
 )
 _CENTERED_OXYGEN_NOTE = (
     "The surface has a cusp where oxygen is halfway between the two hydrogens "
@@ -92,9 +129,61 @@ _CENTERED_OXYGEN_NOTE = (
     "through zero, with 0.12 hartree/bohr on either side for O-H distances of "
     "2.1 bohr. oh2m3a removes the cusp with one more parameter."
 )
+_METHANE_HAND_NOTE = (
+    "The energy is the same for every order of the methane hydrogens. The "
+    "deposited file gives two energies, one for each hand of that order, 3.57 "
+    "kcal/mol apart near the saddle point. potlibc uses the handedness test of "
+    "ch4o98-2001. The energies differ from those of the deposited file for the "
+    "other hand, and where carbon has passed through the plane of three "
+    "hydrogens. In that plane the force on carbon jumps by up to 0.02 "
+    "hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001."
+    " The Morse term between carbon and oxygen uses the C-H length r0ch, 1.094 "
+    "angstrom, although the source also sets a C-O length r0cb of 2.136 angstrom. "
+    "potlibc keeps r0ch. That the authors fitted with it is inferred, because the "
+    "supporting information of the 1998 paper was not available: r0ch gives a "
+    "barrier of 12.9 kcal/mol, close to the 13.0 of ch4o98-2001, and r0cb would "
+    "give 38."
+)
+_METHANE_HAND_FLUORINE_NOTE = (
+    "The energy is the same for every order of the methane hydrogens. The "
+    "deposited file gives two energies, one for each hand of that order, up to "
+    "0.12 kcal/mol apart on the product side. potlibc uses the handedness test "
+    "of ch4o98-2001. The energies differ from those of the deposited file for "
+    "the other hand, and where carbon has passed through the plane of three "
+    "hydrogens. In that plane the force on carbon jumps by less than 0.001 "
+    "hartree/bohr."
+    " The Morse term between carbon and fluorine uses the C-H length r0ch, 1.094 "
+    "angstrom, although the parameter file also gives a C-F length r0cb of 1.320 "
+    "angstrom. potlibc keeps r0ch, because only r0ch gives the published saddle "
+    "point. The surface is published in C. Rangel, M. Navarrete and J. "
+    "Espinosa-Garcia, J. Phys. Chem. A 109, 1441 (2005), "
+    "doi:10.1021/jp044765v. The paper of 1996 that the header cites is about "
+    "H + CH4."
+)
+_DIABATIC_ION_NOTE = (
+    "potlibc returns the energy of the ground state: the lowest eigenvalue of "
+    "the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited "
+    "file gives only the elements of that matrix, which NSURF selects in the "
+    "order U11, U12, U22, U13, U23 and U33. The elements depend on the "
+    "order of the three hydrogens, and the ground state does not. {crossing}"
+)
+_KBNN_NOTE = _DIABATIC_ION_NOTE.format(
+    crossing="The two lowest states meet at equilateral shapes with a side "
+    "below 0.676 bohr, more than 0.85 hartree above the zero. The energy has "
+    "a kink there and no gradient, and potlibc returns "
+    "POTLIBC_ERROR_NONFINITE_RESULT."
+)
+_UNO_NOTE = _DIABATIC_ION_NOTE.format(
+    crossing="The ground state meets no other state at equilateral shapes "
+    "with a side from 0.4 to 30 bohr."
+)
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
+    "CH4F/ch4f-noso.f": _METHANE_HAND_FLUORINE_NOTE,
+    "CH4F/ch4f-so.f": _METHANE_HAND_FLUORINE_NOTE,
+    "CH4O/ch4o95-2001.f": _METHANE_HAND_NOTE,
+    "CH4O/ch4o98.f": _METHANE_HAND_NOTE,
     "CH5/ch5j1.f": _ANGLE_SWITCH_NOTE,
     "CH5/ch5j2.f": _ANGLE_SWITCH_NOTE,
     "CH5/ch5jg2008.f": (
@@ -106,6 +195,19 @@ SURFACE_NOTES = {
         "and leaves a force of 9e-3 hartree/bohr. With the corrected test the "
         "surface agrees with ch5jg2001."
     ),
+    "CH5/ch5jg2001X.f": _hand_note(3, 2),
+    "CH5/ch5jg2X.f": _hand_note(3, 2),
+    "CH5/ch5jgX.f": _hand_note(3, 2, (
+        "The database dropped the file on 9/8/2011 as identical to ch5jg2001, "
+        "which was corrected on the same day, and this copy was not."
+    )),
+    "CH5/ch5jg2008X.f": _hand_note(2, 1),
+    "NH4/nh4.f": _ATTACKING_H_NOTE,
+    "NH4/nh42001.f": _ATTACKING_H_NOTE,
+    "NH4/nh42009.f": _ATTACKING_H_NOTE,
+    "NH3OH/nh3oh-2013.f": _ATTACKING_HYDROGEN_NOTE.format(
+        atom=6, role="it belongs to OH", product="H2O"
+    ),
     "OH2/oh2dim.f": (
         "The energy is zero with O far from H2, as the source states and as in "
         "oh2dim2001. The deposited file does not do that when it is compiled "
@@ -113,6 +215,14 @@ SURFACE_NOTES = {
         "compiler reads VSP as VSP1, which is never set. Its energies are then "
         "lower by the H2 well depth, 109.489 kcal/mol, except where both bonds "
         "are longer than 2.2 Angstrom. The forces are the same."
+    ),
+    "done/FH2O/soc-fh2o-nn.f": (
+        "The energy of the deposit has small steps. With H-O-H straight an "
+        "arbitrarily small bend changes it by up to 3e-4 hartree, because the "
+        "spin-orbit term takes a torsion that is undefined there. Where the two "
+        "H-F distances are equal it can change by up to 2e-5 hartree, because "
+        "the term treats the closer hydrogen differently. Trading the hydrogens "
+        "changes the energy by up to 1e-4 hartree."
     ),
     "OH2/oh2m3n.f": _CENTERED_OXYGEN_NOTE,
     "OH2/oh2m3n2001.f": _CENTERED_OXYGEN_NOTE,
@@ -128,13 +238,21 @@ SURFACE_NOTES = {
         "potlibc converts them once, so it agrees with oh2sl, which holds the "
         "same surface. It also returns the energy uncut, as for oh2sl."
     ),
+    "H3plus/h3plusKBNN.f": _KBNN_NOTE,
+    "H3plus/h3plusKBNNd.f": _KBNN_NOTE,
+    "H3plus/h3plusUNO.f": _UNO_NOTE,
+    "H3plus/h3plusUNOd.f": _UNO_NOTE,
     "NinR/nich4.f": (
         "The energy jumps when carbon crosses z = 0, the plane of the top "
         "nickel layer. The bend term uses a surface point at z = 0 above or "
         "below carbon, and its angle changes from t to 180 - t degrees there. "
         "With carbon at z = 0 the deposited file gives NaN and potlibc returns "
         "POTLIBC_ERROR_DISCONTINUOUS. Where this term has no weight, as in "
-        "compact CH4 far from the metal, both return an energy."
+        "compact CH4 far from the metal, both return an energy. The deposited "
+        "energy also depends on the order of the hydrogens, by 0.83 kcal/mol at "
+        "the authors' along-surface saddle point. potlibc gives the bend term "
+        "the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol "
+        "far from the metal and by 0.04 kcal/mol adsorbed."
     ),
 }
 
@@ -519,6 +637,8 @@ def active_lines(text: str, fixed_form: bool) -> list[str]:
     for raw in physical:
         fixed_continuation = fixed_form and (
             len(raw) > 5 and raw[5] not in {" ", "0"} and not raw[:5].strip()
+            # h3dmbev.f starts this statement one column too early.
+            and not re.match(r"(?i) {5}implicit\b", raw)
         )
         if fixed_continuation and fixed:
             fixed[-1] += " " + raw[6:].strip()
