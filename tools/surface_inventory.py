@@ -299,12 +299,17 @@ SURFACE_NOTES = {
         "are longer than 2.2 Angstrom. The forces are the same."
     ),
     "done/FH2O/soc-fh2o-nn.f": (
-        "The energy of the deposit has small steps. With H-O-H straight an "
-        "arbitrarily small bend changes it by up to 3e-4 hartree, because the "
-        "spin-orbit term takes a torsion that is undefined there. Where the two "
-        "H-F distances are equal it can change by up to 2e-5 hartree, because "
-        "the term treats the closer hydrogen differently. Trading the hydrogens "
-        "changes the energy by up to 1e-4 hartree."
+        "The energy of the deposit has small steps. Its spin-orbit term takes a "
+        "torsion that is undefined where H-O-H is straight, where F is in line "
+        "with one H and the centre of mass of O and the other H, and near the "
+        "products where O-H or H-F is in line with the centres of mass of both. "
+        "An arbitrarily small bend there changes the energy by up to 3.4e-4 "
+        "hartree. potlibc returns no energy at such a shape but "
+        "POTLIBC_ERROR_DISCONTINUOUS. Where the two H-F distances are equal the "
+        "energy can change by up to 4e-5 hartree, because the term treats the "
+        "closer hydrogen differently. potlibc returns the deposited energy "
+        "there, and a force only where both sides give the same. Trading the "
+        "hydrogens changes the energy by up to 1e-4 hartree."
     ),
     "OH2/oh2m3n.f": _CENTERED_OXYGEN_NOTE,
     "OH2/oh2m3n2001.f": _CENTERED_OXYGEN_NOTE,

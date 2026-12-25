@@ -98,6 +98,9 @@ module dual2_mod
   interface straight_bend
     module procedure straight_bend_ddrr
   end interface
+  interface between_branches
+    module procedure between_branches_ddr
+  end interface
   interface tilt_at_kink
     module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
   end interface
@@ -105,6 +108,10 @@ module dual2_mod
     pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
+    end function
+    pure integer(c_int) function potlibc_branch_kind(gap, width) bind(c)
+      import c_double, c_int
+      real(c_double), value :: gap, width
     end function
     pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
@@ -772,6 +779,26 @@ contains
       return
     end if
     z = constant_d(acos(max(-1.0_c_double, min(1.0_c_double, cosine%re))))
+    if (kind == 2_c_int) then
+      z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      z%b = z%a
+      z%ab = z%a
+    end if
+  end function
+
+  ! The value where a surface changes from one branch to another. It has the
+  ! derivatives of both, if they agree within the width.
+  elemental function between_branches_ddr(chosen, other, width) result(z)
+    type(dual2), intent(in) :: chosen, other
+    real(c_double), intent(in) :: width
+    type(dual2) :: z
+    integer(c_int) :: kind
+    z = chosen
+    kind = potlibc_branch_kind(max(abs(chosen%re-other%re), &
+      abs(chosen%a-other%a), abs(chosen%b-other%b), &
+      abs(chosen%ab-other%ab)), width)
+    if (kind == 0_c_int) return
+    z = constant_d(chosen%re)
     if (kind == 2_c_int) then
       z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
       z%b = z%a

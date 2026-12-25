@@ -7,7 +7,8 @@
  * degrees. A bend energy whose slope is not zero there has a kink: its force
  * points in opposite directions on the two sides, so no force exists at it.
  * An angle taken from the size of a cosine has the same turning point at 90
- * degrees.
+ * degrees. A surface that treats the nearest atom in its own way can have a
+ * kink where two atoms are equally near.
  */
 #include <float.h>
 #include <math.h>
@@ -69,4 +70,14 @@ int potlibc_fold_kind(double cosine, double rest, double factor)
         return NO_KINK;
     }
     return kind_of_slope(factor * (acos(0.0) - rest));
+}
+
+/* Two branches of a surface meet here, and their energies or derivatives differ
+ * by `gap`. */
+int potlibc_branch_kind(double gap, double width)
+{
+    if (fabs(gap) <= width) {
+        return NO_KINK;
+    }
+    return energy_only != NULL && *energy_only ? FLAT : KINK;
 }

@@ -172,6 +172,11 @@ no energy is right, and the call returns
 :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
 molecule along z gives the energy on that side. The handle stays usable.
 
+``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
+other shapes with three points in line. A small bend gives an energy. Where F is
+equally far from both hydrogens and an O-H bond is long, it returns the energy
+but no force. See :doc:`accuracy`.
+
 Ownership and concurrency
 -------------------------
 

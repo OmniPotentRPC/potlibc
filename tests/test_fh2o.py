@@ -5,6 +5,12 @@
 
 ``soc-fh2o-nn`` adds a spin-orbit correction to ``fh2o-pipnn``. The planar
 geometries are the ones where an inverse cosine has no derivative.
+
+The correction takes a torsion. Where that is undefined the energy jumps, and
+the call must say so. The correction also has one form for each hydrogen that F
+can be closer to. Where F is equally far from both, the energy must be the
+deposited one, and the force must be refused if the two forms give different
+ones.
 """
 
 from __future__ import annotations
@@ -71,10 +77,45 @@ REFERENCES = {
         77.569817205988556, 77.310182795820538,
     ),
 }
+# The energy of fh2o-pipnn alone. The correction has no value here.
 COLLINEAR = (
     [0.0, 0.0, -0.97, 0.0, 0.0, 2.1, 0.0, 0.0, 3.0] + OXYGEN,
-    -19.591341603754543, -19.583800068922802,
+    -19.591341603754543,
 )
+# A straight H-O-H close to the reactants, and H-F in line with the centre of
+# mass of O-H close to the products.
+JUMPS = {
+    "all atoms in line": COLLINEAR[0],
+    "straight H-O-H": [0.0, 0.0, -0.96, 0.0, 0.0, 0.96, 1.9, 1.4, 0.6] + OXYGEN,
+    "H-F in line with O-H": [
+        0.97, 0.0, 0.0, 1.188483309188, 1.44, 0.0, 1.740483309188, 2.176, 0.0
+    ] + OXYGEN,
+}
+# H-O-H is straight, but the reactant part of the correction has no weight.
+STRETCHED = (
+    [0.0, 0.0, -0.97, 0.0, 0.0, 2.1, 0.3, 0.0, 2.95] + OXYGEN,
+    -19.426730319286,
+)
+# F equally far from both hydrogens: the deposited energy, and whether a force
+# exists. Both forms of the correction give the same force to 1e-8 hartree/bohr
+# unless an O-H bond is long.
+EQUAL = {
+    "short O-H": (
+        [0.8668, 0.6772, 0.0, -0.8668, 0.6772, 0.0, 0.0, 2.15, 1.0] + OXYGEN,
+        15.726971578420262, True,
+    ),
+    "long O-H": (
+        [1.1032, 0.8619, 0.0, -1.1032, 0.8619, 0.0, 0.0, 2.3, 1.0] + OXYGEN,
+        90.91272175033974, False,
+    ),
+}
+ROTATIONS = (
+    ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    ((2 / 3, -1 / 3, 2 / 3), (2 / 3, 2 / 3, -1 / 3), (-1 / 3, 2 / 3, 2 / 3)),
+    ((0.36, 0.48, -0.8), (-0.8, 0.6, 0.0), (0.48, 0.64, 0.6)),
+)
+NOT_FINITE = 9
+DISCONTINUOUS = 18
 # The source returns a constant energy outside the range of its fit.
 OUTSIDE = [0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0]
 
@@ -86,6 +127,31 @@ class Surface:
         self.handle = ctypes.c_void_p()
         if api.potlibc_create(surface_id.encode(), ctypes.byref(self.handle)):
             raise SystemExit(f"{surface_id}: cannot create a handle")
+
+    def statuses(self, x: list[float]) -> list[int]:
+        """Status of the energy, force, slope and product."""
+        doubles = ctypes.c_double * 12
+        geometry, value, result = doubles(*x), ctypes.c_double(), doubles()
+        direction = doubles(*(math.sin(3.0 * i + 1.0) for i in range(12)))
+        return [
+            self.api.potlibc_evaluate(
+                self.handle, 1, geometry, ctypes.byref(value), None),
+            self.api.potlibc_evaluate(
+                self.handle, 1, geometry, ctypes.byref(value), result),
+            self.api.potlibc_energy_directional_derivative(
+                self.handle, 1, geometry, direction, ctypes.byref(value)),
+            self.api.potlibc_hessian_vector_product(
+                self.handle, 1, geometry, direction, result),
+        ]
+
+    def energy(self, x: list[float]) -> float:
+        value = ctypes.c_double()
+        status = self.api.potlibc_evaluate(
+            self.handle, 1, (ctypes.c_double * 12)(*x), ctypes.byref(value), None
+        )
+        if status:
+            raise SystemExit(f"{self.name}: energy failed ({status}) at {x}")
+        return value.value
 
     def evaluate(self, x: list[float]) -> tuple[float, list[float]]:
         energy = ctypes.c_double()
@@ -118,6 +184,9 @@ def _load_api() -> ctypes.CDLL:
     api.potlibc_evaluate.argtypes = [
         ctypes.c_void_p, ctypes.c_size_t, doubles, doubles, doubles
     ]
+    api.potlibc_energy_directional_derivative.argtypes = [
+        ctypes.c_void_p, ctypes.c_size_t, doubles, doubles, doubles
+    ]
     api.potlibc_hessian_vector_product.argtypes = [
         ctypes.c_void_p, ctypes.c_size_t, doubles, doubles, doubles
     ]
@@ -126,6 +195,56 @@ def _load_api() -> ctypes.CDLL:
 
 def _bohr(angstrom: list[float]) -> list[float]:
     return [value / BOHR_TO_ANGSTROM for value in angstrom]
+
+
+def _turned(x: list[float], rotation: tuple, shift: float) -> list[float]:
+    return [
+        shift + sum(a * b for a, b in zip(row, x[atom : atom + 3]))
+        for atom in range(0, 12, 3) for row in rotation
+    ]
+
+
+def _check_torsion(corrected: Surface, compare) -> None:
+    for label, geometry in JUMPS.items():
+        for turn, rotation in enumerate(ROTATIONS):
+            x = _turned(_bohr(geometry), rotation, 0.7 * turn)
+            for status in corrected.statuses(x):
+                compare(f"status, {label}, turn {turn}", status, DISCONTINUOUS, 0.5)
+        # The energy exists next to such a shape, but depends on the side.
+        sides = [
+            corrected.evaluate([
+                value + 1.0e-5 * math.sin((side + 1.0) * (3.0 * index + 1.0))
+                for index, value in enumerate(_bohr(geometry))
+            ])[0] * KCAL_PER_HARTREE
+            for side in range(8)
+        ]
+        if not 0.003 < max(sides) - min(sides) < 0.25:
+            raise SystemExit(f"no energy step next to {label}: {sides}")
+    geometry, energy = STRETCHED
+    for turn, rotation in enumerate(ROTATIONS):
+        x = _turned(_bohr(geometry), rotation, 0.7 * turn)
+        compare("straight H-O-H with a long bond",
+                corrected.evaluate(x)[0] * KCAL_PER_HARTREE, energy,
+                1.0e-8)
+
+
+def _check_equal_distances(corrected: Surface, compare) -> None:
+    for label, (geometry, energy, smooth) in EQUAL.items():
+        expected = [0] + 3 * [0 if smooth else NOT_FINITE]
+        for turn, rotation in enumerate(ROTATIONS):
+            x = _turned(_bohr(geometry), rotation, 0.7 * turn)
+            compare(f"energy, F equally far, {label}",
+                    corrected.energy(x) * KCAL_PER_HARTREE, energy, 1.0e-8)
+            for status, wanted in zip(corrected.statuses(x), expected):
+                compare(f"status, F equally far, {label}, turn {turn}", status,
+                        wanted, 0.5)
+            x[6] += 1.0e-6
+            for status in corrected.statuses(x):
+                compare(f"status next to it, {label}", status, 0, 0.5)
+        if smooth:
+            gradient, _ = _derivative_errors(corrected, _bohr(geometry))
+            compare(f"gradient, F equally far, {label}", gradient, 0.0,
+                    DERIVATIVE_TOLERANCE)
 
 
 def _derivative_errors(surface: Surface, x: list[float]) -> tuple[float, float]:
@@ -154,16 +273,18 @@ def main() -> int:
         if not abs(actual - expected) < limit:
             failures.append(f"{label}: {actual!r}, not {expected!r}")
 
-    cases = {**REFERENCES, "collinear": COLLINEAR}
-    for label, (geometry, energy, corrected_energy) in cases.items():
+    compare("fh2o-pipnn, all atoms in line",
+            plain.evaluate(_bohr(COLLINEAR[0]))[0] * ev, COLLINEAR[1],
+            ENERGY_TOLERANCE)
+    _check_torsion(corrected, compare)
+    _check_equal_distances(corrected, compare)
+    for label, (geometry, energy, corrected_energy) in REFERENCES.items():
         x = _bohr(geometry)
         compare(f"fh2o-pipnn, {label}", plain.evaluate(x)[0] * ev, energy,
                 ENERGY_TOLERANCE)
         compare(f"soc-fh2o-nn, {label}",
                 corrected.evaluate(x)[0] * KCAL_PER_HARTREE, corrected_energy,
                 ENERGY_TOLERANCE)
-        if label == "collinear":
-            continue
         for surface in (plain, corrected):
             gradient, curvature = _derivative_errors(surface, x)
             compare(f"{surface.name}, gradient, {label}", gradient, 0.0,
@@ -177,7 +298,7 @@ def main() -> int:
         api.potlibc_destroy(surface.handle)
     if failures:
         raise SystemExit("\n".join(failures))
-    print(f"{len(cases) + 1} geometries match the deposited Fortran")
+    print(f"{len(REFERENCES) + 5} geometries match the deposited Fortran")
     return 0
 
 
