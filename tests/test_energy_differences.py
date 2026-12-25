@@ -7,7 +7,8 @@ The energy, its derivative and the product all come from one dual number, so a
 conversion that drops the derivative leaves them in agreement with each other.
 The geometries are the ones where a deposited source converts a value, leaves
 its arrays, uses a value before it sets it, takes a shortcut that skips a
-derivative, or fails because its atoms are on a line.
+derivative, puts equivalent hydrogens in a fixed order, or fails because its
+atoms are on a line.
 """
 
 from __future__ import annotations
@@ -69,6 +70,33 @@ def ethane(atoms: int) -> list[tuple[list[float], None]]:
           for value in ETHANE[atom]], None)
         for order in ETHANE_ORDERS
     ]
+
+
+# H C H H H O near the saddle point of CH4 + O, in bohr, and the energy of the
+# deposited code for this right-handed order of the hydrogens. For a left-handed
+# order it gives 3.57 kcal/mol more.
+METHANE_AND_OXYGEN = [
+    (1.975448572, 0.000286707, -0.285696966),
+    (0.003865526, 0.001546265, 0.342167760),
+    (-0.986625051, 1.710469317, -0.274164804),
+    (-0.986607635, -1.709865442, -0.267248592),
+    (0.016773232, 0.006704541, 2.892714253),
+    (0.027145356, 0.010858612, 4.942228350),
+]
+METHANE_AND_OXYGEN_ENERGY = -0.69556822062840
+
+
+def both_hands(
+    shape: list[tuple[float, float, float]], energy: float
+) -> list[tuple[list[float], float]]:
+    """Give H C H H H X as it is and with two hydrogens of methane swapped."""
+    return [
+        ([value for atom in order for value in shape[atom]], energy)
+        for order in ((0, 1, 2, 3, 4, 5), (0, 1, 3, 2, 4, 5))
+    ]
+
+
+CH4O = both_hands(METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY)
 
 
 def on_a_line(*positions: float) -> list[float]:
@@ -134,6 +162,8 @@ CASES = {
     "c2h6cl-rev2019": ethane(9),
     "c2h6o-v2020": ethane(9),
     "c2h6oh-v2020": ethane(10),
+    "ch4o95-2001": CH4O,
+    "ch4o98": CH4O,
     "clh2g3": CLH2,
     "clh2g3v": CLH2,
     "clh2gq": CLH2,

@@ -234,6 +234,12 @@ All notable changes to potlibc are documented here. The format follows
   by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
   for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
   and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `ch4o98` and `ch4o95-2001` return the same energy for every order of the
+  methane hydrogens. The deposited code depends on the handedness of that order
+  and gives two energies, 3.57 kcal/mol apart near the saddle point of CH4 + O.
+  The surfaces now use the handedness test of `ch4o98-2001`. The result differs
+  from the deposited code for left-handed orders, and where carbon has passed
+  through the plane of three hydrogens.
 
 ## [0.2.2] - 2026-11-22
 

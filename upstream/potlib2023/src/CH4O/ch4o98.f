@@ -607,6 +607,7 @@ c
 c  subroutine calculates symmetrized vop potential and derivatives              
 c                                                                               
        implicit double precision (a-h,o-z)                                      
+       double precision norma                                                   
 C                                                                               
       CHARACTER*75 REF(5)                                                       
 C                                                                               
@@ -658,6 +659,7 @@ C
        common /switch1/ sphi(4),dsphi(4),stheta(4),dstheta(4)                   
 C                                                                               
        dimension sumd2(4),sumd4(4)                                              
+       dimension in(3),a(3),b(3),axb(3),c(4,3),argd(4)                          
 c                                                                               
 c                                                                               
        vop=0.0d0                                                                
@@ -676,16 +678,52 @@ c
          l=k+1                                                                  
          if(l.gt.4)l=l-4                                                        
 c                                                                               
-c  if i is an even number then we have switched the vectors                     
-c  from a right handed set to a left handed set                                 
+c  jcc 6/4/99                                                                   
+c  modification to ensure that the set of methane CH bond vector                
+c  (rj,rk,rl) is a right-handed set                                             
 c                                                                               
-c  in this case we need to switch vectors k and l around                        
+       in(1)=j                                                                  
+       in(2)=k                                                                  
+       in(3)=l                                                                  
 c                                                                               
-         if((i.eq.2).or.(i.eq.4))then                                           
-           itemp=k                                                              
-           k=l                                                                  
-           l=itemp                                                              
+c  vector a is rk-rj, vector b is rl-rj                                         
+c                                                                               
+       do ind=1,3                                                               
+         a(ind)=q(nh(k,ind))-q(nh(j,ind))                                       
+         b(ind)=q(nh(l,ind))-q(nh(j,ind))                                       
+       enddo                                                                    
+c                                                                               
+c  axb is vector a cross b                                                      
+c                                                                               
+       axb(1)=a(2)*b(3)-a(3)*b(2)                                               
+       axb(2)=a(3)*b(1)-a(1)*b(3)                                               
+       axb(3)=a(1)*b(2)-a(2)*b(1)                                               
+       norma=axb(1)*axb(1)+axb(2)*axb(2)+axb(3)*axb(3)                          
+       norma=sqrt(norma)                                                        
+c                                                                               
+c  c is position vector of h(ii): calculate c(j),c(k),c(l)                      
+c                                                                               
+       do ii=1,3                                                                
+         do ind=1,3                                                             
+           c(in(ii),ind)=-tch(in(ii),ind)/rch(in(ii))                           
+         enddo                                                                  
+       enddo                                                                    
+c                                                                               
+c  argd is the dot product axb dot c                                            
+c                                                                               
+       do ii=1,3                                                                
+         argd(in(ii))=axb(1)*c(in(ii),1)+axb(2)*c(in(ii),2)                     
+     *                                +axb(3)*c(in(ii),3)                       
+         argd(in(ii))=argd(in(ii))/norma                                        
+c                                                                               
+c  if argd > 0 we need to switch vectors k and l around                         
+c                                                                               
+         if (argd(in(ii)).gt.0.d0) then                                         
+             itemp=k                                                            
+             k=l                                                                
+             l=itemp                                                            
          endif                                                                  
+       enddo                                                                    
 c                                                                               
 c  subroutine performs sum over j, k, l                                         
 c  sum2 = sum delta**2                                                          
