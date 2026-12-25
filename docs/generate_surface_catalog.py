@@ -46,7 +46,9 @@ def render(catalog: dict[str, Any]) -> str:
         "",
         "This page is generated from ``data/surfaces.json``. Descriptive text is",
         "copied from each deposited source header; an explicit ``Not recorded``",
-        "means that the vendor header contains no corresponding field.",
+        "means that the vendor header contains no corresponding field. A",
+        "``Note`` comes from potlibc and tells what a user of that surface should",
+        "know beyond its header.",
         "",
         f"The catalog contains **{len(catalog['surfaces'])}** callable surfaces.",
         "",
@@ -81,6 +83,8 @@ def render(catalog: dict[str, Any]) -> str:
             lines.append(f":DOI: {links}")
         else:
             lines.append(":DOI: Not recorded in the deposited source header.")
+        if "note" in documentation:
+            lines.append(f":Note: {rst(documentation['note'])}")
         lines.extend(
             [
                 f":Source: `{surface['path']} <{source_url}>`_",

@@ -106,6 +106,20 @@ All notable changes to potlibc are documented here. The format follows
   measured from the middle of each bond, and had read a card number beside the
   source as part of a statement, which dropped the dipole-dipole term. It
   publishes F H F H.
+- Ten surfaces return the energies of the original Fortran: `ch4t8`,
+  `clh2dims`, `n4pes-l-imls-g2-v1`, `oh2dim`, `oh2m2adp`, `oh2m2ap`, `oh2m3a`,
+  `oh2m3n`, `oh2pol` and `pes-h3cl`. Parameters that a source reads from its
+  file in one statement with several items, or as a whole array, had been lost
+  without an error. The energies of `n4pes-l-imls-g2-v1` were off by up to 2.6
+  hartree at the geometries that its authors publish. `ch4t8` and `oh2dim` had
+  ended the calling program instead. `ch4t8` now takes the Radau coordinates of
+  its deposited calling routine, and `oh2dim` adds its bending term.
+- `pes-h3cl` turns the two molecules by the right angle at long range. It had
+  taken the torsion in radians for degrees, which changed the energy by some
+  0.1 meV.
+- `oh2dim` keeps the energy zero that its source states, O far from H2. The
+  surface catalog notes that the deposited file, compiled unchanged, gives
+  energies that are lower by 109.489 kcal/mol.
 
 ## [0.2.2] - 2026-11-22
 
