@@ -7687,13 +7687,13 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
+          "H",
+          "H",
+          "H",
           "C",
-          "H",
-          "H",
-          "H",
           "H",
           "H",
           "H",
@@ -7701,10 +7701,10 @@
         ],
         "numbers": [
           6,
+          1,
+          1,
+          1,
           6,
-          1,
-          1,
-          1,
           1,
           1,
           1,
@@ -9060,7 +9060,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -9068,12 +9068,12 @@
           "C",
           "C",
           "C",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
           "S",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
           "H"
         ],
         "numbers": [
@@ -9083,12 +9083,12 @@
           6,
           6,
           6,
-          1,
-          1,
-          1,
-          1,
-          1,
           16,
+          1,
+          1,
+          1,
+          1,
+          1,
           1
         ]
       }
@@ -9603,7 +9603,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -9611,13 +9611,13 @@
           "C",
           "C",
           "C",
+          "O",
           "H",
           "H",
           "H",
           "H",
           "H",
-          "H",
-          "O"
+          "H"
         ],
         "numbers": [
           6,
@@ -9626,13 +9626,13 @@
           6,
           6,
           6,
+          8,
           1,
           1,
           1,
           1,
           1,
-          1,
-          8
+          1
         ]
       }
     },
@@ -10330,7 +10330,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -10338,16 +10338,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -10356,16 +10356,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -11063,7 +11063,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -11071,16 +11071,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -11089,16 +11089,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -11796,7 +11796,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -11804,16 +11804,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -11822,16 +11822,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -12529,7 +12529,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -12537,16 +12537,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -12555,16 +12555,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -13262,7 +13262,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -13270,16 +13270,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -13288,16 +13288,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -13995,7 +13995,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -14003,16 +14003,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -14021,16 +14021,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -14728,7 +14728,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -14736,16 +14736,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -14754,16 +14754,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -15461,7 +15461,7 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
           "C",
           "C",
@@ -15469,16 +15469,16 @@
           "C",
           "C",
           "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "S",
           "C",
           "H",
           "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "H",
-          "S"
+          "H"
         ],
         "numbers": [
           6,
@@ -15487,16 +15487,16 @@
           6,
           6,
           6,
+          1,
+          1,
+          1,
+          1,
+          1,
+          16,
           6,
           1,
           1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          16
+          1
         ]
       }
     },
@@ -16045,22 +16045,22 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
-          "H",
           "H",
           "H",
           "N",
+          "C",
+          "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
-          1,
           1,
           1,
           7,
+          6,
+          1,
           1,
           1
         ]
@@ -16314,18 +16314,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "BR"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -16470,10 +16470,10 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
@@ -16481,8 +16481,8 @@
           "N"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -16627,18 +16627,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "CL"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -16782,18 +16782,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "CL"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -16937,18 +16937,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "CL"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17103,18 +17103,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "F"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17269,18 +17269,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "F"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17424,18 +17424,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "F"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17586,18 +17586,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "O"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17741,18 +17741,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "O"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -17896,18 +17896,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "O"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -18329,18 +18329,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "O"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -18485,10 +18485,10 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
@@ -18496,8 +18496,8 @@
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -18643,10 +18643,10 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
@@ -18654,8 +18654,8 @@
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -18801,10 +18801,10 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
@@ -18812,8 +18812,8 @@
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -18958,18 +18958,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -19163,21 +19163,21 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
+          "H",
+          "H",
+          "H",
+          "H",
           "C",
-          "H",
-          "H",
-          "H",
-          "H",
           "H"
         ],
         "numbers": [
+          1,
+          1,
+          1,
+          1,
           6,
-          1,
-          1,
-          1,
-          1,
           1
         ]
       }
@@ -19368,21 +19368,21 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
+          "H",
+          "H",
+          "H",
+          "H",
           "C",
-          "H",
-          "H",
-          "H",
-          "H",
           "H"
         ],
         "numbers": [
+          1,
+          1,
+          1,
+          1,
           6,
-          1,
-          1,
-          1,
-          1,
           1
         ]
       }
@@ -19576,18 +19576,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -19760,18 +19760,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -19915,18 +19915,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -20453,18 +20453,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -20608,18 +20608,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -20763,18 +20763,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -20942,18 +20942,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -21097,18 +21097,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "C",
           "H",
+          "C",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          6,
           1,
+          6,
           1,
           1,
           1,
@@ -23024,20 +23024,20 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "CL",
+          "H",
           "N",
           "H",
           "H",
-          "H"
+          "CL"
         ],
         "numbers": [
-          17,
+          1,
           7,
           1,
           1,
-          1
+          17
         ]
       }
     },
@@ -23464,18 +23464,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "indexes",
         "symbols": [
-          "F",
+          "H",
           "F",
           "H",
-          "H"
+          "F"
         ],
         "numbers": [
-          9,
+          1,
           9,
           1,
-          1
+          9
         ]
       }
     },
@@ -23590,17 +23590,17 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "adapter",
         "symbols": [
           "F",
-          "F",
           "H",
+          "F",
           "H"
         ],
         "numbers": [
           9,
-          9,
           1,
+          9,
           1
         ]
       }
@@ -23716,17 +23716,17 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "adapter",
         "symbols": [
           "F",
-          "F",
           "H",
+          "F",
           "H"
         ],
         "numbers": [
           9,
-          9,
           1,
+          9,
           1
         ]
       }
@@ -23803,18 +23803,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "indexes",
         "symbols": [
-          "F",
+          "H",
           "F",
           "H",
-          "H"
+          "F"
         ],
         "numbers": [
-          9,
+          1,
           9,
           1,
-          1
+          9
         ]
       }
     },
@@ -29133,10 +29133,10 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "GE",
           "H",
+          "GE",
           "H",
           "H",
           "H",
@@ -29144,8 +29144,8 @@
           "H"
         ],
         "numbers": [
-          32,
           1,
+          32,
           1,
           1,
           1,
@@ -29297,18 +29297,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "GE",
           "H",
+          "GE",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          32,
           1,
+          32,
           1,
           1,
           1,
@@ -29459,18 +29459,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "GE",
           "H",
+          "GE",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          32,
           1,
+          32,
           1,
           1,
           1,
@@ -38387,18 +38387,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "H",
+          "N",
           "H",
           "H",
           "C",
           "N"
         ],
         "numbers": [
-          7,
           1,
+          7,
           1,
           1,
           6,
@@ -38548,18 +38548,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "H",
+          "N",
           "H",
           "H",
           "O",
           "H"
         ],
         "numbers": [
-          7,
           1,
+          7,
           1,
           1,
           8,
@@ -38709,17 +38709,17 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "H",
+          "N",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          7,
           1,
+          7,
           1,
           1,
           1
@@ -38868,17 +38868,17 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "H",
+          "N",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          7,
           1,
+          7,
           1,
           1,
           1
@@ -39027,17 +39027,17 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "H",
+          "N",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          7,
           1,
+          7,
           1,
           1,
           1
@@ -44395,18 +44395,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "SI",
           "H",
+          "SI",
           "H",
           "H",
           "H",
           "CL"
         ],
         "numbers": [
-          14,
           1,
+          14,
           1,
           1,
           1,
@@ -44550,18 +44550,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "SI",
           "H",
+          "SI",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          14,
           1,
+          14,
           1,
           1,
           1,
@@ -44705,18 +44705,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "SI",
           "H",
+          "SI",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          14,
           1,
+          14,
           1,
           1,
           1,
@@ -44860,18 +44860,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "SI",
           "H",
+          "SI",
           "H",
           "H",
           "H",
           "H"
         ],
         "numbers": [
-          14,
           1,
+          14,
           1,
           1,
           1,
@@ -48001,18 +48001,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "O",
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          8,
+          7,
+          7
         ]
       }
     },
@@ -48314,18 +48314,18 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
-          "N",
           "O",
-          "O"
+          "O",
+          "N",
+          "N"
         ],
         "numbers": [
-          7,
-          7,
           8,
-          8
+          8,
+          7,
+          7
         ]
       }
     },
@@ -49120,16 +49120,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },
@@ -49460,16 +49460,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },
@@ -49822,16 +49822,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },
@@ -50144,16 +50144,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },
@@ -50506,16 +50506,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },
@@ -50828,16 +50828,16 @@
       ],
       "atomic_metadata": {
         "kind": "fixed",
-        "source": "system_formula",
+        "source": "coordinate_header",
         "symbols": [
-          "N",
           "O",
-          "O"
+          "O",
+          "N"
         ],
         "numbers": [
-          7,
           8,
-          8
+          8,
+          7
         ]
       }
     },

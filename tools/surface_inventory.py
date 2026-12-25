@@ -78,6 +78,89 @@ ATOM_ORDER_CORRECTIONS = {
     "NaFH/nafh1v.f": ["NA", "H", "F"],
     "NaFH/nafh2d.f": ["NA", "H", "F"],
     "NaFH/nafh2v.f": ["NA", "H", "F"],
+    # The sketch of the molecule in the source gives C1 H2 H3 H4 C5 H6-H9.
+    "C2H7/c2h7.f": ["C", "H", "H", "H", "C", "H", "H", "H", "H"],
+    "C6H5SH/phsh_aprp.f90": ["C"] * 6 + ["S"] + ["H"] * 6,
+    "C6H6O/phoh_aprp.f": ["C"] * 6 + ["O"] + ["H"] * 6,
+    "CH3NH2/CH3NH2.f": ["H", "H", "N", "C", "H", "H", "H"],
+    "CH4CN/ch4cn-2016.f": ["H", "C", "H", "H", "H", "C", "N"],
+    "CH5/ch5j1.f": ["H", "H", "H", "H", "C", "H"],
+    "CH5/ch5j2.f": ["H", "H", "H", "H", "C", "H"],
+    "ClNH3/clnh3-2012.f": ["H", "N", "H", "H", "CL"],
+    "GeH4OH/geh4oh-2014.f": ["H", "GE", "H", "H", "H", "O", "H"],
+    "NH3CN/nh3cn.f": ["H", "N", "H", "H", "C", "N"],
+    "NH3OH/nh3oh-2013.f": ["H", "N", "H", "H", "O", "H"],
+    "SiH4Cl/sih4cl.f": ["H", "SI", "H", "H", "H", "CL"],
+    # Two HF molecules, each with its atoms together. The POTLIB-2001 versions
+    # take H first. The 4-1S versions take internal coordinates, and the
+    # generated adapter measures both bond vectors from F to H.
+    "F2H2/f2h2s2-2001.f": ["H", "F", "H", "F"],
+    "F2H2/f2h2sqsbde2001.f": ["H", "F", "H", "F"],
+    "F2H2/f2h2s2.f": ["F", "H", "F", "H"],
+    "F2H2/f2h2sqsbde.f": ["F", "H", "F", "H"],
+}
+# X(1)-X(3) is a hydrogen atom and X(4)-X(6) the central atom. ch5jg2008.f and
+# ch5jg2008X.f are not here: they number carbon first, although their INDEXES
+# array still has the older order.
+ATOM_ORDER_CORRECTIONS.update({
+    path: ["H", center, "H", "H", "H", *rest]
+    for center, rest, paths in [
+        ("C", ["BR"], ["CH4Br/ch4br.f"]),
+        ("C", ["CL"], [
+            "CH4Cl/ch4cl.f", "CH4Cl/ch4cl2001.f", "CH4Cl/ch4cl2005.f",
+        ]),
+        ("C", ["F"], [
+            "CH4F/ch4f-noso.f", "CH4F/ch4f-so.f", "CH4F/ch4f2006.f",
+        ]),
+        ("C", ["O"], [
+            "CH4O/ch4o-2014.f", "CH4O/ch4o00.f", "CH4O/ch4o01-2001.f",
+            "CH4O/ch4o98.f",
+        ]),
+        ("C", ["O", "H"], [
+            "CH4OH/ch4oh.f", "CH4OH/ch4oh2001.f", "CH4OH/ch4oh2014.f",
+        ]),
+        ("C", ["H"], [
+            "CH5/ch52008.f", "CH5/ch5jg2.f", "CH5/ch5jg2001.f",
+            "CH5/ch5jg2001X.f", "CH5/ch5jg2X.f", "CH5/ch5jgX.f",
+            "CH5/ch5jj.f", "CH5/ch5jj2.f", "CH5/ch5jj2001.f",
+        ]),
+        ("GE", ["H"], ["GeH5/geh5-2001.f", "GeH5/geh5.f"]),
+        ("N", [], ["NH4/nh4.f", "NH4/nh42001.f", "NH4/nh42009.f"]),
+        ("SI", ["H"], [
+            "SiH5/sih5-1-2001.f", "SiH5/sih5-2-2001.f", "SiH5/sih5-2.f",
+        ]),
+    ]
+    for path in paths
+})
+# Atoms 1-6 are the ring, S is atom 12 and the methyl carbon is atom 13.
+ATOM_ORDER_CORRECTIONS.update({
+    f"C7H8S/phsch3_{name}.f90":
+        ["C"] * 6 + ["H"] * 5 + ["S", "C"] + ["H"] * 3
+    for name in [
+        "aprp", "Ia", "II", "III", "S-1.8", "S-2.0", "S-2.2", "S-2.5",
+    ]
+})
+# The sources draw O1--O2 and N3--N4, or O1--O2 and N3.
+ATOM_ORDER_CORRECTIONS.update({
+    f"done/{path}": symbols
+    for symbols, paths in [
+        (["O", "O", "N", "N"], [
+            "N2O2/N2O2_3A_MB-PIP-MEG2.f90",
+            "N2O2/PES_N2O2_triplet_umn_v1.f90",
+        ]),
+        (["O", "O", "N"], [
+            f"NO2/NO2_{state}{version}"
+            for state in ("2Ap", "4Ap", "6Ap")
+            for version in ("_MB-PIP-MEG.f90", "_PIP-NN/no2-pipnn.f")
+        ]),
+    ]
+    for path in paths
+})
+ATOM_ORDER_SOURCES = {
+    "F2H2/f2h2s2-2001.f": "indexes",
+    "F2H2/f2h2sqsbde2001.f": "indexes",
+    "F2H2/f2h2s2.f": "adapter",
+    "F2H2/f2h2sqsbde.f": "adapter",
 }
 COORDINATE_CORRECTIONS = {
     "F2H/hf2jotii.f": (
@@ -565,7 +648,7 @@ def atomic_metadata(
     system: str, count: dict[str, Any], source_path: str, text: str
 ) -> dict[str, Any]:
     symbols = ATOM_ORDER_CORRECTIONS.get(source_path)
-    source = "coordinate_header"
+    source = ATOM_ORDER_SOURCES.get(source_path, "coordinate_header")
     formula = formula_symbols(system)
     if symbols is None and count["kind"] == "fixed" and int(count["value"]) == 3:
         indexes: list[int] = []
