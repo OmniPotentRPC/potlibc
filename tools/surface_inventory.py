@@ -179,7 +179,7 @@ _METHANE_HAND_FLUORINE_NOTE = (
     "0.12 kcal/mol apart on the product side. potlibc uses the handedness test "
     "of ch4o98-2001. The energies differ from those of the deposited file for "
     "the other hand, and where carbon has passed through the plane of three "
-    "hydrogens. In that plane the force on carbon jumps by less than 0.001 "
+    "hydrogens. In that plane the force on carbon jumps by up to 0.003 "
     "hartree/bohr."
     " The Morse term between carbon and fluorine uses the C-H length r0ch, 1.094 "
     "angstrom, although the parameter file also gives a C-F length r0cb of 1.320 "

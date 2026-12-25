@@ -113,10 +113,23 @@ The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
 where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
 size of the tilt between a C-H or C-C bond and the normal of a plane through
 three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
-lies in the plane, for example with H-H-C in line. ``ch5j1``, ``ch5j2``,
-``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` have that kink where carbon lies in
-the plane of three methane hydrogens, as in a flat CH3 with H2 near it. The
-refused shapes there are those within 1.4e-14 rad.
+lies in the plane, for example with H-H-C in line. The refused shapes there are
+those within 1.4e-14 rad.
+
+Most of these surfaces take the tilt of a bond from the plane of three hydrogens,
+and test on which side of it the central atom is. They have the same kink where
+that atom lies exactly in the plane, as in a flat CH3 near another molecule:
+``ch4*``, ``ch5j1``, ``ch5j2``, ``ch5jg2``, ``ch5jg2001``, ``ch5jg2008``,
+``ch5jj*``, ``ch52008``, ``geh4oh-2014``, ``geh5*``, ``nh4``, ``nh42001``,
+``sih4cl`` and ``sih5*``. The force on the central atom jumps there, by up to 0.03
+hartree/bohr for carbon, 0.08 for silicon and germanium, and 0.2 for nitrogen.
+
+A free flat CH3 can have the kink too. The rest angle of the tilt goes to 90
+degrees only when the other atoms are far away and the three bonds have their
+rest length. Away from that length the jump in a free CH3 is up to 0.002
+hartree/bohr. Where the slope of the energy is less than 1e-10 hartree/rad, the
+forces and products are returned. The other surfaces have no such test, or a rest
+angle of 90 degrees in the plane, and are smooth there.
 
 A bend that has no strength at the shape, because an atom is far away or a
 switch is zero, makes no kink, and nothing is refused. Neither is a straight
@@ -305,8 +318,10 @@ to return the same bits.
 
 A further test puts pairs of hydrogens in line with the atom between them on the
 51 surfaces with a kink there, and does the same for the other angles on 10 of
-them. It requires the energy at the kink, no derivative there, and all
-derivatives next to it.
+them. It also puts the central atom in the plane of three hydrogens on 35
+surfaces. It requires the energy at the kink, no derivative there, and all
+derivatives next to it. On six surfaces it requires the right product for a flat
+group without a kink.
 
 The same is done for three hydrogens in line, and for the shapes of C2H7 above.
 The test compares the energies on different sides of each shape. It requires

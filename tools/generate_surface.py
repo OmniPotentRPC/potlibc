@@ -1420,18 +1420,27 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         r"     *       -\2(i,in(ii))",
         2 if ethane else 1,
     )
-    if surface_id in {"ch5jg2", "ch5jg2001", "ch5jg2008"}:
-        # HORDER trades two hydrogens when one group of three has the wrong hand,
-        # which turns the normals of all four groups, so the energy jumps where
-        # carbon is in the plane of that group. ch4o98-2001 by the same authors
-        # tests each group. That is the angle to the normal on the far side of
-        # carbon, which the size of the cosine gives.
-        replace(
-            r"angle_at_kink(\(argd\(in\(ii\)\),\n +\* +theta0\(i,in\(ii\)\),"
-            r"fdelta\(i\)),1\.0d0,1\.0d0\)",
-            r"tilt_at_kink\1)",
-            1,
+    # Many surfaces test the hand of three hydrogens and trade two of them, so
+    # the cosine always has one sign. It is that of -abs(cosine), or of
+    # abs(cosine) for NH3, and the angle turns where the center is in the plane.
+    hand = re.search(r"(?i)if *\(argd\(in\(ii\)\)\.([gl]t)\.0\.d0\) then", text)
+    # HORDER trades two hydrogens when one group of three has the wrong hand,
+    # which turns the normals of all four groups, so the energy jumps where
+    # carbon is in the plane of that group. ch4o98-2001 by the same authors
+    # tests each group.
+    groups = surface_id in {"ch5jg2", "ch5jg2001", "ch5jg2008"}
+    if hand or groups:
+        bend = (
+            r"angle_at_kink\((argd\(in\(ii\)\)),\n"
+            r"( +\* +)((?:op)?theta0\(i,in\(ii\)\)),fdelta\(i\),1\.0d0,1\.0d0\)"
         )
+        tilt = r"tilt_at_kink(\1," "\n" r"\2\3,fdelta(i))"
+        if hand and hand[1].lower() == "lt":
+            tilt = (
+                r"acos(-1.0d0)-tilt_at_kink(\1," "\n"
+                r"\2acos(-1.0d0)-\3,fdelta(i))"
+            )
+        replace(bend, tilt, 1)
     if surface_id == "ch52008":
         # The deposit computes these forces itself.
         replace(
@@ -1442,8 +1451,8 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         )
         replace(
             r"^( +)deldot=(-?1\.0d0/sqrt\(1\.0d0-argd\(in\(ii\)\)\*\*2\))\*",
-            r"\1deldot=slope_at_kink(\2," "\n"
-            r"     *       argd(in(ii)),theta0(i,in(ii)),fdelta(i),1.0d0,1.0d0)*",
+            r"\1deldot=slope_at_fold(\2," "\n"
+            r"     *       argd(in(ii)),theta0(i,in(ii)),fdelta(i))*",
             2,
         )
     if "angh2o(i) = acos(cosine)" in text:
@@ -3188,13 +3197,21 @@ end subroutine pair_distances
 
 
 # The deposited code of ch52008 runs in plain double precision for energies and
-# forces. dual2_mod and jet3_mod have the same three procedures.
+# forces. dual2_mod and jet3_mod have the same procedures.
 _CBE_KINKS = """\
 double precision function angle_at_kink(cosine,rest,f,g,h)
   implicit none
   double precision, intent(in) :: cosine,rest,f,g,h
   angle_at_kink=acos(max(-1.0d0,min(1.0d0,cosine)))
 end function angle_at_kink
+
+double precision function tilt_at_kink(cosine,rest,f)
+  implicit none
+  double precision, intent(in) :: cosine,rest,f
+  tilt_at_kink=-abs(cosine)
+  if (tilt_at_kink<-1.0d0) tilt_at_kink=-1.0d0
+  tilt_at_kink=acos(tilt_at_kink)
+end function tilt_at_kink
 
 double precision function slope_at_kink(slope,cosine,rest,f,g,h)
   use iso_c_binding, only: c_double,c_int
@@ -3245,6 +3262,23 @@ subroutine plane_at_line(cx,cy,cz,norm,a1,a2,a3,b1,b2,b3, &
   norm=1.0d0
   if (kind == 2) cx=ieee_value(0.0d0,ieee_quiet_nan)
 end subroutine plane_at_line
+
+double precision function slope_at_fold(slope,cosine,rest,f)
+  use iso_c_binding, only: c_double,c_int
+  use ieee_arithmetic, only: ieee_quiet_nan,ieee_value
+  implicit none
+  double precision, intent(in) :: slope,cosine,rest,f
+  double precision, external :: slope_at_kink
+  interface
+    pure integer(c_int) function potlibc_fold_kind(cosine,rest,factor) bind(c)
+      import c_double,c_int
+      real(c_double), value :: cosine,rest,factor
+    end function
+  end interface
+  slope_at_fold=slope_at_kink(slope,cosine,rest,f,1.0d0,1.0d0)
+  if (potlibc_fold_kind(cosine,rest,f)==2) &
+    slope_at_fold=ieee_value(0.0d0,ieee_quiet_nan)
+end function slope_at_fold
 """
 
 

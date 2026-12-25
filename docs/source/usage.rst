@@ -162,12 +162,12 @@ surfaces have such points as well. No force exists there, and the call returns :
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of
 methane and similar molecules has a kink, and no force exists. The same holds
 for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours, and
-for ``ch5j1``, ``ch5j2``, ``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` with carbon
-in the plane of three methane hydrogens, as in a flat CH3 with H2 near it. A
-call for a force or a product then returns
+for 35 surfaces with the central atom exactly in the plane of three hydrogens, as
+in a flat CH3. A call for a force or a product then returns
 :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Pass ``NULL`` for the forces to
 get the energy. The refused range is 4e-8 rad wide, so a small bend is enough to
-leave it. See :doc:`accuracy`.
+leave it. For a flat CH3, a shift of carbon by 1e-9 bohr out of the plane gives
+the force on that side. See :doc:`accuracy`.
 
 The energy of ``nich4`` jumps when carbon crosses z = 0. With carbon at z = 0
 no energy is right, and the call returns
