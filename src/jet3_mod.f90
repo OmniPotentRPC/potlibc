@@ -494,6 +494,11 @@ contains
     t = tanh(a%re)
     u = 1d0 - t * t
     c%re = t
+    if (u == 0d0) then
+      ! An overflowed argument has no usable derivatives; tanh is flat there.
+      call zero_deriv(c)
+      return
+    end if
     c%d1 = (1d0 - c%re * c%re) * a%d1
     c%d2 = u * a%d2 - 2d0 * t * u * a%d1 * a%d1
     c%d3 = u * a%d3 - 6d0 * t * u * a%d1 * a%d2 + (4d0 * t * t * u - 2d0 * u * u) * a%d1 * a%d1 * a%d1

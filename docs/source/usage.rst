@@ -93,6 +93,11 @@ Every fallible call returns :c:enum:`potlibc_status`.
 for logs. Failed creation leaves the output handle as ``NULL``. Input and
 output arrays may not overlap, and coordinates and directions must be finite.
 
+Some deposited sources execute ``STOP`` for a geometry they do not cover. The
+call then returns :c:enumerator:`POTLIBC_ERROR_SURFACE_STOPPED`, the calling
+program continues, and the handle stays usable for other geometries. A surface
+that refuses during creation returns the same status and no handle.
+
 Ownership and concurrency
 -------------------------
 
@@ -100,4 +105,5 @@ A handle owns one private plugin image. Adapters other than CBE restore a
 writable-data snapshot before each seed. Different handles may be evaluated
 concurrently. Do not overlap two
 calls on the same handle, and do not destroy a handle while a call is active.
-Create one handle per worker when a surface is shared by a thread pool.
+Create one handle per worker when a surface is shared by a thread pool. Handles
+may be created from several threads; the library creates them one at a time.

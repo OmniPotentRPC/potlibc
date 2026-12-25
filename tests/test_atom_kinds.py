@@ -17,9 +17,6 @@ KINDS = {"element": 0, "group": 1, "model": 2}
 MASS_SOURCES = {"stated": 1, "inferred": 2, "not stated": 3}
 MASS_OF_ELEMENT = 0
 ATOM_INDEX_ERROR = 15
-UNSUPPORTED = 10
-# Surfaces that stop the program. Their atoms are still unknown here.
-UNKNOWN = {"nich4", "niheam5", "niheam6", "niheam7"}
 CLUSTER_SIZE = 6
 
 # Labels and masses that the sources and publications give.
@@ -148,10 +145,6 @@ def _check_surface(api: ctypes.CDLL, record: dict) -> int:
             ATOM_INDEX_ERROR
         ):
             raise ValueError("an atom index past the end is accepted")
-        if name in UNKNOWN:
-            if api.potlibc_get_atom(handle, 0, ctypes.byref(atom)) != UNSUPPORTED:
-                raise ValueError("an unknown atom is described")
-            return 0
         numbers = _expected_numbers(record, count)
         pseudo = PSEUDO.get(name)
         for index, number in enumerate(numbers):

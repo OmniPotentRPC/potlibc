@@ -55,9 +55,27 @@ ARCHIVED_SURFACES = {
     "NinR/niheam6.f": ("NinR/niheam6.tar", "EAM6/hni6.f"),
     "NinR/niheam7.f": ("NinR/niheam7.tar", "EAM7/hni7.f"),
 }
+# The headers call the atom count variable, but the lattice in the archived
+# fort.4 fixes how many atoms SURF takes: the gas atoms, and the three nickel
+# atoms that the H/Ni potentials leave out of the lattice.
+ARCHIVED_ATOMS = {
+    "NinR/nich4.f": ["H", "H", "H", "H", "C"],
+    "NinR/niheam5.f": ["H", "NI", "NI", "NI"],
+    "NinR/niheam6.f": ["H", "NI", "NI", "NI"],
+    "NinR/niheam7.f": ["H", "NI", "NI", "NI"],
+}
 
 # What a user of one surface must know and its deposited header does not say
+_ETHANE_NOTE = (
+    "The deposited source gives a reaction energy of -1.09 kcal/mol for H + C2H6 "
+    "-> H2 + C2H5, between its own minima. The publication, J. Chem. Phys. 124, "
+    "044315 (2006), gives -0.43 kcal/mol. The barrier agrees with it, at 11.45 "
+    "kcal/mol. The difference comes from the published code: potlibc returns "
+    "its values unchanged."
+)
 SURFACE_NOTES = {
+    "C2H7/c2h7.f": _ETHANE_NOTE,
+    "C2H7/c2h7pot5.f": _ETHANE_NOTE,
     "OH2/oh2dim.f": (
         "The energy is zero with O far from H2, as the source states and as in "
         "oh2dim2001. The deposited file does not do that when it is compiled "
@@ -637,6 +655,8 @@ def atom_count(
     family: str,
     relative: str,
 ) -> dict[str, Any]:
+    if relative in ARCHIVED_ATOMS:
+        return {"kind": "fixed", "value": len(ARCHIVED_ATOMS[relative])}
     value = fields.get("number of bodies", "")
     match = re.search(r"\d+", value)
     if match:
@@ -786,8 +806,13 @@ def atomic_metadata(
             "symbols": elements,
             "numbers": [ATOMIC_NUMBERS[symbol] for symbol in elements],
         }
-    symbols = ATOM_ORDER_CORRECTIONS.get(source_path)
-    source = ATOM_ORDER_SOURCES.get(source_path, "coordinate_header")
+    symbols = ATOM_ORDER_CORRECTIONS.get(
+        source_path, ARCHIVED_ATOMS.get(source_path)
+    )
+    source = ATOM_ORDER_SOURCES.get(
+        source_path,
+        "archived_data" if source_path in ARCHIVED_ATOMS else "coordinate_header",
+    )
     formula = formula_symbols(system)
     if symbols is None and count["kind"] == "fixed" and int(count["value"]) == 3:
         indexes: list[int] = []

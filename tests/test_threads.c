@@ -10,12 +10,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { surface_count = 6, thread_count = 64, handles_per_thread = 2 };
+enum { surface_count = 8, thread_count = 64, handles_per_thread = 2 };
 static const char *const surfaces[surface_count] = {
     "ch52008", "brh2sec2001", "fh2sk2001",
     "h3tk2001", "ih2raff2001", "clhclbcmr2001",
+    /* These read their parameters through Fortran units. */
+    "oh2dim", "ch4br",
 };
-static const double cbe_geometry[18] = {
+static const double methane_geometry[18] = {
     2.5448986937601746, 3.0319878740728727, 2.603957609783651,
     1.1100980488026544, 1.3613545004038685, 1.1486133528262976,
     0.013880929393421192, 0.2086334261632169, 2.457516169583444,
@@ -86,9 +88,10 @@ int main(void)
         if (potlibc_create(surfaces[i], &handle) != POTLIBC_SUCCESS) return 1;
         if (potlibc_get_metadata(handle, &metadata) != POTLIBC_SUCCESS) return 2;
         serial[i].coordinates = 3 * metadata.atom_count;
-        if (i == 0 && serial[i].coordinates == 18) {
-            memcpy(serial[i].geometry, cbe_geometry, sizeof(cbe_geometry));
-        } else if (i != 0 && serial[i].coordinates == 9) {
+        if (serial[i].coordinates == 18) {
+            memcpy(serial[i].geometry, methane_geometry,
+                   sizeof(methane_geometry));
+        } else if (serial[i].coordinates == 9) {
             memcpy(serial[i].geometry, triatomic_geometry,
                    sizeof(triatomic_geometry));
         } else {

@@ -313,11 +313,29 @@ done:
     return result;
 }
 
+static const char *running;
+
+/* A STOP in a deposited source ends the process with exit code 0. */
+static void fail_unfinished_check(void)
+{
+    if (running != NULL) {
+        fprintf(stderr, "%s: the surface ended the calling program\n",
+                running);
+        _Exit(1);
+    }
+}
+
 int main(int argc, char **argv)
 {
+    if (atexit(fail_unfinished_check) != 0) {
+        return 1;
+    }
     for (int surface = 1; surface < argc; ++surface) {
-        if (check_surface(argv[surface]) != 0) {
-            return surface;
+        running = argv[surface];
+        const int result = check_surface(argv[surface]);
+        running = NULL;
+        if (result != 0) {
+            return 1;
         }
     }
     printf("consistency: %d surfaces passed dual gradient and HVP checks\n",

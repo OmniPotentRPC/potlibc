@@ -16,6 +16,15 @@ struct state_region {
     size_t size;
 };
 
+typedef void (*stop_handler_fn)(void *);
+
+/*
+ * The host sets the handler before it initializes the plugin, so the state
+ * snapshot always holds it.
+ */
+static stop_handler_fn stop_handler;
+static void *stop_data;
+
 static struct state_region *regions;
 static size_t region_count;
 
@@ -123,4 +132,61 @@ void potlibc_state_release(void)
         free(regions[index].snapshot);
     }
     free(regions);
+}
+
+void potlibc_state_on_stop(stop_handler_fn handler, void *data)
+{
+    stop_handler = handler;
+    stop_data = data;
+}
+
+static _Noreturn void stop_surface(void)
+{
+    if (stop_handler != NULL) {
+        stop_handler(stop_data);
+    }
+    abort();
+}
+
+/*
+ * gfortran compiles STOP, ERROR STOP, and CALL EXIT to these calls. -Bsymbolic
+ * binds the calls of a plugin to the definitions below instead of to
+ * libgfortran, so a deposited source cannot end the calling program.
+ */
+_Noreturn void _gfortran_stop_numeric(int code, bool quiet)
+{
+    (void)code;
+    (void)quiet;
+    stop_surface();
+}
+
+_Noreturn void _gfortran_stop_string(const char *text, size_t length,
+                                     bool quiet)
+{
+    (void)text;
+    (void)length;
+    (void)quiet;
+    stop_surface();
+}
+
+_Noreturn void _gfortran_error_stop_numeric(int code, bool quiet)
+{
+    (void)code;
+    (void)quiet;
+    stop_surface();
+}
+
+_Noreturn void _gfortran_error_stop_string(const char *text, size_t length,
+                                           bool quiet)
+{
+    (void)text;
+    (void)length;
+    (void)quiet;
+    stop_surface();
+}
+
+_Noreturn void _gfortran_exit_i4(int *status)
+{
+    (void)status;
+    stop_surface();
 }

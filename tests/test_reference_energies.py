@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Rohit Goswami
+# SPDX-License-Identifier: BSD-3-Clause
+"""Compare repaired surfaces with energies from outside their own adapter.
+
+The consistency checks compare a surface with its own derivatives, so they
+pass for an adapter that converts its constants twice. The references here are
+the output files that the deposit ships for its nickel surfaces, the POTLIB 2001
+edition of the same surface, and the published barrier of H + C2H6.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import re
+import sys
+import tarfile
+from pathlib import Path
+
+from test_atom_order import _load_api
+from test_nonzero_energy import BOHR, SPACINGS, _cluster
+
+
+KCAL_PER_HARTREE = 627.5094740631
+
+# Surface: the geometries whose energies its archive in src/NinR ships
+NICKEL = {
+    "nich4": range(6),
+    "niheam5": (6, 7),
+    "niheam6": (6, 7),
+    "niheam7": (6, 7),
+}
+
+# Surface: its atom count and the POTLIB 2001 edition with the same constants
+EDITIONS_2001 = {
+    "ch4cl": (6, "ch4cl2001"),
+    "ch4o00": (6, "ch4o01-2001"),
+    "ch4o98": (6, "ch4o95-2001"),
+    "ch4oh": (7, "ch4oh2001"),
+    "ch5jg2": (6, "ch5jg2001"),
+    "ch5jg2x": (6, "ch5jg2001x"),
+    "ch5jgx": (6, "ch5jg2001x"),
+    "ch5jj": (6, "ch5jj2001"),
+    "ch5jj2": (6, "ch5jj2001"),
+    "geh5": (6, "geh5-2001"),
+    "nh4": (5, "nh42001"),
+    "sih5-2": (6, "sih5-2-2001"),
+}
+
+# Stationary points of c2h7 in Angstrom, ordered C H H H C H H H H. Each has a
+# gradient below 2e-7 hartree/bohr. Chakraborty, Zhao, Lin and Truhlar, J.
+# Chem. Phys. 124, 044315 (2006), Table I: a barrier of 11.45 kcal/mol.
+ETHANE_AND_HYDROGEN = [
+    -0.051014104, 0.020093927, 0.010145724,
+    0.927965889, 0.034808949, -0.460813292,
+    -0.583624220, 0.899998115, -0.339876949,
+    -0.577763014, -0.845354206, -0.382226380,
+    0.048684668, -0.016088755, 1.515137684,
+    0.577137231, 0.854719264, 1.890457504,
+    -0.937110964, -0.030423779, 1.969489051,
+    0.583031554, -0.900508064, 1.847868384,
+    7.496324129, -13.018877618, 7.275238315,
+]
+SADDLE_POINT = [
+    -0.029928539, -0.031137741, 0.002717957,
+    0.963033039, -0.062544328, -0.436891767,
+    -0.533739740, 0.815728845, -0.455140520,
+    -0.543388101, -0.917199443, -0.359887247,
+    0.002004767, 0.047566045, 1.497544471,
+    0.556217124, 0.886642062, 1.894897079,
+    -0.970969058, 0.020764543, 1.968568686,
+    0.640268421, -1.034134722, 2.010104866,
+    1.076059446, -1.773700279, 2.348337536,
+]
+C2H7_BARRIER = 11.45
+
+
+def _energies(
+    api: ctypes.CDLL, surface_id: str, geometries: list[list[float]]
+) -> list[float]:
+    """Energies in hartree; every geometry must also have finite forces."""
+    handle = ctypes.c_void_p()
+    status = api.potlibc_create(surface_id.encode(), ctypes.byref(handle))
+    if status:
+        raise SystemExit(f"{surface_id}: creation returned status {status}")
+    energies = []
+    for geometry in geometries:
+        x = (ctypes.c_double * len(geometry))(*geometry)
+        force = (ctypes.c_double * len(geometry))()
+        energy = ctypes.c_double()
+        status = api.potlibc_evaluate(handle, 1, x, ctypes.byref(energy), force)
+        if status:
+            raise SystemExit(f"{surface_id}: evaluation returned status {status}")
+        energies.append(energy.value)
+    api.potlibc_destroy(handle)
+    return energies
+
+
+def _nickel_reference(
+    vendor: Path, surface_id: str, number: int
+) -> tuple[list[float], float]:
+    """The geometry and the energy in kcal/mol of one run in the deposit."""
+    with tarfile.open(vendor / "src" / "NinR" / f"{surface_id}.tar") as package:
+        files = {Path(member.name).name: member for member in package.getmembers()}
+        fields = package.extractfile(files[f"geom{number}"]).read().split()
+        output = package.extractfile(files["test.out"]).read().decode("latin-1")
+    energy = re.search(rf"geom{number}:.*?Energy =\s*(\S+)", output, re.S)
+    return [float(value) for value in fields[1:]], float(energy.group(1))
+
+
+def main() -> int:
+    vendor = Path(sys.argv[1])
+    api = _load_api()
+    failures = []
+    checks = 0
+
+    def expect(name: str, actual: float, expected: float, bound: float) -> None:
+        nonlocal checks
+        checks += 1
+        if not abs(actual - expected) <= bound:
+            failures.append(f"{name}: {actual:.9g} instead of {expected:.9g}")
+
+    for surface_id, numbers in NICKEL.items():
+        runs = [_nickel_reference(vendor, surface_id, n) for n in numbers]
+        energies = _energies(api, surface_id, [geometry for geometry, _ in runs])
+        for number, energy, (_, reference) in zip(numbers, energies, runs):
+            # The archive prints six decimals.
+            expect(f"{surface_id} geom{number}", energy * KCAL_PER_HARTREE,
+                   reference, 1.0e-5)
+
+    for surface_id, (atoms, edition) in EDITIONS_2001.items():
+        clusters = [_cluster(atoms, spacing) for spacing in SPACINGS]
+        for spacing, energy, reference in zip(
+            SPACINGS, _energies(api, surface_id, clusters),
+            _energies(api, edition, clusters),
+        ):
+            expect(f"{surface_id} at spacing {spacing}", energy, reference,
+                   1.0e-12 * abs(reference))
+
+    for surface_id in ("c2h7", "c2h7pot5"):
+        reactants, saddle_point = _energies(api, surface_id, [
+            [value / BOHR for value in geometry]
+            for geometry in (ETHANE_AND_HYDROGEN, SADDLE_POINT)
+        ])
+        expect(f"{surface_id} barrier",
+               (saddle_point - reactants) * KCAL_PER_HARTREE, C2H7_BARRIER, 5.0e-3)
+
+    if failures:
+        raise SystemExit("\n".join(failures))
+    print(f"{checks} energies match their references")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

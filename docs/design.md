@@ -75,10 +75,16 @@ contaminating another seed. Formatted parameter records are read into the
 real lane of dual values and their derivative lanes are initialized
 explicitly.
 
-This design uses no global lock and does not consume glibc ELF namespaces.
-glibc's thread-safe `dlopen` and `dlclose` implementation handles concurrent
-image creation and removal; evaluations touch only their handle's private
-image and, except for CBE, its snapshot. The parallel test keeps 128 handles
-live across 64 threads and compares six surfaces bit-for-bit with serial
+A `STOP` in a deposited source would end the process. Each plugin defines the
+gfortran runtime functions that `STOP` and `CALL EXIT` compile to, and they
+jump back to the public function that called the surface, which returns
+`POTLIBC_ERROR_SURFACE_STOPPED`.
+
+Evaluation takes no global lock, and the design does not consume glibc ELF
+namespaces. Creation takes one, because deposited sources read parameters
+through Fortran unit numbers that all plugins share. Evaluations touch only
+their handle's private image and, except for CBE, its snapshot; no surface
+reads a file after its handle exists. The parallel test keeps 128 handles
+live across 64 threads and compares eight surfaces bit-for-bit with serial
 evaluation. That test is also built and run with ThreadSanitizer when the
 compiler accepts `-fsanitize=thread` at compile time and at link time.

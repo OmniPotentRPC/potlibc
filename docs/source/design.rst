@@ -58,6 +58,23 @@ before invoking transformed surface code. CBE keeps the deposited analytic
 ``pot`` path and does not restore a snapshot. Its isolation is still the
 private plugin image.
 
+Five surfaces read their parameter file in the first evaluation instead of
+during initialization. Their adapters evaluate once before the snapshot, so a
+restored image already holds the parameters.
+
+STOP statements
+---------------
+
+gfortran compiles ``STOP``, ``ERROR STOP`` and ``CALL EXIT`` to calls into its
+runtime library, which end the process. ``src/plugin_state.c`` defines those
+functions inside each plugin, and the plugin binds its calls to them. They jump
+back to the public function that called the surface, which returns
+:c:enumerator:`POTLIBC_ERROR_SURFACE_STOPPED`. The next call restores the
+snapshot, so an interrupted evaluation leaves nothing behind.
+
+Shared libraries and COMMON blocks
+----------------------------------
+
 Symbolic references are bound within each plugin. Distinct handles therefore
 do not share the surface's Fortran ``COMMON`` blocks or ``SAVE`` variables,
 while standard runtime libraries remain shared in the base namespace.

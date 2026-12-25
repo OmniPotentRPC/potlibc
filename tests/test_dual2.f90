@@ -47,6 +47,23 @@ program test_dual2
   z = x**2.5d0
   call expect(z, 0d0, 0d0, 0d0, 0d0, "five-halves power at zero")
 
+  x = exp(dual2(800d0, 1d0, 2d0, 3d0))
+  z = tanh(x)
+  call expect(z, 1d0, 0d0, 0d0, 0d0, "tanh of an overflowed argument")
+  z = 1d0/(1d0 + x)
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "real over an overflowed argument")
+  z = dual2(3d0, 1d0, 2d0, 3d0)/x
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "dual over an overflowed argument")
+  z = acos(dual2(1d0, 0d0, 0d0, 0d0))
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "acos of a clipped cosine")
+  z = asin(dual2(0d0, 0d0, 0d0, 0d0))
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "asin of a constant")
+  y = dual2(2d0**(-400), 2d0**(-400), 2d0**(-400), 0d0)
+  z = y/y
+  call expect(z, 1d0, 0d0, 0d0, 0d0, "quotient of tiny values")
+  z = 2d0**(-400)/y
+  call expect(z, 1d0, -1d0, -1d0, 2d0, "real over a tiny value")
+
   x = dual2(1d0, 1d0, 2d0, 3d0)
   z = min(1d0, x)
   call expect(z, 1d0, 0d0, 0d0, 0d0, "min constant-bound tie")

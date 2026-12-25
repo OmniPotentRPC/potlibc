@@ -197,34 +197,37 @@ PEROXIDE: Atoms = [
 CASES: list[tuple[str, str, Atoms, list[str]]] = [
     ("H C H H H O H", "C H H H H O H",
      METHANE + _far("O", "H", 0.97),
-     ["ch4oh2014", "ch4oh2001"]),
+     ["ch4oh", "ch4oh2014", "ch4oh2001"]),
     ("H GE H H H O H", "GE H H H H O H",
      GERMANE + _far("O", "H", 0.97), ["geh4oh-2014"]),
     ("H C H H H C N", "C H H H H C N",
      METHANE + _far("C", "N", 1.17), ["ch4cn-2016"]),
     ("H C H H H CL", "C H H H H CL",
-     METHANE + _far("CL"), ["ch4cl2001", "ch4cl2005"]),
+     METHANE + _far("CL"), ["ch4cl", "ch4cl2001", "ch4cl2005"]),
     ("H C H H H BR", "C H H H H BR",
      METHANE + _far("BR"), ["ch4br"]),
     ("H C H H H F", "C H H H H F",
      METHANE + _far("F"), ["ch4f-noso", "ch4f-so", "ch4f2006"]),
     ("H C H H H O", "C H H H H O",
      METHANE + _far("O"),
-     ["ch4o-2014", "ch4o01-2001", "ch4o95-2001", "ch4o98-2001"]),
+     ["ch4o-2014", "ch4o00", "ch4o01-2001", "ch4o95-2001", "ch4o98",
+      "ch4o98-2001"]),
     ("H C H H H H", "C H H H H H",
      METHANE + _far("H"),
-     ["ch52008", "ch5jg2", "ch5jg2001", "ch5jg2001x", "ch5jg2x", "ch5jj2",
-      "ch5jj2001"]),
+     ["ch52008", "ch5jg2", "ch5jg2001", "ch5jg2001x", "ch5jg2x", "ch5jgx",
+      "ch5jj", "ch5jj2", "ch5jj2001"]),
+    ("H H H H C H", "H C H H H H",
+     METHANE + _far("H"), ["ch5j1", "ch5j2"]),
     ("C H H H H H", "H C H H H H",
      METHANE + _far("H"), ["ch5jg2008", "ch5jg2008x"]),
     ("H SI H H H CL", "SI H H H H CL",
      SILANE + _far("CL"), ["sih4cl"]),
     ("H SI H H H H", "SI H H H H H",
-     SILANE + _far("H"), ["sih5-1-2001", "sih5-2-2001"]),
+     SILANE + _far("H"), ["sih5-1-2001", "sih5-2", "sih5-2-2001"]),
     ("H GE H H H H", "GE H H H H H",
-     GERMANE + _far("H"), ["geh5-2001"]),
+     GERMANE + _far("H"), ["geh5", "geh5-2001"]),
     ("H N H H H", "N H H H H",
-     _ammonia() + _far("H"), ["nh42001", "nh42009"]),
+     _ammonia() + _far("H"), ["nh4", "nh42001", "nh42009"]),
     ("H N H H CL", "CL N H H H",
      _ammonia() + _far("CL"), ["clnh3-2012"]),
     ("H N H H C N", "N H H H C N",
@@ -293,19 +296,6 @@ CASES: list[tuple[str, str, Atoms, list[str]]] = [
      [f"phsch3-{name}" for name in
       ("aprp", "ia", "ii", "iii", "s-1-8", "s-2-0", "s-2-2", "s-2-5")]),
 ]
-# The generated adapters of these surfaces give a zero energy at every geometry,
-# so only the published order can be checked.
-ORDER_ONLY = {
-    "H C H H H CL": ["ch4cl"],
-    "H C H H H O": ["ch4o00", "ch4o98"],
-    "H C H H H O H": ["ch4oh"],
-    "H C H H H H": ["ch5jgx", "ch5jj"],
-    "H H H H C H": ["ch5j1", "ch5j2"],
-    "H GE H H H H": ["geh5"],
-    "H N H H H": ["nh4"],
-    "H SI H H H H": ["sih5-2"],
-}
-
 
 def _load_api() -> ctypes.CDLL:
     build_root = Path(os.environ["POTLIBC_PLUGIN_DIR"])
@@ -371,7 +361,7 @@ def _check(
     surface_id: str,
     expected: str,
     rejected: str,
-    molecule: Atoms | None,
+    molecule: Atoms,
 ) -> str | None:
     listed = catalog[surface_id]
     if listed != expected.split():
@@ -383,8 +373,6 @@ def _check(
         order = _published_order(api, handle)
         if order != expected.split():
             return f"metadata reports {' '.join(order)}, not {expected}"
-        if molecule is None:
-            return None
         energy, force = _evaluate(api, handle, order, molecule)
         wrong_energy, wrong_force = _evaluate(
             api, handle, rejected.split(), molecule
@@ -413,10 +401,6 @@ def main() -> int:
     checks = [
         (surface_id, order, rejected, molecule)
         for order, rejected, molecule, surfaces in CASES
-        for surface_id in surfaces
-    ] + [
-        (surface_id, order, "", None)
-        for order, surfaces in ORDER_ONLY.items()
         for surface_id in surfaces
     ]
     failures = []

@@ -10,6 +10,11 @@ module dual2_mod
     real(c_double) :: re, a, b, ab
   end type
 
+  ! A quotient whose denominator lies outside this range is differentiated
+  ! without powers of the denominator, which would overflow or underflow.
+  real(c_double), parameter, private :: smallest_power_base = 1d-100
+  real(c_double), parameter, private :: largest_power_base = 1d150
+
   interface assignment(=)
     module procedure assign_r, assign_s, assign_i
   end interface
@@ -406,9 +411,27 @@ contains
     z = unary_d(x, 1.0_c_double/x%re, -1.0_c_double/x%re**2, 2.0_c_double/x%re**3)
   end function
 
+  elemental function extreme_quotient(x, y) result(z)
+    type(dual2), intent(in) :: x, y
+    type(dual2) :: z
+    if (abs(y%re) > huge(y%re) .and. abs(x%re) <= huge(x%re)) then
+      ! An overflowed denominator, as in 1/(1+exp(x)) for a large x.
+      z = constant_d(0.0_c_double)
+      return
+    end if
+    z%re = x%re/y%re
+    z%a = (x%a-z%re*y%a)/y%re
+    z%b = (x%b-z%re*y%b)/y%re
+    z%ab = (x%ab-z%a*y%b-z%b*y%a-z%re*y%ab)/y%re
+  end function
+
   elemental function div_dd(x, y) result(z)
     type(dual2), intent(in) :: x, y
     type(dual2) :: z
+    if (abs(y%re) < smallest_power_base .or. abs(y%re) > largest_power_base) then
+      z = extreme_quotient(x, y)
+      return
+    end if
     z = mul_dd(x, inverse_d(y))
     z%re = x%re/y%re
     z%a = (x%a*y%re-x%re*y%a)/(y%re*y%re)
@@ -430,6 +453,10 @@ contains
     real(c_double), intent(in) :: x
     type(dual2), intent(in) :: y
     type(dual2) :: z
+    if (abs(y%re) < smallest_power_base .or. abs(y%re) > largest_power_base) then
+      z = extreme_quotient(constant_d(x), y)
+      return
+    end if
     z = mul_dr(inverse_d(y), x)
     z%re = x/y%re
     z%a = -x*y%a/(y%re*y%re)
@@ -611,7 +638,13 @@ contains
     type(dual2) :: z
     real(c_double) :: value, first
     value = tanh(x%re); first = 1.0_c_double-value**2
-    z = unary_d(x, value, first, -2.0_c_double*value*first)
+    if (first == 0.0_c_double) then
+      ! The argument may have overflowed, which leaves its derivatives
+      ! infinite or undefined where tanh itself is flat.
+      z = constant_d(value)
+    else
+      z = unary_d(x, value, first, -2.0_c_double*value*first)
+    end if
   end function
 
   elemental function sinh_d(x) result(z)
@@ -630,6 +663,11 @@ contains
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: den
+    if (x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0) then
+      ! A source that clips a cosine to 1 or -1 passes a constant.
+      z = constant_d(acos(x%re))
+      return
+    end if
     den = sqrt(1.0_c_double-x%re**2)
     z = unary_d(x, acos(x%re), -1.0_c_double/den, -x%re/den**3)
     z%a = -x%a/den
@@ -640,6 +678,11 @@ contains
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: den
+    if (x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0) then
+      ! A source that clips a cosine to 1 or -1 passes a constant.
+      z = constant_d(asin(x%re))
+      return
+    end if
     den = sqrt(1.0_c_double-x%re**2)
     z = unary_d(x, asin(x%re), 1.0_c_double/den, x%re/den**3)
     z%a = x%a/den
