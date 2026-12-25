@@ -46,6 +46,16 @@ All notable changes to potlibc are documented here. The format follows
     `chc6m0` and `chc7m10`. No source states the masses of the `mch-*` surfaces.
   - `data/surfaces.json` lists the elements of `vbo-beta1`, `vbo2-beta1` and
     `sioh`, which the library already published.
+- `nafh2d` returns forces and Hessian-vector products that agree with its energy.
+  A `DBLE` in the source had dropped the derivatives of one distance, and the
+  forces were off by up to 0.0065 hartree/bohr in the interaction region.
+- `oh2sl` and `oh2sl2001` have forces when H-H is longer than 37.8 bohr. The
+  source cuts the energy to eight decimals there, and every force was zero,
+  also for an OH molecule far from its bond length.
+- `oh2sl2001` returns the energy of `oh2sl` when O-H1 or H-H is longer than 30
+  bohr. The deposited file converts the distances from bohr to angstrom several
+  times there, and the energy of OH + H was 5.16 hartree instead of 0.03. The
+  surface catalog notes this departure from the deposit.
 - `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
   loading the weights. It now also returns the spin-orbit corrected energy that
   its readme describes, where it had asked for the uncorrected one, and it has

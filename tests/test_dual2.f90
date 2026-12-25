@@ -83,6 +83,12 @@ program test_dual2
   z = max(x, -1)
   call expect(z, -1d0, 0d0, 0d0, 0d0, "max integer constant-bound tie")
 
+  x = dual2(-1.5d0, 1d0, 2d0, 3d0)
+  z = dble(x)
+  call expect(z, -1.5d0, 1d0, 2d0, 3d0, "dble keeps derivatives")
+  z = real(x)
+  call expect(z, -1.5d0, 1d0, 2d0, 3d0, "real keeps derivatives")
+
   x = dual2(1000d0, 0d0, 0d0, 0d0)
   z = exp(x)
   if (ieee_is_finite(z%re)) error stop "exp overflow primal hidden"

@@ -45298,7 +45298,8 @@
         "formula": "OH2",
         "coordinates": "R(1) = R(O-H) R(2) = R(H-H') R(3) = R(O-H')",
         "reference": "R. Schinke and W. A. Lester, Jr., J. Chem. Phys., Vol. 70, 4893 (1979).",
-        "dois": []
+        "dois": [],
+        "note": "When H-H is longer than 37.8 bohr, the deposit cuts the energy to eight decimals. That energy has no derivative, so potlibc returns it uncut."
       },
       "atom_count": {
         "kind": "fixed",
@@ -45366,7 +45367,8 @@
         "formula": "OH2",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "When O-H1 or H-H is longer than 30 bohr, the deposit converts the distances from bohr to angstrom again in each pass of its numerical derivative, and returns the energy of a much smaller triangle. potlibc converts them once, so it agrees with oh2sl, which holds the same surface. It also returns the energy uncut, as for oh2sl."
       },
       "atom_count": {
         "kind": "fixed",

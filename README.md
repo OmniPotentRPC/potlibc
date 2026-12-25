@@ -46,7 +46,8 @@ return `POTLIBC_ERROR_UNSUPPORTED` for it.
 The all-surface consistency test uses
 `potlibc_energy_directional_derivative()` as the dual oracle for each
 analytic force, and a Richardson-extrapolated centered difference of that
-derivative as the check on the projected Hessian-vector product. A nonzero
+derivative as the check on the projected Hessian-vector product. It also
+compares the force with a difference of the energy alone. A nonzero
 metadata reference geometry is only the probe center. CBE deposits one.
 Every other surface reports a zero reference geometry, and the test
 synthesizes a probe geometry.
