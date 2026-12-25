@@ -8,11 +8,12 @@ program test_jet3_powers
   use iso_c_binding, only: c_double
   implicit none
   type(jet3) :: a, c
-  real(c_double) :: actual(12)
-  real(c_double), parameter :: expected(12) = [ &
+  real(c_double) :: actual(16)
+  real(c_double), parameter :: expected(16) = [ &
     1d0, 0d0, 0d0, 0d0, &
     0d0, 1d0, 5d0, 7d0, &
-    0d0, 0d0, 2d0, 30d0]
+    0d0, 0d0, 2d0, 30d0, &
+    0d0, 0d0, 0d0, 6d0]
 
   a = jet3(0d0, 1d0, 5d0, 7d0)
   c = a ** 0
@@ -21,6 +22,8 @@ program test_jet3_powers
   actual(5:8) = [c%re, c%d1, c%d2, c%d3]
   c = a ** 2
   actual(9:12) = [c%re, c%d1, c%d2, c%d3]
+  c = a ** 3
+  actual(13:16) = [c%re, c%d1, c%d2, c%d3]
   if (any(actual /= expected)) then
     print *, actual
     error stop 1

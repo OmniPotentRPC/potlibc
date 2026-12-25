@@ -22,6 +22,36 @@ All notable changes to potlibc are documented here. The format follows
   term had squared the absolute value of an exchange gap. That gap is zero
   when two bonds match, and the zero subgradient of `abs` then dropped the
   mixed second derivative. The energy and the gradient are unchanged.
+- Hessian-vector products keep the curvature of a term such as `x**2.d0` when
+  `x` is exactly zero. `dual2` treated every positive real power of zero as a
+  constant, so the OH stretch of `ch4oh2014`, `ch4oh2001` and `geh4oh-2014` had
+  no force constant at the OH equilibrium length. `x**1.d0` likewise keeps its
+  first derivative at zero. Positive non-integral powers of zero still have zero
+  derivatives, which the design notes now state.
+- `ch4oh2014` publishes its atoms as H C H H H O H, the order that the surface
+  accepts. The catalogue had taken C H H H H O H from the formula. The same
+  mistake is corrected for 62 more surfaces, in `data/surfaces.json` and in the
+  `atomic_numbers` of `potlibc_get_metadata()`, where only `ch52008` was already
+  right:
+  - H first and the central atom second: `ch4oh`, `ch4oh2001`, `geh4oh-2014`,
+    `ch4cn-2016`, `ch4cl`, `ch4cl2001`, `ch4cl2005`, `ch4br`, `ch4f-noso`,
+    `ch4f-so`, `ch4f2006`, `ch4o-2014`, `ch4o00`, `ch4o01-2001`, `ch4o98`,
+    `ch52008`, `ch5jg2`, `ch5jg2001`, `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
+    `ch5jj`, `ch5jj2`, `ch5jj2001`, `sih4cl`, `sih5-1-2001`, `sih5-2-2001`,
+    `sih5-2`, `geh5`, `geh5-2001`, `nh4`, `nh42001`, `nh42009`, `clnh3-2012`,
+    `nh3cn` and `nh3oh-2013`.
+  - H H H H C H: `ch5j1` and `ch5j2`.
+  - C H H H C H H H H: `c2h7`. H H N C H H H: `ch3nh2`.
+  - The hetero atom before the ring hydrogens: `phoh-aprp` and `phsh-aprp`. S
+    and the methyl group after them: the eight `phsch3-*` surfaces.
+  - Each HF molecule together: H F H F for `f2h2s2-2001` and `f2h2sqsbde2001`,
+    F H F H for `f2h2s2` and `f2h2sqsbde`.
+  - O before N: `n2o2-3a-mb-pip-meg2`, `pes-n2o2-triplet-umn-v1` and the six
+    `no2-*` surfaces.
+
+  Energies, forces and the coordinate order of the input are unchanged. Code
+  that assigned elements or masses from the published order now gets the right
+  ones.
 
 ## [0.2.2] - 2026-11-22
 
