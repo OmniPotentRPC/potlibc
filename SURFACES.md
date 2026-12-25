@@ -314,10 +314,10 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
 | `nah2-7s` | `src/NaH2/nah2_7s.f` | 3-1V | 3 |
 | `nah2-7s2001` | `src/NaH2/nah2_7s2001.f` | POTLIB-2001 | 3 |
 | `nah2-7sd` | `src/NaH2/nah2_7sd.f` | 3-2V | 3 |
-| `nich4` | `src/NinR/nich4.f` | SECTION-2 | variable |
-| `niheam5` | `src/NinR/niheam5.f` | SECTION-2 | variable |
-| `niheam6` | `src/NinR/niheam6.f` | SECTION-2 | variable |
-| `niheam7` | `src/NinR/niheam7.f` | SECTION-2 | variable |
+| `nich4` | `src/NinR/nich4.f` | SECTION-2 | 5 |
+| `niheam5` | `src/NinR/niheam5.f` | SECTION-2 | 4 |
+| `niheam6` | `src/NinR/niheam6.f` | SECTION-2 | 4 |
+| `niheam7` | `src/NinR/niheam7.f` | SECTION-2 | 4 |
 | `ho2mb` | `src/O2H/ho2mb.f` | 3-XS | 3 |
 | `ho2mb2001` | `src/O2H/ho2mb2001.f` | POTLIB-2001 | 3 |
 | `oh2dim` | `src/OH2/oh2dim.f` | SECTION-2 | 3 |
@@ -398,6 +398,11 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
 
 # Notes
 
+- `c2h7`, `c2h7pot5`: the deposited source gives a reaction energy of -1.09
+  kcal/mol for H + C2H6 -> H2 + C2H5, between its own minima. The publication,
+  J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees
+  with it, at 11.45 kcal/mol. The difference comes from the published code:
+  potlibc returns its values unchanged.
 - `oh2dim`: the energy is zero with O far from H2, as the source states and as
   in `oh2dim2001`. Compiled unchanged, the deposited file gives energies that
   are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are

@@ -8,6 +8,8 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <math.h>
+#include <pthread.h>
+#include <setjmp.h>
 #include <sys/mman.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -34,6 +36,10 @@
  * Metadata returns zero on success and nonzero when atom_count is invalid.
  * Optional: const potlibc_atom potlib_plugin_pseudo_atoms[atom_count]; the
  * entries of atoms that are elements have no label.
+ *
+ * src/plugin_state.c adds potlibc_state_on_stop(handler, data). A STOP in the
+ * deposited source calls handler(data), which returns control to the setjmp
+ * around the plugin call that ran it.
  */
 typedef void (*initialize_fn)(void);
 typedef int (*atom_count_fn)(void);
@@ -44,6 +50,7 @@ typedef void (*hvp_fn)(int, const double *, const double *, double *);
 typedef void (*gradient_jet_fn)(int, int, const double *, const double *,
                                 double *, int64_t *, double *);
 typedef void (*release_fn)(void);
+typedef void (*on_stop_fn)(void (*)(void *), void *);
 
 struct potlibc_handle {
     void *image;
@@ -60,7 +67,14 @@ struct potlibc_handle {
     hvp_fn hvp;
     gradient_jet_fn gradient_jet;
     release_fn release;
+    jmp_buf stop_target;
 };
+
+static void leave_stopped_surface(void *data)
+{
+    potlibc_handle *handle = data;
+    longjmp(handle->stop_target, 1);
+}
 
 static bool valid_id(const char *id)
 {
@@ -233,6 +247,7 @@ static potlibc_status create_handle(const char *surface_id,
     initialize_fn initialize;
     atom_count_fn get_atom_count;
     metadata_fn metadata;
+    on_stop_fn on_stop;
     int fixed_atom_count;
     int selected_atom_count;
     int derivatives;
@@ -293,10 +308,16 @@ static potlibc_status create_handle(const char *surface_id,
         handle->image, "potlib_plugin_gradient_jet");
     handle->release =
         (release_fn)dlsym(handle->image, "potlibc_state_release");
+    on_stop = (on_stop_fn)dlsym(handle->image, "potlibc_state_on_stop");
     if (initialize == NULL || get_atom_count == NULL || metadata == NULL ||
-        handle->evaluate == NULL) {
+        on_stop == NULL || handle->evaluate == NULL) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_PLUGIN_ABI;
+    }
+    on_stop(leave_stopped_surface, handle);
+    if (setjmp(handle->stop_target) != 0) {
+        potlibc_destroy(handle);
+        return POTLIBC_ERROR_SURFACE_STOPPED;
     }
     initialize();
     fixed_atom_count = get_atom_count();
@@ -369,15 +390,32 @@ static potlibc_status create_handle(const char *surface_id,
     return POTLIBC_SUCCESS;
 }
 
+/*
+ * Deposited sources read their parameters through Fortran unit numbers. All
+ * plugins share those, so only one handle at a time may initialize.
+ */
+static pthread_mutex_t create_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static potlibc_status create_locked(const char *surface_id,
+                                    enum create_mode mode, size_t atom_count,
+                                    potlibc_handle **result)
+{
+    potlibc_status status;
+    pthread_mutex_lock(&create_lock);
+    status = create_handle(surface_id, mode, atom_count, result);
+    pthread_mutex_unlock(&create_lock);
+    return status;
+}
+
 potlibc_status potlibc_create(const char *surface_id, potlibc_handle **result)
 {
-    return create_handle(surface_id, CREATE_FIXED, 0, result);
+    return create_locked(surface_id, CREATE_FIXED, 0, result);
 }
 
 potlibc_status potlibc_create_sized(const char *surface_id, size_t atom_count,
                                     potlibc_handle **result)
 {
-    return create_handle(surface_id, CREATE_SIZED, atom_count, result);
+    return create_locked(surface_id, CREATE_SIZED, atom_count, result);
 }
 
 void potlibc_destroy(potlibc_handle *handle)
@@ -477,6 +515,10 @@ potlibc_status potlibc_evaluate(potlibc_handle *handle, size_t count,
         }
         force = discarded_force;
     }
+    if (setjmp(handle->stop_target) != 0) {
+        free(discarded_force);
+        return POTLIBC_ERROR_SURFACE_STOPPED;
+    }
     handle->evaluate((int)count, x, energy, force);
     if (!finite_values(count, energy) ||
         (!finite_values(coordinates, force) &&
@@ -509,6 +551,9 @@ potlibc_status potlibc_energy_directional_derivative(
         !finite_values(coordinates, direction)) {
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
+    if (setjmp(handle->stop_target) != 0) {
+        return POTLIBC_ERROR_SURFACE_STOPPED;
+    }
     handle->directional((int)count, x, direction, derivative);
     return finite_values(count, derivative)
                ? POTLIBC_SUCCESS
@@ -534,6 +579,9 @@ potlibc_status potlibc_hessian_vector_product(
     if (!finite_values(coordinates, x) ||
         !finite_values(coordinates, direction)) {
         return POTLIBC_ERROR_NONFINITE_INPUT;
+    }
+    if (setjmp(handle->stop_target) != 0) {
+        return POTLIBC_ERROR_SURFACE_STOPPED;
     }
     handle->hvp((int)count, x, direction, product);
     return finite_values(coordinates, product)
@@ -568,6 +616,9 @@ potlibc_status potlibc_gradient_jet(
         !finite_values(coordinates, direction)) {
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
+    if (setjmp(handle->stop_target) != 0) {
+        return POTLIBC_ERROR_SURFACE_STOPPED;
+    }
     handle->gradient_jet((int)count, (int)order, x, direction, jet,
                          &result.operations, &result.scale);
     if (!finite_values(order * coordinates, jet) || !isfinite(result.scale)) {
@@ -589,7 +640,8 @@ const char *potlibc_status_string(potlibc_status status)
         "atom count required for variable-size surface",
         "atom count is only valid for variable-size surfaces",
         "invalid atom count", "jet order outside 1..3",
-        "atom index outside the surface"
+        "atom index outside the surface",
+        "surface source refused the input with STOP"
     };
     size_t index = (size_t)status;
     return index < sizeof(messages) / sizeof(messages[0])

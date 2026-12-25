@@ -15,8 +15,10 @@ permissions:
   pages: write
   id-token: write
 
+# GitHub cancels a waiting run when another one joins its group, so only the
+# deployments from main share a group.
 concurrency:
-  group: pages
+  group: ${{ github.event.pull_request && format('docs-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: false
 
 jobs:

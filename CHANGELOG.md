@@ -18,12 +18,15 @@ All notable changes to potlibc are documented here. The format follows
   number, whether it is an element, a merged group of atoms or a model atom, and
   the mass of a pseudo-atom with its publication. `potlibc_metadata` keeps its
   layout, so compiled callers still work.
+- `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
+  source that executes `STOP` now makes the call return this status. Before, it
+  ended the calling program, with exit code 0. The handle stays usable. This
+  covers every surface, both at creation and in each evaluation.
 
 ### Fixed
 
 - Every surface now publishes a real atomic number or marks the atom as a
-  pseudo-atom, apart from `nich4`, `niheam5`, `niheam6` and `niheam7`, which
-  still publish 0. Before, 91 surfaces published 0 without a reason.
+  pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
   - Seven deposits without a header publish the order that their readme, test
     geometry or sketch gives: H H F O for `fh2o-pipnn` and `soc-fh2o-nn`,
@@ -120,6 +123,42 @@ All notable changes to potlibc are documented here. The format follows
 - `oh2dim` keeps the energy zero that its source states, O far from H2. The
   surface catalog notes that the deposited file, compiled unchanged, gives
   energies that are lower by 109.489 kcal/mol.
+- 13 surfaces that returned zero for every geometry compute their energy:
+  `ch4cl`, `ch4o00`, `ch4o98`, `ch4oh`, `ch5j1`, `ch5j2`, `ch5jgx`, `ch5jj`,
+  `geh5`, `nh4`, `sih5-2`, `h3-bh` and `oh3`. Their adapters had passed the
+  geometry through a common block that the source does not read. Nine of them
+  have a POTLIB 2001 edition and agree with it.
+- `clh2g1` and `nich4` ended the calling program at the first evaluation, and
+  `niheam6` and `niheam7` crashed. All of them, and `niheam5`, return energies.
+  The nickel surfaces reproduce the energies and gradients that the deposit
+  ships for them.
+- `nich4` publishes the atoms H H H H C, and `niheam5`, `niheam6` and `niheam7`
+  publish H Ni Ni Ni, the atoms that their archives let move. They are
+  fixed-size surfaces now: `potlibc_create` accepts them, and
+  `potlibc_create_sized` returns `POTLIBC_ERROR_ATOM_COUNT_UNEXPECTED`.
+- `ch5jg2`, `ch5jg2x` and `ch5jj2` return the energies of their 2001 editions.
+  They had converted their constants to internal units twice.
+- Handles that are created or evaluated in parallel no longer read each other's
+  parameter files. `ch4br`, `ch4f-noso`, `ch4f-so`, `ch4t8` and `pes-h3cl` read
+  theirs once, at creation; before, they read it in every evaluation.
+- Planar and staggered molecules have forces. An inverse cosine has no
+  derivative at a torsion of 0 or 180 degrees, so `phoh-aprp`, `phsh-aprp`, the
+  eight `phsch3-*` surfaces, `h2o2`, `c2h7` and `c2h7pot5` could return
+  `POTLIBC_ERROR_NONFINITE_RESULT` there, which includes the equilibrium shapes
+  of ethane, phenol, thiophenol and thioanisole. The forces of
+  `c2h6cl-rev2019`, `c2h6f-rev2019`, `c2h6h-rev2019`, `c2h6o-v2020` and
+  `c2h6oh-v2020` no longer jump at a torsion of 90 degrees.
+- The energies of `nah2-7l2001`, `niheam6`, `niheam7`, `phsh-aprp` and the
+  `phsch3-*` surfaces no longer depend on what the program computed before. The
+  sources use memory that they never set.
+- Forces and Hessian-vector products stay finite where an exponential overflows
+  inside `tanh` or in a denominator, for example with one atom far away in
+  `brh2dim3c`, `brh2dim3c2001`, `c2h7`, `c2h7pot5` and `geh4oh-2014`.
+- `nafh2d` and `nafh2v` return a status instead of crashing when all atoms
+  coincide.
+- The surface catalog notes that the deposited source of `c2h7` and `c2h7pot5`
+  gives a reaction energy of -1.09 kcal/mol for H + C2H6, where its publication
+  gives -0.43. potlibc returns the values of the source.
 
 ## [0.2.2] - 2026-11-22
 

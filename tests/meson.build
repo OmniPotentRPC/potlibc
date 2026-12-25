@@ -104,6 +104,22 @@ overhead_test = executable(
 )
 test('per-evaluation overhead', overhead_test, env: test_env)
 
+stop_test = executable(
+  'test-stop',
+  'test_stop.c',
+  include_directories: potlibc_inc,
+  link_with: potlibc,
+)
+test('STOP in a deposited source', stop_test, env: test_env)
+
+unset_memory_test = executable(
+  'test-unset-memory',
+  'test_unset_memory.c',
+  include_directories: potlibc_inc,
+  link_with: potlibc,
+  dependencies: libm,
+)
+
 consistency_test = executable(
   'test-consistency',
   'test_consistency.c',
@@ -186,6 +202,37 @@ test(
   python,
   args: [files('test_original_energies.py')],
   env: test_env,
+)
+
+test(
+  'nonzero energy across the catalog',
+  python,
+  args: [files('test_nonzero_energy.py'), surface_test_cases],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
+  'reference energies',
+  python,
+  args: [files('test_reference_energies.py'), vendor],
+  env: test_env,
+)
+
+test(
+  'smooth forces at symmetric torsions',
+  python,
+  args: [files('test_torsions.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
+  'independence of earlier memory contents',
+  unset_memory_test,
+  args: surface_test_cases,
+  env: test_env,
+  timeout: 600,
 )
 
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')

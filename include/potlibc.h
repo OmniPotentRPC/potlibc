@@ -78,7 +78,10 @@ typedef enum potlibc_status {
     /** The requested jet order is outside 1..POTLIBC_JET_MAX_ORDER. */
     POTLIBC_ERROR_JET_ORDER,
     /** The atom index is not less than the atom count of the surface. */
-    POTLIBC_ERROR_ATOM_INDEX
+    POTLIBC_ERROR_ATOM_INDEX,
+    /** The deposited source executed STOP: it refuses this input. The handle
+     *  stays usable for other geometries. */
+    POTLIBC_ERROR_SURFACE_STOPPED
 } potlibc_status;
 
 /** Surface capability bits reported by potlibc_metadata.capabilities. */

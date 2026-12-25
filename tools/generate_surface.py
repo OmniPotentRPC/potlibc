@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import struct
 import sys
 import tarfile
 import zipfile
@@ -328,6 +329,186 @@ def _save_entry_locals(text: str) -> str:
     return unit_pattern.sub(replace, text)
 
 
+def _read_constants_once(text: str, surface_id: str) -> str:
+    """Read and convert the constants of SURF in its first call only."""
+    block = re.compile(
+        r"(?ims)^close\(unit=7,status='delete'\)$.*?^\s*close\(unit=7\)\s*?$"
+    )
+    text, count = block.subn(
+        lambda match: (
+            "if (.not.constants_read) then\n"
+            f"{match.group(0)}\nconstants_read=.true.\nend if"
+        ),
+        text,
+    )
+    text, declared = re.subn(
+        r"(?im)^\s*implicit double precision.*$",
+        lambda match: (
+            f"{match.group(0)}\nlogical, save :: constants_read=.false."
+        ),
+        text,
+        count=1,
+    )
+    if (count, declared) != (1, 1):
+        raise ValueError(f"{surface_id}: the parameter reader changed")
+    return text
+
+
+def _nickel_source(text: str, surface_id: str, lattice: list[str]) -> str:
+    """Prepare an embedded-atom source for the lattice in its unit 4."""
+    counts = [
+        int(value)
+        for line in lattice[: 2 if surface_id == "nich4" else 1]
+        for value in line.split("!", 1)[0].split()
+    ]
+    atoms = counts[0] + counts[-2] + counts[-1]
+    # Every evaluation restores the static arrays, and most of them hold
+    # NATMX**2 values, so size them for this lattice.
+    text = re.sub(r"(?i)\bnatmx=1601\b", f"NATMX={atoms}", text)
+    if surface_id in {"niheam6", "niheam7"}:
+        # SURF passes these to SUREAM as arrays but never declares them.
+        text, count = re.subn(
+            r"(?im)^dimension x\(ncrdm\), dx\(ncrdm\)[ \t]*$",
+            "DIMENSION X(NCRDM), DX(NCRDM), HRHOC(NATMX), HRHOD(NATMX)\n"
+            "DIMENSION DHRHOC(NATMX,NATMX), DHRHOD(NATMX,NATMX)\n"
+            "SAVE HRHOC, HRHOD, DHRHOC, DHRHOD",
+            text,
+        )
+        if count != 1:
+            raise ValueError(f"{surface_id}: SURF declarations changed")
+
+    # The deposit compiled these literals in single precision and fitted its
+    # energy zero to the result: the sums over the lattice exceed 100 hartree.
+    def single(number: re.Match[str]) -> str:
+        value = float(number.group(0).lower().replace("d", "e"))
+        return f"{struct.unpack('f', struct.pack('f', value))[0]!r}".replace(
+            "e", "d"
+        )
+
+    return re.sub(
+        r"(?im)^[ \t]*data\b.*$",
+        lambda line: re.sub(
+            r"(?<!\w)(?:\d+\.\d*|\.\d+)(?:[ed][+-]?\d+)?",
+            single,
+            line.group(0),
+            flags=re.I,
+        ),
+        text,
+    )
+
+
+def _inline_unit(text: str, unit: str, values: list[str]) -> str:
+    """Replace the READs of a unit that holds one real number per record."""
+    remaining = iter(values)
+    text = re.sub(
+        rf"(?im)^[ \t]*(?:rewind|close)[ \t]*\(?[ \t]*{unit}[ \t]*\)?[ \t]*$",
+        "continue",
+        text,
+    )
+    text = re.sub(
+        rf"(?im)^([ \t]*)read[ \t]*\([ \t]*{unit}[ \t]*,[ \t]*\*[ \t]*\)"
+        r"[ \t]*(.+)$",
+        lambda match: (
+            f"{match.group(1)}{match.group(2)} = {next(remaining).strip()}d0"
+        ),
+        text,
+    )
+    if next(remaining, None) is not None:
+        raise ValueError(f"unit {unit} has more records than READ statements")
+    return text
+
+
+# An inverse cosine has no derivative at 0 and 180 degrees, where planar and
+# staggered molecules have their torsions, and it loses the digits of a torsion
+# close by. Each source below has the pieces for atan2, which gives the same
+# angle smoothly. The entries are the regular expressions of the replaced
+# statements and their replacements.
+_THIOL_TORSIONS = (
+    (
+        r"^([ \t]*)if[ \t]*\(cosTO>1\) then\n(?:.*\n){4}.*acos\(cosTO\)\n.*end if$",
+        r"\1evalTO = atan2(dot_product(cross3, ejk), dot_product(cross1, cross2))",
+    ),
+    (
+        r"^([ \t]*)if[ \t]*\(cosSP1>1\) then\n(?:.*\n){4}.*acos\(cosSP1\)\n.*end if$",
+        r"\1evalSP1 = atan2(dot_product(etmp, eX), cosSP1)",
+    ),
+)
+_HYDROGEN_TRANSFER_TORSION = (
+    (
+        r"^([ \t]*)if \(d?abs\(arg1\)\.lt\.1\.d-6\) then\n(?:.*\n)*?"
+        r"[ \t]*dihed = -180(?:.*\n)*?[ \t]*end ?if$",
+        r"\1dihed = 0.d0\n"
+        r"\1if (arg1.eq.0.d0 .and. arg2.eq.0.d0) return\n"
+        r"\1dihed = atan2(arg2,arg1)*180.d0/pi",
+    ),
+)
+_ETHANE_TORSION = (
+    (
+        r"^([ \t]*)phi = dacos\(z\)$",
+        r"\1phi = atan2(s*dsqrt(rcb(1)**2+rcb(2)**2+rcb(3)**2), dpuv)",
+    ),
+    (r"^([ \t]*)xtorsion = s \* phi$", r"\1xtorsion = phi"),
+)
+_PHENOL_TORSION = (
+    (r"^([ \t]*)dihedr[ \t]*=[ \t]*dacos\(a\)[ \t]*$", r"\1continue"),
+    (
+        r"^([ \t]*)a=max\(a,-1\.0d0\)\n[ \t]*a=min\(a,1\.0d0\)$"
+        r"(?=\n[ \t]*continue$)",
+        r"\1continue",
+    ),
+    (
+        r"^([ \t]*)if \(wejk \.lt\. 0\.0d0\) then\n[ \t]*dihedr=-dihedr\n"
+        r"[ \t]*end ?if$",
+        r"\1dihedr=atan2(wejk/(dsin(aijk)*dsin(ajkl)),a)",
+    ),
+)
+_PEROXIDE_TORSION = (
+    (
+        r"^([ \t]*)THOOH = ACOS\(N/D\)$",
+        r"\1THOOH = ATAN2("
+        r"((Y_NORMAL1*Z_NORMAL2-Z_NORMAL1*Y_NORMAL2)*XCOMP3"
+        r"+(Z_NORMAL1*X_NORMAL2-X_NORMAL1*Z_NORMAL2)*YCOMP3"
+        r"+(X_NORMAL1*Y_NORMAL2-Y_NORMAL1*X_NORMAL2)*ZCOMP3)"
+        r"/SQRT(XCOMP3**2+YCOMP3**2+ZCOMP3**2),N)",
+    ),
+    # The deposit then computes the energy again beside its own first and second
+    # derivatives, with the inverse cosine. The dual numbers replace those.
+    (
+        r"^([ \t]*)CALL POT\(V,X\)[ \t]*$",
+        r"\g<0>\n\1DX = 0.0D0\n\1DXX = 0.0D0\n\1RETURN",
+    ),
+)
+TORSIONS = {
+    **dict.fromkeys(("c2h7", "c2h7pot5"), _ETHANE_TORSION),
+    **dict.fromkeys(
+        (
+            "c2h6cl-rev2019", "c2h6f-rev2019", "c2h6h-rev2019", "c2h6o-v2020",
+            "c2h6oh-v2020",
+        ),
+        _HYDROGEN_TRANSFER_TORSION,
+    ),
+    **dict.fromkeys(
+        (
+            "phsh-aprp", "phsch3-aprp", "phsch3-ia", "phsch3-ii", "phsch3-iii",
+            "phsch3-s-1-8", "phsch3-s-2-0", "phsch3-s-2-2", "phsch3-s-2-5",
+        ),
+        _THIOL_TORSIONS,
+    ),
+    "phoh-aprp": _PHENOL_TORSION,
+    "h2o2": _PEROXIDE_TORSION,
+}
+
+
+def _smooth_torsions(text: str, surface_id: str) -> str:
+    for pattern, replacement in TORSIONS.get(surface_id, ()):
+        text, count = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if count != 1:
+            raise ValueError(
+                f"{surface_id} has {count} matches for the torsion {pattern!r}"
+            )
+    return text
+
+
 PROGRAM_UNIT = re.compile(
     r"(?im)^[ \t]*(?:recursive[ \t]+)?(?:program|subroutine|block[ \t]*data|"
     r"(?!end\b)(?:[\w*() \t,]+[ \t])?function)\b"
@@ -572,11 +753,12 @@ def _plan(record: dict[str, Any], vendor: Path) -> SurfacePlan:
 
     commons = {str(name).lower() for name in record["common_blocks"]}
     if (
-        family == POTLIB_FAMILY
-        and entry_name == "pot"
+        entry_name == "pot"
         and not arguments
         and "usrocm" in commons
     ):
+        # These sources read CART and overwrite PT1CM, whatever interface their
+        # header names: some 4-XS and 5-1S to 7-1S sources do it too.
         strategy = "potlib-common"
     elif (
         (
@@ -639,8 +821,14 @@ def _plan(record: dict[str, Any], vendor: Path) -> SurfacePlan:
     elif family == "4-1S" and entry_name == "pot":
         strategy = "four-body-diatom"
     elif entry_name == "pot" and not arguments:
+        common_name = next(
+            (name for name in ("pt1cm", "potcm") if name in commons), None
+        )
+        if common_name is None:
+            raise ValueError(
+                f"{record['id']}: scalar {family} has neither PT1CM nor POTCM"
+            )
         strategy = "pair-common"
-        common_name = "pt1cm"
     else:
         raise ValueError(
             f"{record['id']}: unresolved {family} signature "
@@ -1104,6 +1292,21 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         r"\1dual2(\2,0d0,0d0,0d0)\3",
         real_source,
     )
+    if plan.record["id"] == "clh2g1":
+        # The deposit fills PT2CM as (NDER, flags), but POT reads it as
+        # (NSURF, NDER, flags), so NDER=1 arrives as an excited state.
+        real_source, count = re.subn(
+            r"(?i)(/pt2cm/\s*)nder,\s*(nflag|ndum)\(21\)",
+            r"\1nsurf, nder, \2(20)",
+            real_source,
+        )
+        real_source, data_count = re.subn(
+            r"(?i)data nder /1/\s+data ndum /21\*0/",
+            "data nsurf /0/\ndata nder /1/\ndata ndum /20*0/",
+            real_source,
+        )
+        if (count, data_count) != (2, 1):
+            raise ValueError("clh2g1: PT2CM declarations changed")
     if plan.record["id"] in {"nich4", "niheam5", "niheam6", "niheam7"}:
         archive = plan.record["archive_source"]
         package_path = vendor / archive["path"]
@@ -1114,7 +1317,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
                 member
                 for member in package.getmembers()
                 if Path(member.name).parent == archive_directory
-                and re.fullmatch(r"fort\.(\d+)", Path(member.name).name)
+                and re.fullmatch(r"fort\.(4|7|9[3-6])", Path(member.name).name)
                 ],
                 key=lambda member: member.name,
             )
@@ -1134,6 +1337,17 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
                     for line in parameter_lines
                 )
                 unit_number = Path(member.name).suffix[1:]
+                if unit_number == "4":
+                    real_source = _nickel_source(
+                        real_source, plan.record["id"], parameter_lines
+                    )
+                if int(unit_number) >= 93:
+                    # nich4 reads and closes these on every evaluation, which
+                    # the state snapshot cannot repeat: units are process-wide.
+                    real_source = _inline_unit(
+                        real_source, unit_number, parameter_lines
+                    )
+                    continue
                 helpers.append(
                     f"\nsubroutine potlibc_archived_unit{unit_number}(unit)\n"
                     "  implicit none\n"
@@ -1149,6 +1363,44 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         )
         real_source += "".join(helpers)
     real_source = _embed_parameter_files(real_source, plan.record, vendor)
+    if plan.record["id"] in {"ch4br", "ch4f-noso", "ch4f-so"}:
+        real_source = _read_constants_once(real_source, plan.record["id"])
+    if plan.record["id"] in {"nafh2d", "nafh2v"}:
+        # The cosine of coincident atoms is NaN and indexes a table of angles.
+        real_source, count = re.subn(
+            r"(?i)l1\s*=\s*idint\(csb\)\s*\+\s*1",
+            "l1 = max(1,min(4,idint(csb)+1))",
+            real_source,
+        )
+        if count == 0:
+            raise ValueError(f"{plan.record['id']}: the angle index changed")
+    real_source = _smooth_torsions(real_source, plan.record["id"])
+    if plan.record["id"] in {"niheam6", "niheam7"}:
+        # SUREAM leaves these at the previous contents of the memory where the
+        # electron density is low. The deposit's own output has them at zero.
+        real_source, count = re.subn(
+            r"(?im)^([ \t]*)hrhod\(j\) = 0\.0[ \t]*$",
+            r"\g<0>\n\1f2(j) = 0.0\n\1f2p(j) = 0.0"
+            r"\n\1f3(j) = 0.0\n\1f3p(j) = 0.0",
+            real_source,
+        )
+        if count != 1:
+            raise ValueError(f"{plan.record['id']}: SUREAM changed")
+    if plan.record["id"] == "nah2-7l2001":
+        # POT11 subtracts S2A, which it never sets. The other editions of this
+        # surface keep it in static memory, where it is zero.
+        real_source, count = re.subn(
+            r"(?im)^([ \t]*)h2ie=", r"\1s2a=0.0d0\n\g<0>", real_source, count=1
+        )
+        if count != 1:
+            raise ValueError("nah2-7l2001: POT11 changed")
+    # The linear combinations of these surfaces read all entries of tables that
+    # are set only in part, so the unset indexes point outside the array.
+    real_source = re.sub(
+        r"(?im)^([ \t]*)nqnr[ \t]*=[ \t]*\d+[ \t]*$",
+        r"\g<0>\n\1lcindex = 1\n\1lccoef = 0d0",
+        real_source,
+    )
     if plan.record["id"] == "soc-fh2o-nn":
         dependency_directory = vendor / "src/done/FH2O"
         dependency_record = {
@@ -1334,6 +1586,10 @@ def _initialization_name(plan: SurfacePlan) -> str | None:
         if entry is not None and not re.search(
             r"(?im)^[ \t]*(?:\d+[ \t]+)?return\b", source[: entry.start()]
         ):
+            return None
+        # PREPOT converts its constants in place, so a second call would
+        # convert them twice.
+        if re.search(r"(?im)^[ \t]+call[ \t]+prepot\b", source):
             return None
     return name
 
@@ -2125,6 +2381,28 @@ end subroutine potlib_plugin_gradient_jet
 """
 
 
+# These sources read their parameter files in the first evaluation. The state
+# snapshot has to come after it: otherwise every seed is a first evaluation, and
+# parallel handles read through the same process-wide Fortran units.
+FIRST_CALL_READERS = {"ch4br", "ch4f-noso", "ch4f-so", "ch4t8", "pes-h3cl"}
+FIRST_CALL = """
+subroutine potlibc_generated_first_call(natoms)
+  use dual2_mod
+  use iso_c_binding, only: c_int
+  implicit none
+  integer(c_int), intent(in) :: natoms
+  type(dual2) :: coords(natoms,3),value
+  integer :: atom
+  do atom=1,natoms
+    coords(atom,1)=dual2(2.0d0*atom,0.0d0,0.0d0,0.0d0)
+    coords(atom,2)=dual2(1.7d0*mod(atom,2),0.0d0,0.0d0,0.0d0)
+    coords(atom,3)=dual2(1.3d0*mod(atom,3),0.0d0,0.0d0,0.0d0)
+  end do
+  call potlibc_generated_energy(coords,value,natoms)
+end subroutine potlibc_generated_first_call
+"""
+
+
 def _adapter(plan: SurfacePlan) -> str:
     if plan.record["path"] == "src/CH5/ch52008.f":
         return _cbe_adapter()
@@ -2144,24 +2422,27 @@ def _adapter(plan: SurfacePlan) -> str:
         )
     init_call = f"  call z{init_name}()\n" if init_name else ""
     metadata_init = ""
+    first_call = ""
     if plan.record["id"] == "n4pes-l-imls-g2-v1":
         init_use = (
             "  use potlibc_n4_data_state, only: zpotlibc_n4_prepare\n"
         )
         init_call = "  call zpotlibc_n4_prepare()\n  call zprepot()\n"
     if plan.record["id"] in {"nich4", "niheam5", "niheam6", "niheam7"}:
-        archived_units = (
-            (4, 7, 9, 10, 93, 94, 95, 96)
-            if plan.record["id"] == "nich4"
-            else (4, 9)
-        )
+        archived_units = (4, 7) if plan.record["id"] == "nich4" else (4,)
         init_call = "".join(
+            f"  close({unit})\n"
             f"  open(unit={unit},status='scratch',action='readwrite')\n"
             f"  call zpotlibc_archived_unit{unit}({unit})\n"
             f"  rewind({unit})\n"
             for unit in archived_units
         ) + init_call
-        metadata_init = "  call zsetup(3*natoms)\n"
+        metadata_init = "  call zsetup(3*natoms)\n" + "".join(
+            f"  close({unit})\n" for unit in archived_units
+        )
+    if plan.record["id"] in FIRST_CALL_READERS:
+        metadata_init = "  call potlibc_generated_first_call(natoms)\n"
+        first_call = FIRST_CALL
     atom_check = (
         "  if (natoms.lt.1) then"
         if plan.variable_atoms
@@ -2351,7 +2632,8 @@ subroutine potlibc_generated_restore()
   call potlibc_state_restore()
 end subroutine potlibc_generated_restore
 
-{_energy_bridge(plan)}"""
+{_energy_bridge(plan)}
+{first_call}"""
 
 
 def _pseudo_atom_table(plan: SurfacePlan) -> str:
