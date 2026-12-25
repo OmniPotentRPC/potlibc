@@ -111,7 +111,7 @@ def _check_bridges(bridges: dict[str, str]) -> None:
         _forbid(text, KCAL_TOKEN, surface_id, failures)
     text = bridges["soc-fh2o-nn"]
     _require(text, BOHR_TOKEN, "soc-fh2o-nn", failures)
-    _require(text, f"value=vg/{KCAL_TOKEN}", "soc-fh2o-nn", failures)
+    _require(text, f"value=vgsoc/{KCAL_TOKEN}", "soc-fh2o-nn", failures)
     _forbid(text, EV_TOKEN, "soc-fh2o-nn", failures)
     text = bridges["ch3nh2"]
     _require(text, f"xx=transpose(coords)*{BOHR_TOKEN}", "ch3nh2", failures)

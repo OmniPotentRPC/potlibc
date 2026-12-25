@@ -91,6 +91,17 @@ ATOM_ORDER_CORRECTIONS = {
     "NH3CN/nh3cn.f": ["H", "N", "H", "H", "C", "N"],
     "NH3OH/nh3oh-2013.f": ["H", "N", "H", "H", "O", "H"],
     "SiH4Cl/sih4cl.f": ["H", "SI", "H", "H", "H", "CL"],
+    # Deposits without a header. The sketch in c2h7pot5.f and the readme files
+    # give the order.
+    "C2H7/c2h7pot5.f": ["C", "H", "H", "H", "C", "H", "H", "H", "H"],
+    "C3H7NO/Full-PES/pes_shell.f90": [
+        "H", "H", "H", "C", "N", "H", "O", "C", "C", "H", "H", "H",
+    ],
+    "H3Cl/H3Cl-package-mass-independent/pes-H3Cl.f": ["H", "H", "H", "CL"],
+    "done/FH2O/fh2o-pipnn.f": ["H", "H", "F", "O"],
+    "done/FH2O/soc-fh2o-nn.f": ["H", "H", "F", "O"],
+    "done/HO3/ho3_pes/ho3_pes.f": ["H", "O", "O", "O"],
+    "done/O2H3/pip-nn-pes-OH+H2O/h3o2-pipnn.f": ["H", "H", "H", "O", "O"],
     # Two HF molecules, each with its atoms together. The POTLIB-2001 versions
     # take H first. The 4-1S versions take internal coordinates, and the
     # generated adapter measures both bond vectors from F to H.
@@ -178,6 +189,74 @@ ATOM_ORDER_SOURCES = {
     "F2H2/f2h2s2.f": "adapter",
     "F2H2/f2h2sqsbde.f": "adapter",
     "F2H2/bjkkl.f": "adapter",
+}
+# The generated adapters evaluate these variable-size surfaces with a repeated
+# list of elements, although the sources can also take other combinations.
+VARIABLE_ELEMENTS = {
+    "AlmHn/vbo-beta1.f": ["AL"],
+    "AlmHn/vbo2-beta1.f": ["AL"],
+    "SiOH/SiOH.f": ["SI", "O", "H"],
+}
+KREEVOY = "doi:10.1515/zna-1989-0511"
+FARADAY = "Faraday Discuss. 127, 1 (2004)"
+
+
+def _pseudo(
+    label: str, kind: str, description: str, mass: float | None = None,
+    mass_source: str = "not stated", reference: str = "",
+) -> dict[str, Any]:
+    return {
+        "label": label, "kind": kind, "description": description,
+        "mass": mass, "mass_source": mass_source, "reference": reference,
+    }
+
+
+def _hydride_transfer(mass_source: str) -> list[dict[str, Any] | str]:
+    return [
+        _pseudo("A*", "group", "acceptor group", 15.0, mass_source, KREEVOY),
+        "H",
+        _pseudo("C*", "group", "methyl donor", 15.0, mass_source, KREEVOY),
+    ]
+
+
+# Atoms that are not one element, in the order of R(1), R(2) and R(3) in each
+# source. The label is the letter that the source uses with a star, because a
+# bare C or Y would read as an element. No deposited file gives a mass. The
+# headers of chc, chc5m0, chc6m0 and chc7m10 call these surfaces unpublished, so
+# their mass follows from the published members of the family.
+PSEUDO_ATOMS: dict[str, list[dict[str, Any] | str]] = {
+    **{
+        f"ALC/{name}.f": _hydride_transfer("stated")
+        for name in (
+            "chc7m0", "chc7m1", "chc7m4", "chc7m5", "chc7m7", "chc7p2",
+            "chc7p3", "chc7p5",
+        )
+    },
+    **{
+        f"ALC/{name}.f": _hydride_transfer("inferred")
+        for name in ("chc", "chc5m0", "chc6m0", "chc7m10")
+    },
+    **{
+        f"MXH/MXH_{name}.f": [
+            _pseudo("M*", "model", "model metal atom", 6.04695, "stated", FARADAY),
+            "H",
+            _pseudo("X*", "model", "model atom", 2.01565, "stated", FARADAY),
+        ]
+        for name in ("SBd", "SLd", "WLd")
+    },
+    **{
+        f"MCH/MCH_{name}.f": [
+            _pseudo("M*", "model", "model metal atom"),
+            "H",
+            _pseudo("X*", "model", "model atom"),
+        ]
+        for name in ("SB", "SL", "TL", "WB", "WL")
+    },
+    "YRH/yrh_der.f": [
+        _pseudo("Y*", "model", "model metal atom", 10.0, "stated", FARADAY),
+        _pseudo("R*", "model", "model atom", 6.0, "stated", FARADAY),
+        "H",
+    ],
 }
 COORDINATE_CORRECTIONS = {
     "F2H/hf2jotii.f": (
@@ -668,6 +747,30 @@ def formula_symbols(system: str) -> list[str] | None:
 def atomic_metadata(
     system: str, count: dict[str, Any], source_path: str, text: str
 ) -> dict[str, Any]:
+    pseudo_atoms = PSEUDO_ATOMS.get(source_path)
+    if pseudo_atoms is not None:
+        atoms = [
+            {
+                "label": atom.capitalize(), "kind": "element",
+                "atomic_number": ATOMIC_NUMBERS[atom],
+            }
+            if isinstance(atom, str)
+            else {**atom, "atomic_number": 0}
+            for atom in pseudo_atoms
+        ]
+        return {
+            "kind": "pseudo-atoms",
+            "atoms": atoms,
+            "numbers": [atom["atomic_number"] for atom in atoms],
+        }
+    elements = VARIABLE_ELEMENTS.get(source_path)
+    if elements is not None:
+        return {
+            "kind": "repeating-variable",
+            "source": "adapter",
+            "symbols": elements,
+            "numbers": [ATOMIC_NUMBERS[symbol] for symbol in elements],
+        }
     symbols = ATOM_ORDER_CORRECTIONS.get(source_path)
     source = ATOM_ORDER_SOURCES.get(source_path, "coordinate_header")
     formula = formula_symbols(system)
@@ -711,6 +814,9 @@ def atomic_metadata(
             "reason": "system formula does not resolve a unique fixed atom list",
         }
     if count["kind"] == "variable":
+        cluster = re.fullmatch(r"([A-Z][a-z]?)n", system)
+        if symbols is None and cluster:
+            symbols = [cluster.group(1).upper()]
         if symbols is not None and len(set(symbols)) == 1 and symbols[0] in ATOMIC_NUMBERS:
             return {
                 "kind": "homonuclear-variable",

@@ -161,6 +161,28 @@ def _hydrogen_fluoride_dimer(first: str, second: str) -> Atoms:
     return atoms
 
 
+def _hydroxyl() -> Atoms:
+    return [("O", (FAR, 0.0, 0.0)), ("H", (FAR, 0.97, 0.0))]
+
+
+WATER: Atoms = [
+    ("O", ORIGIN), ("H", (0.7572, 0.5865, 0.0)), ("H", (-0.7572, 0.5865, 0.0)),
+]
+# The molecule in geom.xyz beside the N-methylacetamide source.
+METHYLACETAMIDE: Atoms = [
+    ("H", (-2.717766, -0.642915, 0.249237)),
+    ("H", (-2.158979, 0.404982, -1.087668)),
+    ("H", (-2.023781, 0.956513, 0.607155)),
+    ("C", (-1.947102, 0.083172, -0.051805)),
+    ("N", (-0.685041, -0.605758, 0.043229)),
+    ("H", (-0.696114, -1.620318, 0.083625)),
+    ("O", (1.595667, -0.752872, -0.070528)),
+    ("C", (0.583822, -0.109080, 0.116263)),
+    ("C", (0.536103, 1.369356, -0.003712)),
+    ("H", (-0.057028, 1.731956, -0.858927)),
+    ("H", (0.123763, 1.833791, 0.904641)),
+    ("H", (1.573406, 1.702974, -0.101658)),
+]
 METHANE = _tetrahedral("C", 1.09)
 SILANE = _tetrahedral("SI", 1.48)
 GERMANE = _tetrahedral("GE", 1.525)
@@ -210,7 +232,7 @@ CASES: list[tuple[str, str, Atoms, list[str]]] = [
     ("H N H H O H", "N H H H O H",
      _ammonia() + _far("O", "H", 0.97), ["nh3oh-2013"]),
     ("C H H H C H H H H", "C C H H H H H H H",
-     _ethane() + _far("H"), ["c2h7"]),
+     _ethane() + _far("H"), ["c2h7", "c2h7pot5"]),
     ("H H N C H H H", "C H H H N H H",
      _methylamine(), ["ch3nh2"]),
     ("H F H F", "F F H H",
@@ -231,6 +253,15 @@ CASES: list[tuple[str, str, Atoms, list[str]]] = [
      OXYGEN + _far("N"),
      [f"no2-{state}ap-{fit}" for state in "246"
       for fit in ("mb-pip-meg", "pip-nn")]),
+    ("H H F O", "O H H F", WATER + _far("F"), ["fh2o-pipnn", "soc-fh2o-nn"]),
+    ("H O O O", "O O O H", OXYGEN + _hydroxyl(), ["ho3-pes"]),
+    ("H H H O O", "O O H H H", WATER + _hydroxyl(), ["h3o2-pipnn"]),
+    ("H H H CL", "CL H H H",
+     # The source takes the first two hydrogens as the H2 molecule.
+     [("H", (FAR, 0.0, 0.0)), ("H", (FAR, 0.742, 0.0)),
+      ("CL", ORIGIN), ("H", (1.275, 0.0, 0.0))], ["pes-h3cl"]),
+    ("H H H C N H O C C H H H", "C C C N O H H H H H H H",
+     METHYLACETAMIDE, ["pes-shell"]),
     ("H O O H", "H H O O", PEROXIDE, ["h2o2"]),
     ("H CL CL", "CL CL H",
      [("CL", ORIGIN), ("CL", (0.0, 0.0, 1.988))] + _far("H"),

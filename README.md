@@ -30,6 +30,9 @@ variable-body surfaces with an id from [SURFACES.md](SURFACES.md), inspect
 capabilities with `potlibc_get_metadata()`, and then call `potlibc_evaluate()`
 or `potlibc_hessian_vector_product()`. HVP is generated with forward-dual
 directional propagation, never a materialized Hessian, for every surface.
+`potlibc_get_atom()` describes one atom. In 21 surfaces some atoms are merged
+groups or model atoms instead of elements: their atomic number is 0, and their
+kind, label and mass say what they are.
 CBE (`ch52008`) also reports `POTLIBC_CAP_GRADIENT_JET`, and
 `potlibc_gradient_jet()` returns the first three directional derivatives of
 its analytic gradient with an operation-count roundoff report. The jet orders

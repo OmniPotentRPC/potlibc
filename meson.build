@@ -29,6 +29,7 @@ inventory_result = run_command(
   check: true,
 )
 surface_rows = inventory_result.stdout().strip().split('\n')
+potlibc_inc = include_directories('include')
 surface_modules = []
 surface_ids = []
 surface_test_cases = []
@@ -106,6 +107,7 @@ foreach row : surface_rows
       '-fno-align-commons',
       '-fPIC',
     ],
+    include_directories: potlibc_inc,
     link_args: ['-Wl,-z,defs', '-Wl,-Bsymbolic'],
     dependencies: [lapack, dl],
     override_options: ['warning_level=0'],
@@ -116,7 +118,6 @@ foreach row : surface_rows
   surface_modules += module
 endforeach
 
-potlibc_inc = include_directories('include')
 potlibc = library(
   'potlibc',
   'src/potlibc.c',

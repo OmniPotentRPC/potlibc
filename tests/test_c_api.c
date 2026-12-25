@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 static const double x[18] = {
     2.5448986937601746, 3.0319878740728727, 2.603957609783651,
@@ -47,6 +48,35 @@ static int check(double actual, double expected)
     return actual == expected;
 }
 
+static int check_atoms(const potlibc_handle *element_handle)
+{
+    potlibc_handle *handle;
+    potlibc_metadata metadata;
+    potlibc_atom atom;
+    if (potlibc_get_atom(element_handle, 1, &atom) != POTLIBC_SUCCESS ||
+        atom.kind != POTLIBC_ATOM_ELEMENT || atom.atomic_number != 6 ||
+        strcmp(atom.label, "C") != 0 || !isnan(atom.mass) ||
+        atom.mass_source != POTLIBC_MASS_ELEMENT)
+        return 1;
+    if (potlibc_get_atom(NULL, 0, &atom) != POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_atom(element_handle, 0, NULL) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_atom(element_handle, 6, &atom) !=
+            POTLIBC_ERROR_ATOM_INDEX)
+        return 1;
+    if (potlibc_create("chc7m0", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_metadata(handle, &metadata) != POTLIBC_SUCCESS ||
+        potlibc_get_atom(handle, 2, &atom) != POTLIBC_SUCCESS)
+        return 1;
+    if (metadata.atomic_numbers[2] != 0 || atom.atomic_number != 0 ||
+        atom.kind != POTLIBC_ATOM_GROUP || strcmp(atom.label, "C*") != 0 ||
+        atom.mass != 15.0 || atom.mass_source != POTLIBC_MASS_STATED ||
+        strstr(metadata.atom_ordering, "C* (pseudo-atom") == NULL)
+        return 1;
+    potlibc_destroy(handle);
+    return 0;
+}
+
 int main(void)
 {
     potlibc_handle *handle;
@@ -84,6 +114,10 @@ int main(void)
                     product[i], expected_hvp[i]);
             return 8;
         }
+    }
+    if (check_atoms(handle)) {
+        fprintf(stderr, "potlibc_get_atom gives a wrong description\n");
+        return 9;
     }
     printf("CBE energy=%a energy_abs_error=%a force_max_abs_error=%a "
            "hvp_max_abs_error=%a\n",
