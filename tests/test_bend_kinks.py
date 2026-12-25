@@ -59,8 +59,9 @@ RADII = {1: 0.6, 6: 1.45, 7: 1.35, 8: 1.3, 17: 1.9, 32: 2.3}
 # H, H, H, H, C with hydrogens at the height of the top nickel layer. The
 # surface point below carbon is in the plane of three points, and the bond to
 # it is normal to that plane. The energies come from the deposited methane.f,
-# compiled with -finit-local-zero. With two hydrogens at that height the cosines
-# at the surface point are beyond 1, where the surface is smooth.
+# compiled with -finit-local-zero, with the hand of its bend term corrected. With
+# two hydrogens at that height the cosines at the surface point are beyond 1,
+# where the surface is smooth.
 NICKEL = {
     "all hydrogens": (
         [5.7, 1.692, 0.0, 3.0, 5.0673, 0.0, 1.209666, 1.96635, 0.0,
@@ -68,11 +69,11 @@ NICKEL = {
     ),
     "two hydrogens": (
         [5.7, 1.692, 0.0, 3.0, 5.0673, 0.0, 1.209666, 1.96635, 0.7,
-         4.790334, 1.96635, -0.5, 3.0, 3.0, 0.3], 1.132139051551610, False,
+         4.790334, 1.96635, -0.5, 3.0, 3.0, 0.3], 1.131992607311190, False,
     ),
     "two hydrogens above carbon": (
         [5.7, 1.692, 0.0, 3.0, 5.0673, 0.0, 1.209666, 1.96635, 0.7,
-         4.790334, 1.96635, -0.5, 3.0, 3.0, -0.3], 1.421158106678314, False,
+         4.790334, 1.96635, -0.5, 3.0, 3.0, -0.3], 1.421057313818280, False,
     ),
 }
 
