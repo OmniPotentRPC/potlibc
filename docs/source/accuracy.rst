@@ -77,7 +77,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 418 of 418 tests. This includes 387 of 387
+The complete Meson run passed 419 of 419 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -100,13 +100,22 @@ atom of every three-atom surface in the middle, on the line and just off it, and
 compares the products with differences of the forces.
 
 These checks compare a surface with its own derivatives, so an adapter that
-computes nothing or misses a parameter would pass them. Three more tests look at
-the energy itself. One evaluates every catalog surface at several geometries and
-fails when the energy is zero or never changes. One compares ten surfaces that
-read a parameter file with energies of the original Fortran. The third compares
-repaired surfaces with other references from outside their adapter: the output
-files that the deposit ships for its nickel surfaces, the POTLIB 2001 edition of
-the same surface, and the published barrier of H + C2H6.
+computes nothing or misses a parameter would pass them. One test compares every
+catalog surface with the original Fortran, compiled outside potlibc, at two to
+four geometries: bent shapes, separated fragments and, for three atoms, one long
+distance. The energies agree to a relative 1e-6, and the force along one
+direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
+its source writes constants in single precision. ``ch4f-so`` and ``h3dmbev`` are
+left out until they read all their parameters. The test lists the deposits that
+had to be corrected first.
+
+Three more tests look at the energy itself. One evaluates every catalog surface
+at several geometries and fails when the energy is zero or never changes. One
+compares ten surfaces that read a parameter file with energies of the original
+Fortran. The third compares repaired surfaces with other references from outside
+their adapter: the output files that the deposit ships for its nickel surfaces,
+the POTLIB 2001 edition of the same surface, and the published barrier of
+H + C2H6.
 
 Two tests look for faults that depend on the geometry or on the calling program.
 One requires the forces to go over smoothly where a torsion is 0, 90 or 180
@@ -146,6 +155,46 @@ three lines later. Its energy in this band depends on what was in memory.
 Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
 agree with the slope of the energy. Outside the band nothing changes.
+
+Surfaces where equal atoms have different roles
+------------------------------------------------
+
+A surface need not give the same energy when two atoms of the same element
+trade places. Many published forms give one atom its own role, and potlibc
+returns their values unchanged. The order of the atoms then matters, and not
+only their elements. The numbers below are in kcal/mol, along the reaction path
+of each surface.
+
+``ch5jg2001x``, ``ch5jg2x``, ``ch5jgx``, ``ch5jg2008x``
+   The hydrogens of methane need the right hand. Trading two of them changes the
+   energy by 0.5 in the reactants, 2.3 at the saddle point and 3.2 in the
+   products. POTLIB withdrew these files in 2011 and corrected the others. Use
+   ``ch5jg2001``, which sets the order itself. If you need one of the four, give
+   the hydrogens a, b and d so that (a - C) · [(b - C) × (d - C)] is positive.
+   They are atoms 3, 4 and 5 with carbon as atom 2, and in ``ch5jg2008x`` atoms
+   2, 3 and 4 with carbon as atom 1.
+``ch5j1``, ``ch5j2``
+   Atom 1 is the hydrogen that forms H-H with atom 6. Another methane hydrogen in
+   its place raises the energy by 0.64 at the saddle point and by 8.9 in the
+   products.
+``nh4``, ``nh42001``, ``nh42009``, ``nh3oh-2013``
+   The last hydrogen attacks NH3 or belongs to OH. Trading it with a hydrogen of
+   NH3 changes the energy by tens to hundreds. The three hydrogens of NH3, atoms
+   1, 3 and 4, can stand in any order.
+``c2h7``, ``c2h7pot5``
+   Atom 5 is the carbon that loses a hydrogen to atom 9. Trading the two methyl
+   groups changes the energy at the saddle point by 130. The order within a
+   methyl group makes no difference there, and at most 0.07 in strongly distorted
+   shapes.
+``soc-fh2o-nn``
+   Trading the two hydrogens changes the energy by up to 0.07. The energy also
+   has a step of up to 0.2 where H-O-H is straight, because the spin-orbit term
+   takes a torsion that is undefined there.
+
+The attacking hydrogen has a role of its own in the other surfaces for H + CH4,
+H + SiH4, H + GeH4 and OH + CH4 too. A program that follows a reaction has to
+keep the numbering from the reactants to the products, and cannot use such a
+surface for a trajectory in which a hydrogen with another role reacts.
 
 Concurrency contract
 --------------------
