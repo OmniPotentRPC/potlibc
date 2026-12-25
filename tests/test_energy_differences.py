@@ -84,6 +84,20 @@ METHANE_AND_OXYGEN = [
     (0.027145356, 0.010858612, 4.942228350),
 ]
 METHANE_AND_OXYGEN_ENERGY = -0.69556822062840
+# H C H H H F on the product side of CH4 + F, also right-handed. A left-handed
+# order gives 0.12 kcal/mol more in the deposited code.
+METHYL_AND_HF = [
+    (0.0, 0.0, 3.513),
+    (0.0, 0.0, 0.0),
+    (2.0394, 0.0, -0.318),
+    (-1.0197, -1.7661, -0.318),
+    (-1.0197, 1.7661, -0.318),
+    (0.0, 0.0, 5.276),
+]
+METHYL_AND_HF_ENERGY = {
+    "ch4f-noso": -0.75490191923783,
+    "ch4f-so": -0.75418304863491,
+}
 
 
 def both_hands(
@@ -162,6 +176,10 @@ CASES = {
     "c2h6cl-rev2019": ethane(9),
     "c2h6o-v2020": ethane(9),
     "c2h6oh-v2020": ethane(10),
+    **{
+        name: both_hands(METHYL_AND_HF, energy)
+        for name, energy in METHYL_AND_HF_ENERGY.items()
+    },
     "ch4o95-2001": CH4O,
     "ch4o98": CH4O,
     "clh2g3": CLH2,

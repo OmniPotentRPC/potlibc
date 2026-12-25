@@ -162,6 +162,12 @@ to 5 bohr from the plane, and below 0.001 from 6 bohr on. The energy is
 continuous, and ``ch4o98-2001`` has the same jump. With carbon 0.3 bohr past the
 plane the energy is up to 4 kcal/mol lower than in the deposited code.
 
+``ch4f-so`` and ``ch4f-noso`` have the same fixed rule, and potlibc uses the same
+test there. The deposited energies of the two hands are up to 0.12 kcal/mol
+apart, on the product side of CH4 + F. Where carbon passes through the plane, the
+force on it jumps by less than 0.001 hartree/bohr, and with carbon 0.3 bohr past
+the plane the energy is up to 0.15 kcal/mol lower than in the deposited code.
+
 Concurrency contract
 --------------------
 
