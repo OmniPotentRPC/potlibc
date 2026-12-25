@@ -161,8 +161,9 @@ the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
 
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of
 methane and similar molecules has a kink, and no force exists. The same holds
-for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours. A
-call for a force or a product then returns
+for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours, and
+for ``ch5j1`` and ``ch5j2`` with carbon in the plane of three methane hydrogens,
+as in a flat CH3 with H2 near it. A call for a force or a product then returns
 :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Pass ``NULL`` for the forces to
 get the energy. The refused range is 4e-8 rad wide, so a small bend is enough to
 leave it. See :doc:`accuracy`.
@@ -171,6 +172,10 @@ The energy of ``nich4`` jumps when carbon crosses z = 0. With carbon at z = 0
 no energy is right, and the call returns
 :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
 molecule along z gives the energy on that side. The handle stays usable.
+
+The energy of ``ch5j1`` and ``ch5j2`` jumps in the same way where the two
+hydrogens farthest from carbon are equally far from it. A change of 1e-9 bohr in
+one of the distances gives the energy on that side. See :doc:`accuracy`.
 
 Ownership and concurrency
 -------------------------

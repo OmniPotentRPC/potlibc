@@ -8,6 +8,9 @@
  * points in opposite directions on the two sides, so no force exists at it.
  * An angle taken from the size of a cosine has the same turning point at 90
  * degrees.
+ *
+ * A surface that picks an atom by its distance has one branch for each choice.
+ * Where two choices tie, the branches meet in a jump, in a kink, or smoothly.
  */
 #include <float.h>
 #include <math.h>
@@ -23,7 +26,11 @@ static const double FOLD_WIDTH = 64.0 * DBL_EPSILON;
  * for atoms too far apart to have a bend term. */
 static const double KINK_SLOPE = 1e-16;
 
-enum { NO_KINK = 0, FLAT = 1, KINK = 2 };
+/* Two branches with energies or derivatives closer than this are one. Rounding
+ * stays far below it. */
+static const double SAME_BRANCH = 1e-10;
+
+enum { NO_KINK = 0, FLAT = 1, KINK = 2, JUMP = 3 };
 
 /* The host sets this before it initializes the plugin, so the state snapshot
  * always holds it. */
@@ -69,4 +76,19 @@ int potlibc_fold_kind(double cosine, double rest, double factor)
         return NO_KINK;
     }
     return kind_of_slope(factor * (acos(0.0) - rest));
+}
+
+/*
+ * Two branches of the energy meet at a geometry. `step` is the difference of
+ * their energies, and `turn_a` and `turn_b` are those of their derivatives.
+ */
+int potlibc_meeting_kind(double step, double turn_a, double turn_b)
+{
+    if (fabs(step) > SAME_BRANCH) {
+        return JUMP;
+    }
+    if (fabs(turn_a) <= SAME_BRANCH && fabs(turn_b) <= SAME_BRANCH) {
+        return NO_KINK;
+    }
+    return energy_only != NULL && *energy_only ? FLAT : KINK;
 }

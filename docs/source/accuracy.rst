@@ -83,8 +83,9 @@ The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
 where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
 size of the tilt between a C-H or C-C bond and the normal of a plane through
 three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
-lies in the plane, for example with H-H-C in line. The refused shapes there are
-those within 1.4e-14 rad.
+lies in the plane, for example with H-H-C in line. ``ch5j1`` and ``ch5j2`` have
+that kink where carbon lies in the plane of three methane hydrogens, as in a flat
+CH3 with H2 near it. The refused shapes there are those within 1.4e-14 rad.
 
 A bend that has no strength at the shape, because an atom is far away or a
 switch is zero, makes no kink, and nothing is refused. Neither is a straight
@@ -251,13 +252,22 @@ Two jumps remain in ``ch5j1`` and ``ch5j2``:
 
 * Where carbon passes through the plane of atoms 2, 3 and 4, the energy is
   continuous and the force on carbon jumps. The jump is up to 0.012 hartree/bohr
-  while atom 1 is 3.5 to 5 bohr from carbon. Past the plane the energy is lower
-  than in the deposited code. With H2 above CH3 and carbon 0.3 bohr past the
-  plane, the difference is up to 2.4 kcal/mol, and with 0.6 bohr up to 6.
+  while atom 1 is 3.5 to 5 bohr from carbon. With carbon exactly in the plane
+  no force exists, and a call that asks for one returns
+  :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Past the plane the energy is
+  lower than in the deposited code. With carbon at most 0.3 bohr past the plane,
+  the difference is up to 2.4 kcal/mol. Farther past it, the difference is up to
+  9 for shapes less than 60 kcal/mol above CH4 + H.
 * Where atoms 1 and 6 are equally far from carbon, the surface changes which of
   them is the incoming hydrogen, and the energy jumps. The largest jumps found
   are 12 kcal/mol at 2.8 to 3.5 bohr, 9 at 3.5 to 5 bohr and 0.3 at 5 to 8 bohr.
-  The deposited code has jumps of about the same size.
+  The deposited code has jumps of about the same size, and returns one of the
+  two energies. potlibc computes both and returns
+  :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` where they differ by more than
+  1e-10 hartree. The same holds for atom 6 with atom 2, 3 or 4, and for any two
+  hydrogens that are the farthest from carbon. Where a mirror plane swaps the
+  two hydrogens, both energies are the same. The call then returns the energy,
+  and refuses forces and products if those of the two choices differ.
 
 ``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` test the handedness in the deposit,
 and their energy itself jumps where carbon passes through the plane of the three

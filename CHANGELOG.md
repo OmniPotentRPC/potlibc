@@ -302,7 +302,12 @@ All notable changes to potlibc are documented here. The format follows
   the incoming hydrogen as atom 1, the reactants were 5.9 kcal/mol too high. The
   surfaces now take the hand from carbon, as `ch5jg2001` does. The result differs
   from the deposited code for these orders, and where carbon has passed through
-  the plane of hydrogens 2, 3 and 4. The force on carbon jumps at that plane.
+  the plane of hydrogens 2, 3 and 4. The force on carbon jumps at that plane, and
+  is refused exactly in it.
+- `ch5j1` and `ch5j2` return `POTLIBC_ERROR_DISCONTINUOUS` where the two
+  hydrogens farthest from carbon are equally far from it and the energy jumps, by
+  up to 12 kcal/mol. The source takes the farthest hydrogen as the incoming one,
+  and before, the call returned the energy of one of the two choices.
 
 ## [0.2.2] - 2026-11-22
 

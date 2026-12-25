@@ -95,7 +95,10 @@ snapshot, so an interrupted evaluation leaves nothing behind.
 
 The same path reports a geometry at which a deposited energy jumps. The
 generator adds a call to ``potlibc_discontinuous`` there, and the public
-function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`.
+function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. ``ch5j1`` and
+``ch5j2`` pick a hydrogen by its distance from carbon. Where two are equally far,
+the adapter evaluates both choices, and ``src/kink.c`` decides whether their
+energies jump, their derivatives differ, or both agree.
 
 Shared libraries and COMMON blocks
 ----------------------------------
