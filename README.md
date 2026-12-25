@@ -33,6 +33,14 @@ directional propagation, never a materialized Hessian, for every surface.
 `potlibc_get_atom()` describes one atom. In 21 surfaces some atoms are merged
 groups or model atoms instead of elements: their atomic number is 0, and their
 kind, label and mass say what they are.
+`potlibc_get_electronic_state()` gives the total charge, and the spin
+multiplicity of the 53 surfaces whose deposit states it. Four H3+ surfaces have
+charge 1. The charge of 22 surfaces with merged groups, model atoms or ionic
+force fields is `POTLIBC_UNKNOWN_CHARGE`, and an unknown multiplicity is 0.
+`potlibc_get_reference_geometry()` gives a geometry from the deposit for 102
+surfaces and says where it comes from: 67 were deposited for the surface itself
+and 35, such as the one of CBE (`ch52008`), for another surface of the same
+system. For the other 285 it says `POTLIBC_GEOMETRY_NONE`.
 CBE (`ch52008`) also reports `POTLIBC_CAP_GRADIENT_JET`, and
 `potlibc_gradient_jet()` returns the first three directional derivatives of
 its analytic gradient with an operation-count roundoff report. The jet orders
@@ -46,10 +54,10 @@ return `POTLIBC_ERROR_UNSUPPORTED` for it.
 The all-surface consistency test uses
 `potlibc_energy_directional_derivative()` as the dual oracle for each
 analytic force, and a Richardson-extrapolated centered difference of that
-derivative as the check on the projected Hessian-vector product. A nonzero
-metadata reference geometry is only the probe center. CBE deposits one.
-Every other surface reports a zero reference geometry, and the test
-synthesizes a probe geometry.
+derivative as the check on the projected Hessian-vector product. It also
+compares the force with a difference of the energy alone. The test
+synthesizes its probe geometry and does not use the reference geometry, where
+fragments can be too far apart to give a useful derivative.
 
 The vendor tree retains the PotLib 2023 deposit apart from documented local
 numerical corrections. `tools/surface_inventory.py` classifies the deposit and

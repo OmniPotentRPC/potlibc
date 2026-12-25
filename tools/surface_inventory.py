@@ -16,6 +16,9 @@ from pathlib import Path
 from typing import Any
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from surface_facts import electronic_state, reference_geometry  # noqa: E402
 
 FORTRAN_SUFFIXES = {".f", ".F", ".f90", ".F90"}
 EXPECTED_FILE_COUNT = 403
@@ -76,6 +79,15 @@ _ETHANE_NOTE = (
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
+    "CH5/ch5jg2008.f": (
+        "The energies and forces differ from those of the deposited file. Its "
+        "reorder of 9/8/2011 tests hydrogens 3, 4 and 5 for the handedness of "
+        "methane, but this file numbers carbon first, so it has to test 2, 3 "
+        "and 4. The deposited test picks the wrong hand of every methane. At the "
+        "saddle point of the header that raises the energy by 2.32 kcal/mol "
+        "and leaves a force of 9e-3 hartree/bohr. With the corrected test the "
+        "surface agrees with ch5jg2001."
+    ),
     "OH2/oh2dim.f": (
         "The energy is zero with O far from H2, as the source states and as in "
         "oh2dim2001. The deposited file does not do that when it is compiled "
@@ -83,6 +95,18 @@ SURFACE_NOTES = {
         "compiler reads VSP as VSP1, which is never set. Its energies are then "
         "lower by the H2 well depth, 109.489 kcal/mol, except where both bonds "
         "are longer than 2.2 Angstrom. The forces are the same."
+    ),
+    "OH2/oh2sl.f": (
+        "When H-H is longer than 37.8 bohr, the deposit cuts the energy to "
+        "eight decimals. That energy has no derivative, so potlibc returns it "
+        "uncut."
+    ),
+    "OH2/oh2sl2001.f": (
+        "When O-H1 or H-H is longer than 30 bohr, the deposit converts the "
+        "distances from bohr to angstrom again in each pass of its numerical "
+        "derivative, and returns the energy of a much smaller triangle. "
+        "potlibc converts them once, so it agrees with oh2sl, which holds the "
+        "same surface. It also returns the energy uncut, as for oh2sl."
     ),
 }
 
@@ -1210,6 +1234,11 @@ def inventory(vendor: Path) -> dict[str, Any]:
     ]
     if len(final_ids) != len(set(final_ids)):
         raise ValueError("surface identifiers remain ambiguous after path disambiguation")
+
+    for record in records.values():
+        if record["_surface"]:
+            record["electronic_state"] = electronic_state(record, vendor)
+            record["reference_geometry"] = reference_geometry(record, vendor)
 
     build_dependencies(records)
     surface_ids = {

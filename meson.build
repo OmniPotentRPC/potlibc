@@ -56,7 +56,7 @@ foreach row : surface_rows
     inventory,
     catalog,
     vendor_source,
-    files('upstream/potlib2023/utilities/utility.f'),
+    files('tools/surface_facts.py', 'upstream/potlib2023/utilities/utility.f'),
   ]
   if surface_id == 'n4pes-l-imls-g2-v1'
     generator_inputs += files(

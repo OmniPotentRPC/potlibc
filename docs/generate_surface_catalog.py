@@ -34,6 +34,24 @@ def missing(label: str) -> str:
     return f"Not recorded in the deposited {label}."
 
 
+def charge(state: dict[str, Any]) -> str:
+    value, reference = state["charge"]["value"], state["charge"]["reference"]
+    if value is None:
+        return f"unknown; {rst(reference)}"
+    return f"{value:+d}" if value else "0"
+
+
+def multiplicity(state: dict[str, Any]) -> str:
+    value = state["multiplicity"]["value"]
+    return "not stated in the deposit" if value is None else str(value)
+
+
+def geometry(value: dict[str, Any] | None) -> str:
+    if value is None:
+        return "none in the deposit"
+    return f"{rst(value['description'])}; {rst(value['reference'])}"
+
+
 def render(catalog: dict[str, Any]) -> str:
     lines = [
         *"""\
@@ -70,6 +88,9 @@ def render(catalog: dict[str, Any]) -> str:
                 "",
                 f":Formula / system: {rst(documentation['formula']) or missing('System field')}",
                 f":Atoms: {atom_count(surface['atom_count'])}",
+                f":Charge: {charge(surface['electronic_state'])}",
+                f":Spin multiplicity: {multiplicity(surface['electronic_state'])}",
+                f":Reference geometry: {geometry(surface['reference_geometry'])}",
                 f":Interface: ``{surface['interface_family']}``",
                 f":Coordinates: {rst(documentation['coordinates']) or missing('Coordinates field')}",
                 f":Original reference: {rst(documentation['reference']) or missing('Reference field')}",

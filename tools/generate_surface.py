@@ -27,6 +27,7 @@ try:
         to_dual2,
         to_jet3,
     )
+    from .surface_facts import c_tables
     from .surface_inventory import inventory
 except ImportError:
     from catalog import (  # type: ignore[no-redef]
@@ -38,6 +39,7 @@ except ImportError:
         to_dual2,
         to_jet3,
     )
+    from surface_facts import c_tables  # type: ignore[no-redef]
     from surface_inventory import inventory  # type: ignore[no-redef]
 
 
@@ -1082,8 +1084,126 @@ def _smooth_spin_orbit_angles(text: str, name: str) -> str:
     return text
 
 
+def _drop_inverse_cosines(text: str, surface_id: str) -> str:
+    """Use cosines where a source takes an angle only for its sine and cosine.
+
+    An inverse cosine has no derivative when the atoms are on a line. A cosine
+    clipped to 1 or -1 loses its derivatives, so the clipping goes as well.
+    """
+
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != count:
+            raise ValueError(
+                f"{surface_id} has {found} matches for {pattern!r}"
+            )
+
+    if surface_id in {"clh2g3", "clh2g3v"}:
+        replace(
+            r"^ +if \(ctheta \.lt\. -1\.d0\) then *\n(?:.*\n){3} +end if *\n", "", 1
+        )
+        square = "(1.d0-ctheta)*(1.d0+ctheta)"
+        if surface_id == "clh2g3":
+            replace(r"^( +)stheta=dsin\(dacos\(ctheta\)\) *\n", "", 1)
+            replace(r"^( +)st2=stheta\*stheta *$", rf"\1st2={square}", 1)
+        else:
+            replace(
+                r"^( +)stheta=dsin\(dacos\(ctheta\)\) *$", rf"\1st2={square}", 1
+            )
+            replace(r"stheta\*stheta", "st2", 2)
+        return text
+    if surface_id in {"clh2gq", "clh2gqq"}:
+        replace(
+            r"^( +)IF \(CTHETA \.LT\. -1\.0D0\)THEN *\n(?:.*\n){5} +END IF *\n"
+            r" +STHETA = SIN\(THETA\) *$",
+            r"\1ST2 = (1.0D0-CTHETA)*(1.0D0+CTHETA)",
+            1,
+        )
+        replace(r"\(STHETA\*\*2\)", "ST2", 1)
+        replace(r"\(STHETA\*\*4\)", "ST2**2", 1)
+        return text
+
+    # pes-h3cl: every term of FUNCS has the sines of both angles and the cosine
+    # of the dihedral in the same power. th1 and th2 hold the cosines, and phi
+    # holds the product of these three.
+    replace(r"dsin\(th[12]\)", "1d0", 22)
+    replace(r"\bd?cos\((th[12]|phi)\)", r"\1", 52)
+    replace(
+        r"^ +ra4=distance\(A(?:.*\n)*?.*call dihedral\(.*\n(?:.*\n){3} +endif *\n",
+        """\
+      theta1=0d0
+      theta2=0d0
+      phi=0d0
+      do i=1,3
+      theta1=theta1+(x(i,1)-x(i,2))*(B(i)-A(i))/(r1*r3)
+      theta2=theta2-(x(i,4)-x(i,3))*(B(i)-A(i))/(r2*r3)
+      phi=phi-(x(i,1)-x(i,2))*(x(i,4)-x(i,3))/(r1*r2)
+      enddo
+      phi=phi-theta1*theta2
+""",
+        1,
+    )
+    return text
+
+
+def _drop_unused_ethane_angles(text: str) -> str:
+    """Drop angles that a C2H6X surface computes outside its arrays.
+
+    ``switchf`` sets s3(4) and s3(8) to 1, and ``opbend`` multiplies its
+    angles by 1-s3(4) and 1-s3(8), so its term is always zero. ``calcdelta2``
+    counts the hydrogens of the second methyl group from 5 to 7 where the
+    arrays hold them at 4 to 6, and reads outside ``q``, ``tc2h`` and ``rc2h``.
+    ``chfbend`` in the C2H6F source fills three arrays that nothing reads, with
+    an index up to 6 where they hold 4 values.
+    """
+    text, found = re.subn(
+        r"^( +)call opbend\(vop\) *$", r"\1vop=0d0", text, flags=re.I | re.M
+    )
+    constant = re.findall(r"^ +s3\([48]\)=1\.0d0 *$", text, flags=re.I | re.M)
+    if found != 1 or len(constant) != 2:
+        raise ValueError("C2H6X source has another out-of-plane term")
+    text, found = re.subn(
+        r"^ +coschb\(i\)=tc[12]h\(i,1\).*?^ +dthchb\(i\)=pi-thetachb\(i\) *\n",
+        "", text, flags=re.I | re.M | re.S,
+    )
+    if found != (2 if "chfbend" in text else 0):
+        raise ValueError("C2H6F source has other unused angles")
+    return text
+
+
+def _keep_distant_energy(text: str) -> str:
+    """Evaluate an OH2 surface once at every distance and keep its derivatives.
+
+    Beyond 30 bohr the deposited code evaluates the energy four times for a
+    numerical derivative. ``oh2sl2001`` converts the distances from bohr to
+    angstrom again each time, so its deposited energies are wrong there, and
+    this departs from them. Without these passes the surface agrees with
+    ``oh2sl``. The deposit then cuts the energy to eight decimals with ``INT``,
+    which has no derivative.
+    """
+    for pattern, expected in (
+        (r"^ +if *\(r\(?[12]\)?\.gt\.30\.d0\) *ic=1 *\n", 2),
+        (r"^ +v\(4\)=int\(v\(4\)\) *\n", 1),
+    ):
+        text, found = re.subn(pattern, "", text, flags=re.I | re.M)
+        if found != expected:
+            raise ValueError(
+                f"OH2 source has {found} matches for {pattern!r}"
+            )
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:
+        original = _drop_inverse_cosines(original, plan.record["id"])
+    if plan.record["id"].startswith("c2h6"):
+        original = _drop_unused_ethane_angles(original)
+    # For oh2sl2001 this changes the deposited energies, which are wrong when a
+    # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
+    if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
+        original = _keep_distant_energy(original)
     if plan.record["path"] in {
         "src/F2H2/f2h2s2.f",
         "src/F2H2/f2h2sqsbde.f",
@@ -2761,12 +2881,10 @@ __attribute__((destructor)) static void close_data(void)
                 encoding="utf-8",
             )
         else:
-            output_data_c.write_text(
-                _pseudo_atom_table(plan)
-                or "/* No embedded data for this surface. */\n",
-                encoding="utf-8",
-            )
+            output_data_c.write_text(_pseudo_atom_table(plan), encoding="utf-8")
             output_data_bin.write_bytes(b"")
+        with output_data_c.open("a", encoding="utf-8") as output:
+            output.write(c_tables(plan.record))
     return plan
 
 

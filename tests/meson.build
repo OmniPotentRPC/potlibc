@@ -190,6 +190,20 @@ test(
 )
 
 test(
+  'forces and products from energy differences',
+  python,
+  args: [files('test_energy_differences.py')],
+  env: test_env,
+)
+
+test(
+  'charges, spins and reference geometries',
+  python,
+  args: [files('test_deposit_facts.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],
@@ -227,17 +241,17 @@ test(
 )
 
 test(
-  'products of three atoms on a line',
-  python,
-  args: [files('test_collinear_products.py'), surface_test_cases],
+  'independence of earlier memory contents',
+  unset_memory_test,
+  args: surface_test_cases,
   env: test_env,
   timeout: 600,
 )
 
 test(
-  'independence of earlier memory contents',
-  unset_memory_test,
-  args: surface_test_cases,
+  'products of three atoms on a line',
+  python,
+  args: [files('test_collinear_products.py'), surface_test_cases],
   env: test_env,
   timeout: 600,
 )

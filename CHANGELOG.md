@@ -18,6 +18,13 @@ All notable changes to potlibc are documented here. The format follows
   number, whether it is an element, a merged group of atoms or a model atom, and
   the mass of a pseudo-atom with its publication. `potlibc_metadata` keeps its
   layout, so compiled callers still work.
+- `potlibc_get_electronic_state()` gives the charge of a surface, its spin
+  multiplicity where the deposit states it, and the file and words that say so.
+  Four H3+ surfaces have charge 1 and 361 are neutral. The charge of 22 surfaces
+  is `POTLIBC_UNKNOWN_CHARGE`. 53 surfaces state a multiplicity.
+- `potlibc_get_reference_geometry()` gives the reference geometry of a surface
+  with its description and its place in the deposit, or says that there is none.
+  `data/surfaces.json` holds the same charges, spins and geometries.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
@@ -27,14 +34,6 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
-- Hessian-vector products of three atoms on a line, or up to about 0.0001 bohr
-  off it, equal the differences of the forces. Many sources skip a term on the
-  line, and its curvature was lost. At the collinear saddle of `clh2dima` the
-  bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
-  the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `clh2gqq`, `brh2dim3c`,
-  `clh2dim3c` and `nah26-der`. 26 surfaces have no curvature when the first atom
-  is exactly halfway between the others, and had returned a number there. They
-  now return `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
@@ -50,6 +49,31 @@ All notable changes to potlibc are documented here. The format follows
     `chc6m0` and `chc7m10`. No source states the masses of the `mch-*` surfaces.
   - `data/surfaces.json` lists the elements of `vbo-beta1`, `vbo2-beta1` and
     `sioh`, which the library already published.
+- `nafh2d` returns forces and Hessian-vector products that agree with its energy.
+  A `DBLE` in the source had dropped the derivatives of one distance, and the
+  forces were off by up to 0.0065 hartree/bohr in the interaction region.
+- `oh2sl` and `oh2sl2001` have forces when H-H is longer than 37.8 bohr. The
+  source cuts the energy to eight decimals there, and every force was zero,
+  also for an OH molecule far from its bond length.
+- `oh2sl2001` returns the energy of `oh2sl` when O-H1 or H-H is longer than 30
+  bohr. The deposited file converts the distances from bohr to angstrom several
+  times there, and the energy of OH + H was 5.16 hartree instead of 0.03. The
+  surface catalog notes this departure from the deposit.
+- `c2h6f-rev2019` returns the same energy whichever hydrogen the fluorine takes,
+  and no longer crashes the process. The source writes past the end of three
+  arrays that it never reads, which changed the energy by up to 0.05 hartree
+  when the sixth hydrogen left.
+- `c2h6f-rev2019`, `c2h6h-rev2019`, `c2h6cl-rev2019`, `c2h6o-v2020` and
+  `c2h6oh-v2020` no longer read coordinates outside their arrays. The reads
+  belong to a term that the source multiplies by zero. They could make the
+  result non-finite at distorted shapes, or end the program. The build now
+  leaves that term out, and no other energy changes.
+- `clh2g3`, `clh2g3v`, `clh2gq` and `clh2gqq` return an energy, forces and
+  Hessian-vector products whenever the three atoms are on a line. They had
+  returned `POTLIBC_ERROR_NONFINITE_RESULT` at many of these geometries, and
+  wrong Hessian-vector products at others.
+- `pes-h3cl` returns the right forces and Hessian-vector products when an H-H or
+  H-Cl bond points along the line between the two molecules.
 - `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
   loading the weights. It now also returns the spin-orbit corrected energy that
   its readme describes, where it had asked for the uncorrected one, and it has
@@ -169,6 +193,23 @@ All notable changes to potlibc are documented here. The format follows
 - The surface catalog notes that the deposited source of `c2h7` and `c2h7pot5`
   gives a reaction energy of -1.09 kcal/mol for H + C2H6, where its publication
   gives -0.43. potlibc returns the values of the source.
+- `potlibc_metadata.reference_geometry` holds a geometry of the deposit for 102
+  surfaces, `ch52008` among them. Before, it held zeros for all 387. It still
+  does for the 285 surfaces without a geometry in the deposit.
+- `ch5jg2008` returns the energies and forces of the Jordan-Gilbert surface, the
+  same as `ch5jg2001`. The deposited `ch5jg2008.f` tests the wrong three
+  hydrogens for the handedness of methane and then swaps two that were in order.
+  This raised the H + CH4 saddle point of its own header by 2.32 kcal/mol and
+  left a force of 9e-3 hartree/bohr there. The result now differs from the
+  deposited code; `PROVENANCE.md` gives the correction.
+- Hessian-vector products of three atoms on a line, or up to about 0.0001 bohr
+  off it, equal the differences of the forces. Many sources skip a term on the
+  line, and its curvature was lost. At the collinear saddle of `clh2dima` the
+  bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
+  the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `brh2dim3c`, `clh2dim3c`
+  and `nah26-der`. 26 surfaces have no curvature when the first atom is exactly
+  halfway between the others, and had returned a number there. They now return
+  `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
 
 ## [0.2.2] - 2026-11-22
 

@@ -12,6 +12,7 @@ edition of the same surface, and the published barrier of H + C2H6.
 from __future__ import annotations
 
 import ctypes
+import itertools
 import re
 import sys
 import tarfile
@@ -73,6 +74,16 @@ SADDLE_POINT = [
     1.076059446, -1.773700279, 2.348337536,
 ]
 C2H7_BARRIER = 11.45
+
+# A distorted H + CH4 saddle point in bohr, ordered C and then the four
+# hydrogens of methane, and the attacking hydrogen. ch5jg2008 numbers carbon
+# first and ch5jg2001 puts the fourth hydrogen before it.
+METHANE_CARBON = [-0.278, 0.166, -0.077]
+METHANE_HYDROGENS = [
+    [-0.897, 1.202, 1.551], [-0.997, 1.000, -1.764],
+    [-0.847, -1.906, 0.132], [2.230, 0.016, -0.127],
+]
+ATTACKING_HYDROGEN = [3.961, 0.166, 0.073]
 
 
 def _energies(
@@ -144,6 +155,19 @@ def main() -> int:
         ])
         expect(f"{surface_id} barrier",
                (saddle_point - reactants) * KCAL_PER_HARTREE, C2H7_BARRIER, 5.0e-3)
+
+    orders = list(itertools.permutations(METHANE_HYDROGENS))
+    corrected = _energies(api, "ch5jg2008", [
+        sum([METHANE_CARBON, *order, ATTACKING_HYDROGEN], []) for order in orders
+    ])
+    editions = _energies(api, "ch5jg2001", [
+        sum([order[3], METHANE_CARBON, *order[:3], ATTACKING_HYDROGEN], [])
+        for order in orders
+    ])
+    for number, (energy, edition) in enumerate(zip(corrected, editions)):
+        expect(f"ch5jg2008 with hydrogen order {number}", energy, edition, 1.0e-12)
+        expect(f"ch5jg2008 with hydrogen order {number}, against the first",
+               energy, corrected[0], 1.0e-12)
 
     if failures:
         raise SystemExit("\n".join(failures))

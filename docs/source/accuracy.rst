@@ -82,6 +82,8 @@ per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
    ``-dot(force, direction)``;
+#. compares the same derivative with a Richardson-extrapolated centered
+   difference of the energy, which the dual derivatives do not enter;
 #. compares a projected analytic HVP with a Richardson-extrapolated centered
    difference of dual directional derivatives; and
 #. scales the acceptance bound from double-precision roundoff, measured
@@ -111,6 +113,27 @@ One requires the forces to go over smoothly where a torsion is 0, 90 or 180
 degrees, as in planar and staggered molecules. The other fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
+
+Results that differ from the deposited code
+-------------------------------------------
+
+``PROVENANCE.md`` lists the lines of the deposit that potlibc corrects. For
+``ch5jg2008`` the correction changes the energies and forces of nearly every
+geometry.
+
+The Jordan-Gilbert surface depends on the handedness of the hydrogens of
+methane. A correction of 2011 to the deposit tests it and swaps two hydrogens
+when needed. The test takes hydrogens 3, 4 and 5, which is right for
+``ch5jg2.f`` and ``ch5jg2001.f``, where carbon is atom 2. In ``ch5jg2008.f``
+carbon is atom 1 and the matching hydrogens are 2, 3 and 4, so the deposited
+test gives the opposite hand. At the H + CH4 saddle point that the header of
+``ch5jg2008.f`` lists, the deposited code gives an energy that is 2.32 kcal/mol
+too high and a force of 9e-3 hartree/bohr.
+
+potlibc tests hydrogens 2, 3 and 4. The largest force at that saddle point is
+then 9e-6 hartree/bohr, and ``ch5jg2008`` agrees with ``ch5jg2001``.
+``ch5jg2008x`` is the older edition without a reorder, where the caller has to
+put the hydrogens in the right order.
 
 Concurrency contract
 --------------------

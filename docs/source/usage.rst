@@ -45,6 +45,56 @@ Check :c:member:`potlibc_atom.mass_source` before you use the mass:
 :c:member:`potlibc_atom.mass` is NaN when no source states one, and for an
 element, where the caller chooses the isotope.
 
+Charge and spin
+---------------
+
+:c:func:`potlibc_get_electronic_state` gives the total charge and the spin
+multiplicity :math:`2S+1`:
+
+.. code-block:: c
+
+   potlibc_electronic_state state;
+   potlibc_get_electronic_state(surface, &state);
+   if (state.charge == POTLIBC_UNKNOWN_CHARGE) {
+       printf("charge unknown: %s\n", state.charge_reference);
+   }
+
+:c:member:`potlibc_electronic_state.charge_source` tells how the charge is
+known. The four H3+ surfaces name the ion, so their charge of 1 is stated. For
+361 surfaces the deposit gives a formula without a sign, and the charge is
+zero. The charge of ``chc*``, ``mch-*``, ``mxh-*``, ``yrh-der`` and ``sioh`` is
+unknown, because these stand for groups, for model atoms, or for a sum of ions
+that the caller chooses.
+
+The multiplicity is zero unless the deposit states it for the whole system. A
+"singlet" or "triplet" curve of a diatomic inside a LEPS surface does not count.
+Both values come with the file of the deposit and its words.
+
+Reference geometry
+------------------
+
+:c:func:`potlibc_get_reference_geometry` gives a geometry of the deposit in Bohr
+and in the published atom order:
+
+.. code-block:: c
+
+   potlibc_reference_geometry geometry;
+   potlibc_get_reference_geometry(surface, &geometry);
+   if (geometry.source != POTLIBC_GEOMETRY_NONE) {
+       double energy;
+       printf("%s\n", geometry.description);
+       potlibc_evaluate(surface, 1, geometry.coordinates, &energy, NULL);
+   }
+
+``POTLIBC_GEOMETRY_SURFACE`` means that the deposit gives the geometry for this
+surface. ``POTLIBC_GEOMETRY_SYSTEM`` means that it gives the geometry for
+another surface of the same system, so a saddle point there need not be one
+here. A geometry can also be a plain test input, such as two molecules 10
+angstrom apart. Read
+:c:member:`potlibc_reference_geometry.description` before you use one as the
+start of a calculation. Without a geometry, ``coordinates`` is ``NULL`` and
+:c:member:`potlibc_metadata.reference_geometry` holds zeros.
+
 Hessian-vector products
 -----------------------
 

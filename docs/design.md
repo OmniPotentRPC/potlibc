@@ -6,6 +6,9 @@
 local numerical corrections. The build compiles the corrected sources through
 derived files written into the Meson build directory.
 `tools/surface_inventory.py` classifies all 403 deposited Fortran files.
+`tools/surface_facts.py` holds the charge, spin and reference geometry of each
+surface. It checks each quote against its file and reads coordinates from the
+deposit.
 `tools/generate_surface.py` writes a generated surface, utility unit, and C ABI
 adapter into the Meson build directory for each of the 387 surface roots.
 

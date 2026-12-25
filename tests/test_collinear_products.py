@@ -45,7 +45,7 @@ KINK_WHEN_HALFWAY = re.compile(
     r"(fh2n[2345][abz]?|fh25av|brh2sec|brh2secd|brh2so|oh2m3[an])(-?2001)?"
 )
 # These sources stop, or lose their derivatives, at some shapes on a line.
-MAY_FAIL = re.compile(r"(clh2g3v?|clh2gqq?|fh26sec|nah25[fg])(-?2001)?")
+MAY_FAIL = re.compile(r"(fh26sec|nah25[fg])(-?2001)?")
 
 
 def _dot(left: Vector, right: Vector) -> float:

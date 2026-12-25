@@ -932,9 +932,12 @@ contains
     type(dual2), intent(in) :: x
     int_d = int(x%re)
   end function
-  elemental real(c_double) function dble_d(x)
+  ! POTLIB values already have double precision, so DBLE and REAL of one keep
+  ! the derivatives.
+  elemental function dble_d(x) result(z)
     type(dual2), intent(in) :: x
-    dble_d = x%re
+    type(dual2) :: z
+    z = x
   end function
   elemental function conjg_d(x) result(z)
     type(dual2), intent(in) :: x
