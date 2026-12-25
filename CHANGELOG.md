@@ -255,6 +255,13 @@ All notable changes to potlibc are documented here. The format follows
   apart on the product side of CH4 + F. The surfaces now use the handedness test
   of `ch4o98-2001`. The result differs from the deposited code for left-handed
   orders, and where carbon has passed through the plane of three hydrogens.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno` and `h3plusunod` return the ground
+  state of H3+, the lowest eigenvalue of the 3x3 diabatic matrix that the
+  deposited files give. They had returned the first diagonal element, whose
+  energy changed when the third hydrogen was exchanged with another one. Forces
+  and Hessian-vector products follow. The two KBNN surfaces return
+  `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
+  bohr, where two states meet and the energy has no gradient.
 
 ## [0.2.2] - 2026-11-22
 

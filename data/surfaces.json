@@ -36535,7 +36535,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001); H. Kamisaka, W. Bian, K. Nobusada, and H. Nakamura, J. Chem. Phys. Vol. 116, 654 (2002).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The two lowest states meet at equilateral shapes with a side below 0.676 bohr, more than 0.85 hartree above the zero. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36620,7 +36621,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001); H. Kamisaka, W. Bian, K. Nobusada, and H. Nakamura, J. Chem. Phys. Vol. 116, 654 (2002).",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The two lowest states meet at equilateral shapes with a side below 0.676 bohr, more than 0.85 hartree above the zero. The energy has a kink there and no gradient, and potlibc returns POTLIBC_ERROR_NONFINITE_RESULT."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36705,7 +36707,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The ground state meets no other state at equilateral shapes with a side from 0.4 to 30 bohr."
       },
       "atom_count": {
         "kind": "fixed",
@@ -36790,7 +36793,8 @@
         "formula": "H3plus",
         "coordinates": "R(1) = R(1H-2H) R(2) = R(2H-3H) R(3) = R(1H-3H)",
         "reference": "V. G. Ushakov, K. Nobusada, and V. I. Osherov, Phys. Chem. Chem. Phys., Vol. 3, 63 (2001)",
-        "dois": []
+        "dois": [],
+        "note": "potlibc returns the energy of the ground state: the lowest eigenvalue of the 3x3 diabatic matrix, with zero at H2 and H+ far apart. The deposited file gives only the elements of that matrix, which NSURF selects in the order U11, U12, U22, U13, U23 and U33. The elements depend on the order of the three hydrogens, and the ground state does not. The ground state meets no other state at equilateral shapes with a side from 0.4 to 30 bohr."
       },
       "atom_count": {
         "kind": "fixed",
