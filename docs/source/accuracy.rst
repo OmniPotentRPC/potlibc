@@ -151,14 +151,30 @@ These two surfaces also differ from the deposit for some orders of the
 hydrogens. The surface treats the hydrogen farthest from carbon as the incoming
 one, and trades its distances with those of atom 6. The deposit leaves the
 coordinates of the out-of-plane term untraded. That term also expects one
-handedness of atoms 2, 3 and 4 around atom 1, and nothing tests it. With the
-incoming hydrogen as atom 1, the energy of the reactants is 5.9 kcal/mol too
-high. At the H + CH4 saddle point, the wrong hand is 0.93 kcal/mol too high.
-potlibc trades the coordinates too, and swaps atoms 2 and 3 for the wrong hand.
-Energies and forces are unchanged for the order that the deposit expects.
-The right hand changes where atom 1 crosses the plane of atoms 2, 3 and 4, and
-the energy jumps there, by up to 9 kcal/mol within 7 bohr of carbon. The deposit
-passes that plane smoothly, but one side of it has the energy of the wrong hand.
+handedness of atoms 2, 3 and 4, and nothing tests it. With the incoming hydrogen
+as atom 1, the energy of the reactants is 5.9 kcal/mol too high. At the H + CH4
+saddle point, the wrong hand is 0.93 kcal/mol too high. potlibc trades the
+coordinates too, and swaps atoms 2 and 3 for the wrong hand. It takes the hand
+from carbon, as the later surface ``ch5jg2001`` of the authors does. The energy
+stays the same for the order that the deposit expects, as long as carbon does
+not pass through the plane of atoms 2, 3 and 4.
+
+Two jumps remain in ``ch5j1`` and ``ch5j2``:
+
+* Where carbon passes through the plane of atoms 2, 3 and 4, the energy is
+  continuous and the force on carbon jumps. The jump is up to 0.012 hartree/bohr
+  while atom 1 is 3.5 to 5 bohr from carbon. Past the plane the energy is lower
+  than in the deposited code. With H2 above CH3 and carbon 0.3 bohr past the
+  plane, the difference is up to 2.4 kcal/mol, and with 0.6 bohr up to 6.
+* Where atoms 1 and 6 are equally far from carbon, the surface changes which of
+  them is the incoming hydrogen, and the energy jumps. The largest jumps found
+  are 12 kcal/mol at 2.8 to 3.5 bohr, 9 at 3.5 to 5 bohr and 0.3 at 5 to 8 bohr.
+  The deposited code has jumps of about the same size.
+
+``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` test the handedness in the deposit,
+and their energy itself jumps where carbon passes through the plane of the three
+hydrogens. The jump is 0.6 kcal/mol with H2 above CH3, 2.6 to 3 bohr from
+carbon, and up to 3 kcal/mol for other places of the two hydrogens.
 
 ``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
 methane hydrogens. Their out-of-plane bend needs three hydrogens in a

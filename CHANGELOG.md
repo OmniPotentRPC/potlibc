@@ -240,8 +240,9 @@ All notable changes to potlibc are documented here. The format follows
   raised the H + CH4 saddle point by 0.93 kcal/mol for the other hand. Its
   out-of-plane term also took the coordinates in the order of the caller. With
   the incoming hydrogen as atom 1, the reactants were 5.9 kcal/mol too high. The
-  result now differs from the deposited code for these orders, and the energy
-  jumps where hydrogen 1 crosses the plane of hydrogens 2, 3 and 4.
+  surfaces now take the hand from carbon, as `ch5jg2001` does. The result differs
+  from the deposited code for these orders, and where carbon has passed through
+  the plane of hydrogens 2, 3 and 4. The force on carbon jumps at that plane.
 
 ## [0.2.2] - 2026-11-22
 

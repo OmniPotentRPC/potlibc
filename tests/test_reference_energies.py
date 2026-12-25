@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ctypes
 import itertools
+import math
 import re
 import sys
 import tarfile
@@ -212,6 +213,15 @@ def main() -> int:
             for number, energy in enumerate(energies):
                 expect(f"{surface_id} {shape} with hydrogen order {number}",
                        energy, energies[0], 1.0e-12)
+        # H2 beside a bent CH3, just above and just below the plane of its
+        # hydrogens: a hand taken from atom 1 changes there.
+        bent = [[2.0 * math.cos(angle), 2.0 * math.sin(angle), -0.3]
+                for angle in (0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0)]
+        above, below = _energies(api, surface_id, [
+            sum([[2.2, 3.9, height], *bent, [0.0, 0.0, 0.0], [2.9, 5.1, height]], [])
+            for height in (-0.3 + 1.0e-6, -0.3 - 1.0e-6)
+        ])
+        expect(f"{surface_id} with H2 in the plane of CH3", above, below, 1.0e-7)
 
     if failures:
         raise SystemExit("\n".join(failures))

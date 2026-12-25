@@ -1251,8 +1251,11 @@ def _order_methane_hydrogens(text: str) -> str:
     The surface treats the hydrogen farthest from carbon as the incoming one.
     SWITCH trades its distances with those of atom 6, but OOPB gets the
     coordinates in the order of the caller. OOPB also takes the normal of H2, H3
-    and H4 to point to H1, which holds for one hand of methane. The derivatives
-    of the dual numbers follow both trades, so the forces need no trade back.
+    and H4 to point from their plane to carbon, which holds for one hand of
+    methane. The hand is taken from carbon, as in ch5jg2001: OOPB is the same
+    for both hands where carbon is in the plane, so the energy is continuous.
+    The derivatives of the dual numbers follow both trades, so the forces need
+    no trade back.
     """
     text, found = re.subn(
         r"^( +CALL OOPB \(VOOP,DVOOP,V,COORD,DXX\) *\n)",
@@ -1268,7 +1271,7 @@ def _order_methane_hydrogens(text: str) -> str:
       DO I = 1, 3
          J = MOD(I,3)+1
          K = MOD(J,3)+1
-         HAND = HAND+(COORD(I)-COORD(3+I))
+         HAND = HAND+(COORD(12+I)-COORD(3+I))
      *      *((COORD(6+J)-COORD(3+J))*(COORD(9+K)-COORD(3+K))
      *      -(COORD(6+K)-COORD(3+K))*(COORD(9+J)-COORD(3+J)))
       ENDDO
