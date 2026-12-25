@@ -976,10 +976,23 @@ def _smooth_dimer_orientation(text: str) -> str:
 # The spin-orbit fit depends on its angles through cosines and one sine only.
 # An inverse cosine has no derivative at a planar shape, so the angle variables
 # hold cosines. In the reactant frame, which does not use its first angle, that
-# slot holds the sine of the second one. A zero cross product leaves the
-# dihedral cosine at the value that the deposited code falls back to.
-_SOC_COSINES = {
+# slot holds the sine of the second one.
+#
+# Neither frame has a torsion where one of its angles is 0 or 180 degrees. The
+# deposited code then takes a fixed torsion, but the energy next to such a shape
+# depends on the direction, so no value is right. The energy call reports that,
+# unless the switch between the frames leaves the term less than a millionth of
+# its size, 3e-10 hartree.
+#
+# The term also has two branches, one for each hydrogen that F can be closer to.
+# Where both H-F distances are equal the energy is the deposited one, and the
+# derivatives exist only if both branches give the same.
+_SOC_REPAIRS = {
     "jcb3_xyz.f": (
+        ("      subroutine xyzTOjcb3(ct,rt)\n",
+         "      subroutine xyzTOjcb3(ct,rt,notorsion)\n"),
+        ("      real*8 xvec(3,6),crop1(3),crop2(3)\n",
+         "      real*8 xvec(3,6),crop1(3),crop2(3)\n      logical notorsion\n"),
         (
             """\
       rt(4)=dacos(max(-1.0d0,min(1.0d0,rt(4))))
@@ -998,9 +1011,10 @@ _SOC_COSINES = {
 """,
             """\
       rt(4)=dsqrt(dot_product(crop2,crop2))/rt(2)/rt(3)
+      notorsion=rt(4).le.1.0d-8.or.
+     $ dsqrt(dot_product(crop1,crop1)).le.1.0d-8*rt(1)*rt(2)
       rt(6)=-1.0d0
-      if(dot_product(crop1,crop1).gt.0.0d0.and.
-     $ dot_product(crop2,crop2).gt.0.0d0)then
+      if(.not.notorsion)then
       rt(6)=-dot_product(crop1,crop2)/dsqrt(dot_product(crop1,crop1))/
      $dsqrt(dot_product(crop2,crop2))
       endif
@@ -1018,11 +1032,83 @@ _SOC_COSINES = {
         ),
         ("      if (dabs(dcos(r(4))*dcos(r(5))).lt.1.0d-16)then\n",
          "      if (.false.)then\n"),
-        ("        r(6) = 0.0d0\n", "        r(6) = 1.0d0\n"),
+        ("      subroutine cart_diJacobi(c1,r)\n",
+         "      subroutine cart_diJacobi(c1,r,notorsion)\n"),
+        ("      real*8 crop1(1:3),crop2(1:3)\n",
+         "      real*8 crop1(1:3),crop2(1:3)\n      logical notorsion\n"),
+        (
+            """\
+       if(dsqrt( sum(crop1(:)**2))*dsqrt(sum(crop2(:)**2)).lt.1.0d-10)
+     &  then
+        r(6) = 0.0d0
+""",
+            """\
+       notorsion=
+     &  dsqrt(sum(crop1(:)**2)).le.1.0d-8*dotpp(1)*dotpp(5).or.
+     &  dsqrt(sum(crop2(:)**2)).le.1.0d-8*dotpp(3)*dotpp(5)
+       if(notorsion)then
+        r(6) = 1.0d0
+""",
+        ),
         ("       r(6) = dacos( max(-1.0d0,min(1.0d0,costh3)))\n",
          "       r(6) = costh3\n"),
     ),
     "soc-fh2o-nn.f": (
+        (
+            "      call orderxnt(xt2,xn) !xn 1st H closer to F\n",
+            """\
+      call orderxnt(xt2,xn) !xn 1st H closer to F
+      call soc_term(xt,xn,socg)
+      vgsoc=vg+socg/349.75d0
+      rt(1)=dsqrt(dot_product(xn(:,1)-xn(:,3),xn(:,1)-xn(:,3)))
+      rt(2)=dsqrt(dot_product(xn(:,2)-xn(:,3),xn(:,2)-xn(:,3)))
+      if(dabs(rt(1)-rt(2)).le.1.0d-12)then
+        xt2(:,1)=xn(:,2)
+        xt2(:,2)=xn(:,1)
+        xt2(:,3)=xn(:,3)
+        xt2(:,4)=xn(:,4)
+        call soc_term(xt,xt2,socrg)
+C       1e-8 hartree or hartree/bohr is 6.3e-6 in the units here.
+        vgsoc=between_branches(vgsoc,vg+socrg/349.75d0,6.3d-6)
+      endif
+      vgsoc=min(100.0d0,vgsoc)
+      return
+      end subroutine fh2o_soc_nn
+
+      subroutine soc_term(xt,xn,socg)
+      implicit none
+      real*8 xt(3,4),xt2(3,4),xn(3,4),xvec(3,6),rint(6),rt(6)
+      real*8 rcom,the1,the2,phi,socg,socrg,socpg,switch
+      logical noreact,noproduct
+""",
+        ),
+        (
+            "       call xyzTOjcb3(xt2,rint) !-->xt2 in HOHF order,angstrom,"
+            " rt in angstrom and radians\n",
+            "       call xyzTOjcb3(xt2,rint,noreact)\n",
+        ),
+        (
+            "       call cart_diJacobi(xt2,rint) !xt2 in HOHF order,angstrom,"
+            " rt in angstrom and radians\n",
+            "       call cart_diJacobi(xt2,rint,noproduct)\n",
+        ),
+        (
+            """\
+      vgsoc=vg+socg/349.75d0
+
+      vgsoc=min(100.0d0,vgsoc)
+
+      return
+      end subroutine fh2o_soc_nn
+""",
+            """\
+      if((noreact.and.switch.gt.1.0d-6).or.
+     $ (noproduct.and.1.0d0-switch.gt.1.0d-6))
+     $ CALL POTLIBC_DISCONTINUOUS()
+      return
+      end subroutine soc_term
+""",
+        ),
         ("       call soc_react_ground(rcom,the2,phi,socrg)\n",
          "       call soc_react_ground(rcom,the2,rint(4),phi,socrg)\n"),
         (
@@ -1109,10 +1195,10 @@ _SOC_COSINES = {
 }
 
 
-def _smooth_spin_orbit_angles(text: str, name: str) -> str:
+def _repair_spin_orbit_term(text: str, name: str) -> str:
     text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
     # The network source, the third file of this surface, has no angles.
-    for pattern, replacement in _SOC_COSINES.get(name, ()):
+    for pattern, replacement in _SOC_REPAIRS.get(name, ()):
         pattern = re.sub(r"[ \t]+\n", "\n", pattern)
         if text.count(pattern) != 1:
             raise ValueError(
@@ -1593,7 +1679,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     }:
         original = _smooth_dimer_orientation(original)
     if plan.record["id"] == "soc-fh2o-nn":
-        original = _smooth_spin_orbit_angles(original, plan.source.name)
+        original = _repair_spin_orbit_term(original, plan.source.name)
     if plan.record["id"] == "n4pes-l-imls-g2-v1":
         package_path = plan.source.with_suffix(".tar")
         prepot_member = f"{package_path.stem}/prepot.f"
@@ -1751,7 +1837,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
             dependency_path = vendor / dependency["path"]
             dependency_text = _source_text(dependency_path)
             if plan.record["id"] == "soc-fh2o-nn":
-                dependency_text = _smooth_spin_orbit_angles(
+                dependency_text = _repair_spin_orbit_term(
                     dependency_text, dependency_path.name
                 )
             dependencies.append(

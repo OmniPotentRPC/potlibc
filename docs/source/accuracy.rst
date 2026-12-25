@@ -212,6 +212,10 @@ A further test puts pairs of hydrogens in line with the atom between them on the
 them. It requires the energy at the kink, no derivative there, and all
 derivatives next to it.
 
+The test of ``soc-fh2o-nn`` requires the error where its energy jumps, and the
+energies of the original Fortran next to it and where F is equally far from both
+hydrogens.
+
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
 It also moves CH4 from 21 to 15 bohr above the nickel and looks for steps. The
@@ -336,6 +340,33 @@ One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
 H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
 about 1e-8 hartree.
 
+Steps in the spin-orbit term of soc-fh2o-nn
+-------------------------------------------
+
+``soc-fh2o-nn`` adds a spin-orbit term to ``fh2o-pipnn``. The term takes a
+torsion, and at some shapes no torsion exists: H1-O-H2 is straight, or F is in
+line with H2 and the centre of mass of O-H1. Near the products the same holds
+where O-H or H-F is in line with the centres of mass of O-H and H-F. The deposit
+takes a fixed torsion there, but the energy next to such a shape depends on the
+direction of the bend, by up to 0.21 kcal/mol. No value is right, and potlibc
+returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS` within 1e-8 rad of it. A
+small bend gives the energy on that side. The forces grow without limit towards
+the shape. ``fh2o-pipnn`` has no such term and no such steps.
+
+A switch in the O-H distance leads from the term of the reactants to that of the
+products. Where it leaves a term less than a millionth of its size, a missing
+torsion in that term does not matter and potlibc returns the energy. An example
+is a straight H-O-H with one O-H bond of 2 Angstrom.
+
+The term also has one form for each hydrogen that F can be closer to. Where F is
+equally far from both, the energy can change by up to 0.023 kcal/mol from one
+side to the other when an O-H bond is long. Below 45 kcal/mol the step was at
+most 0.0007 kcal/mol. potlibc returns the deposited energy at these shapes. It
+returns forces and products where both forms agree to 1e-8 hartree and
+hartree/bohr, which holds for ordinary shapes of water with O-H bonds up to
+about 1.25 Angstrom. Otherwise it returns
+:c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
+
 Surfaces where equal atoms have different roles
 ------------------------------------------------
 
@@ -368,8 +399,7 @@ of each surface.
    shapes.
 ``soc-fh2o-nn``
    Trading the two hydrogens changes the energy by up to 0.07. The energy also
-   has a step of up to 0.2 where H-O-H is straight, because the spin-orbit term
-   takes a torsion that is undefined there.
+   has steps, see `Steps in the spin-orbit term of soc-fh2o-nn`_.
 
 The attacking hydrogen has a role of its own in the other surfaces for H + CH4,
 H + SiH4, H + GeH4 and OH + CH4 too. A program that follows a reaction has to

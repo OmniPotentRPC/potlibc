@@ -312,6 +312,11 @@ All notable changes to potlibc are documented here. The format follows
   above the surface and fell again at 16.7 bohr. The deposited code has these
   steps: it puts an atom with zero electron density 200 bohr from the surface,
   and one with a tiny density 20 bohr. potlibc uses 20 bohr for both.
+- `soc-fh2o-nn` returns `POTLIBC_ERROR_DISCONTINUOUS` where its spin-orbit term
+  has no torsion, as with a straight H-O-H. It returned success, though a small
+  bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
+  Where F is equally far from both hydrogens it keeps the deposited energy, but
+  refuses a force that differs between the two sides.
 
 ## [0.2.2] - 2026-11-22
 
