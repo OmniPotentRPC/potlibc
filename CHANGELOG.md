@@ -307,6 +307,11 @@ All notable changes to potlibc are documented here. The format follows
   returns `POTLIBC_ERROR_NONFINITE_RESULT`.
 - A Hessian-vector product is no longer NaN when a source takes the square root
   of a value below 1e-200, as the coupling of the `nah2-7` surfaces does.
+- `nich4` has no energy steps where methane enters or leaves the range of the
+  nickel. The energy of free CH4 rose by 9.9 kcal/mol with carbon 18.7 bohr
+  above the surface and fell again at 16.7 bohr. The deposited code has these
+  steps: it puts an atom with zero electron density 200 bohr from the surface,
+  and one with a tiny density 20 bohr. potlibc uses 20 bohr for both.
 
 ## [0.2.2] - 2026-11-22
 

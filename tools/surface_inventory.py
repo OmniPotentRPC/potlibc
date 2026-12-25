@@ -334,7 +334,12 @@ SURFACE_NOTES = {
         "energy also depends on the order of the hydrogens, by 0.83 kcal/mol at "
         "the authors' along-surface saddle point. potlibc gives the bend term "
         "the right hand in any order, which lowers intact CH4 by 0.01 kcal/mol "
-        "far from the metal and by 0.04 kcal/mol adsorbed."
+        "far from the metal and by 0.04 kcal/mol adsorbed. The deposited energy "
+        "of free CH4 also has steps of 9.9 kcal/mol with carbon 16.7 and 18.7 "
+        "bohr above the nickel. DISTA gives an atom a distance of 200 bohr from "
+        "the surface when its electron density is zero, and 20 bohr when it is "
+        "tiny. potlibc replaces these six constants, R(MAPB2(KC,1)) to "
+        "R(MAPB2(KC,5)) = 200.0, by 20.0, which removes the steps."
     ),
 }
 

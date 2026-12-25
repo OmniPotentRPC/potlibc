@@ -1186,7 +1186,7 @@ def _drop_inverse_cosines(text: str, surface_id: str) -> str:
 
 
 def _repair_nickel_methane(text: str) -> str:
-    """Repair the hydrogen order, unset densities and jump error of ``nich4``.
+    """Repair four faults of ``nich4``.
 
     ``SURF2`` averages over the ways to pick partners A and B from the four
     hydrogens and a surface point, and ``OOPB`` bends the other three points
@@ -1199,6 +1199,12 @@ def _repair_nickel_methane(text: str) -> str:
     which gives the other side in about half of the combinations, so the energy
     depended on the order of the hydrogens. The partner is A, or B when A is
     the surface point.
+
+    ``DISTA`` turns the electron density at an atom into its distance from the
+    surface: 20 bohr below 1e-6, but 200 bohr at zero. The atoms of a molecule
+    pass the nickel cutoff one after the other, and while some are at 20 and
+    others at 200 bohr the weights of the combinations are wrong. Zero density
+    gives 20 bohr as well.
 
     ``SUREAM`` leaves ``F2`` and ``F3`` unset for a hydrogen in a density of
     0.5 or more. ``niheam7``, by the same authors, starts them at zero.
@@ -1244,6 +1250,10 @@ def _repair_nickel_methane(text: str) -> str:
         text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
         if found != 1:
             raise ValueError(f"nich4 has {found} matches for {pattern!r}")
+    pattern = r"^( +R\(MAPB2\(KC,[1-5]\)\) = )200\.0\b"
+    text, found = re.subn(pattern, r"\g<1>20.0", text, flags=re.I | re.M)
+    if found != 6:
+        raise ValueError(f"nich4 has {found} matches for {pattern!r}")
     return text
 
 
