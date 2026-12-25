@@ -44,8 +44,8 @@ extrapolates it to a step of zero.
   of approach, the surface has a kink. The call returns
   :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`, and no product. This happens with
   the first atom in the middle for ``fh2n2`` to ``fh2n5`` and their variants,
-  ``fh25av``, the ``brh2sec`` and ``brh2so`` surfaces, ``oh2m3a`` and
-  ``oh2m3n``. Their sources use an angle that has no value there.
+  ``fh25av``, the ``brh2sec`` and ``brh2so`` surfaces and ``oh2m3n``.
+  Their sources use an angle that has no value there.
 
 A few sources leave out the term for very small bends too, not only on the line.
 For ``clh2dima`` this range ends about 0.0001 bohr from the line, and the product
@@ -77,7 +77,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 415 of 415 tests. This includes 387 of 387
+The complete Meson run passed 418 of 418 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -137,6 +137,15 @@ potlibc tests hydrogens 2, 3 and 4. The largest force at that saddle point is
 then 9e-6 hartree/bohr, and ``ch5jg2008`` agrees with ``ch5jg2001``.
 ``ch5jg2008x`` is the older edition without a reorder, where the caller has to
 put the hydrogens in the right order.
+
+``ch5j1`` and ``ch5j2`` differ from the deposit where the mean distance of the
+four methane hydrogens, atoms 2, 3, 4 and 6, from carbon is between 3.019 and
+3.119 bohr. The angle of methane goes over to 90 degrees there. The deposit
+computes the coefficients of that switch from ``F``, and sets ``F`` to ``PI/2``
+three lines later. Its energy in this band depends on what was in memory.
+Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
+``F`` first. The switch then meets the pieces on both sides, and the forces
+agree with the slope of the energy. Outside the band nothing changes.
 
 Concurrency contract
 --------------------

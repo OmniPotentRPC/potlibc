@@ -42,7 +42,7 @@ SMALLEST_CURVATURE = 1.0e-2
 # The angle between the bond of the last two atoms and the line to the first
 # one has no value when the first atom is in the middle of that bond.
 KINK_WHEN_HALFWAY = re.compile(
-    r"(fh2n[2345][abz]?|fh25av|brh2sec|brh2secd|brh2so|oh2m3[an])(-?2001)?"
+    r"(fh2n[2345][abz]?|fh25av|brh2sec|brh2secd|brh2so|oh2m3n)(-?2001)?"
 )
 # These sources stop, or lose their derivatives, at some shapes on a line.
 MAY_FAIL = re.compile(r"(fh26sec|nah25[fg])(-?2001)?")

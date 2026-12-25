@@ -211,12 +211,23 @@ All notable changes to potlibc are documented here. The format follows
   line, and its curvature was lost. At the collinear saddle of `clh2dima` the
   bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
   the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `brh2dim3c`, `clh2dim3c`
-  and `nah26-der`. 26 surfaces have no curvature when the first atom is exactly
+  and `nah26-der`. 24 surfaces have no curvature when the first atom is exactly
   halfway between the others, and had returned a number there. They now return
   `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
 - `nich4` returns the energy of the deposited code when a hydrogen is close to
   the nickel atoms. The source leaves arrays unset there, so the energy depended
   on earlier memory contents and could be wrong by thousands of hartree.
+- `ch5j1` and `ch5j2` have a smooth energy when the mean distance of the four
+  methane hydrogens from carbon is between 3.019 and 3.119 bohr. The deposited
+  code uses a value there before it sets it. The energy was off by up to 0.07
+  hartree and the forces by up to 4 hartree/bohr at the shapes that were checked,
+  and some shapes returned `POTLIBC_ERROR_NONFINITE_RESULT`. The result now
+  differs from the deposited code in this band.
+- `oh2m3a`, `oh2m3a2001`, `oh2m3n` and `oh2m3n2001` return the right forces and
+  Hessian-vector products when both O-H distances are equal. The forces were off
+  by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
+  for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
+  and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
 
 ## [0.2.2] - 2026-11-22
 

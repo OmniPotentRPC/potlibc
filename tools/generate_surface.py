@@ -1228,8 +1228,46 @@ def _keep_distant_energy(text: str) -> str:
     return text
 
 
+def _set_quintic_end(text: str) -> str:
+    """Set F before the last piece of the CH5 angle switch uses it.
+
+    THETA joins two lines with a quintic between DIJ-DELTA and DIJ. The deposit
+    computes its coefficients from F, and sets F to PI/2 three lines later. The
+    energies there depart from the deposit, as SURFACE_NOTES tells.
+    """
+    text, found = re.subn(
+        r"^( +FK1 = \(TAU-4\.0D0\*CP\*\(DIJ-DELTA-RE\(1\)\)-F\)/\(DELTA\*\*3\) *\n"
+        r"(?:.*\n){4})( +F = PI/2\.0D0 *\n)",
+        r"\2\1", text, flags=re.M,
+    )
+    if found != 1:
+        raise ValueError("CH5 source has another angle switch")
+    return text
+
+
+def _always_interchange_bonds(text: str) -> str:
+    """Evaluate the second orientation of an OH2 surface at equal bonds too.
+
+    The source mixes the energy of (R1, R2, R3) with that of (R3, R2, R1). At
+    R1 = R3 it copies the first for the second. The values are equal there, but
+    the derivatives along R1 and R3 are exchanged.
+    """
+    text, found = re.subn(
+        r"^ +IF \(ABS\(F-0\.5D0\) \.LT\. 1\.D-10\) THEN *\n"
+        r"(?:.*\n){6,7}? +ELSE (IF \(OMF \.GT\. 1\.D-10\) THEN) *$",
+        r"      \1", text, flags=re.M,
+    )
+    if found != 1:
+        raise ValueError("OH2 source has another shortcut for equal bonds")
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    if plan.record["id"] in {"ch5j1", "ch5j2"}:
+        original = _set_quintic_end(original)
+    if plan.record["id"] in {"oh2m3a", "oh2m3a2001", "oh2m3n", "oh2m3n2001"}:
+        original = _always_interchange_bonds(original)
     if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:
         original = _drop_inverse_cosines(original, plan.record["id"])
     if plan.record["id"] == "nich4":
