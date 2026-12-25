@@ -20,7 +20,10 @@ import tarfile
 from pathlib import Path
 
 from test_atom_order import _load_api
-from test_energy_differences import METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY
+from test_energy_differences import (
+    METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY, METHYL_AND_HF,
+    METHYL_AND_HF_ENERGY,
+)
 from test_nonzero_energy import BOHR, SPACINGS, _cluster
 
 
@@ -90,6 +93,10 @@ ATTACKING_HYDROGEN = [3.961, 0.166, 0.073]
 # Surfaces with atoms H C H H H X that have one energy for all orders of the
 # hydrogens: a geometry, and the energy of the deposited code for its order.
 ANY_HYDROGEN_ORDER = {
+    **{
+        surface_id: (METHYL_AND_HF, energy)
+        for surface_id, energy in METHYL_AND_HF_ENERGY.items()
+    },
     "ch4o95-2001": (METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY),
     "ch4o98": (METHANE_AND_OXYGEN, METHANE_AND_OXYGEN_ENERGY),
 }

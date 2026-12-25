@@ -43,12 +43,13 @@ TRIATOMIC = {
     },
 }
 # Coordinates in bohr, in the order H C H H H F, and energies in hartree. The
-# two surfaces read files of the same name from two archives.
+# two surfaces read files of the same name from two archives. The hydrogens are in
+# a right-handed order, because potlibc corrects the deposit for the other one.
 FLUORINE_ATTACK = [
-    0.15, -0.10, 2.55, 0.0, 0.0, 0.0, 1.95, 0.12, -0.65,
-    -1.02, 1.70, -0.60, -0.95, -1.62, -0.80, 0.30, -0.20, 4.45,
+    0.15, -0.10, 2.55, 0.0, 0.0, 0.0, -1.02, 1.70, -0.60,
+    1.95, 0.12, -0.65, -0.95, -1.62, -0.80, 0.30, -0.20, 4.45,
 ]
-CH4F = {"ch4f-so": -0.73286686133636, "ch4f-noso": -0.73387637851369}
+CH4F = {"ch4f-so": -0.73292685839817, "ch4f-noso": -0.73393637557550}
 # Coordinates in Angstrom, in the order H H H Cl, and energies in eV
 H3CL = [
     ([0, 0, 0, 0.9, 0, 0.1, 2.2, 0.3, 0, 3.6, 0.5, 0.4], 0.954136308845),

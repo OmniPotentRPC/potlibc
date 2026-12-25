@@ -240,6 +240,11 @@ All notable changes to potlibc are documented here. The format follows
   The surfaces now use the handedness test of `ch4o98-2001`. The result differs
   from the deposited code for left-handed orders, and where carbon has passed
   through the plane of three hydrogens.
+- `ch4f-so` and `ch4f-noso` return the same energy for every order of the
+  methane hydrogens. The deposited code gives two energies, up to 0.12 kcal/mol
+  apart on the product side of CH4 + F. The surfaces now use the handedness test
+  of `ch4o98-2001`. The result differs from the deposited code for left-handed
+  orders, and where carbon has passed through the plane of three hydrogens.
 
 ## [0.2.2] - 2026-11-22
 
