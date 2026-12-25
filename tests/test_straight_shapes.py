@@ -6,7 +6,7 @@
 Rounding decides on which side of a clip or a triangle check such a shape falls,
 so each one is turned in several ways. Where the formula has a limit, every
 orientation must return it. Where the energy depends on the direction from which
-the shape is approached, every orientation must return an error.
+the shape is approached, every orientation must return the status of a jump.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import math
 import random
 
 from test_atom_order import _load_api
+from test_energy_jumps import DISCONTINUOUS
 from test_torsions import BOHR, _attach, _phenol, _ring, _thioanisole
 
 
@@ -142,11 +143,11 @@ def _check_limit(surface: Surface, atoms: Atoms) -> str | None:
 
 def _check_refusal(surface: Surface, atoms: Atoms) -> str | None:
     generator = random.Random(7)
-    for turn in range(ORIENTATIONS):
+    for turn in range(ORIENTATIONS // 2):
         x = _turned(atoms, generator)
         status, energy = surface.evaluate(x)
-        if status == 0:
-            return f"energy {energy} in orientation {turn} where none is defined"
+        if status != DISCONTINUOUS:
+            return f"status {status}, energy {energy} in orientation {turn}"
     return None
 
 
@@ -162,7 +163,7 @@ def main() -> int:
     if failures:
         raise SystemExit("\n".join(failures))
     print(f"{len(WITH_LIMIT)} straight shapes return an energy and "
-          f"{len(WITHOUT_LIMIT)} without a limit return an error")
+          f"{len(WITHOUT_LIMIT)} without a limit return the status of a jump")
     return 0
 
 

@@ -59,10 +59,9 @@ All notable changes to potlibc are documented here. The format follows
   - `fh26sec` and `fh26sec2001` return the energy of every collinear shape.
   - `phsh-aprp` returns the energy at a C-S-H angle of 180 degrees, and the
     `phsch3-*` surfaces at an H-C-H angle of 180 degrees.
-  - `phoh-aprp`, `phsh-aprp` and the `phsch3-*` surfaces return an error where a
-    torsion or an out-of-plane angle that they need is undefined, such as at a
-    straight C-O-H or C-S-C angle. The energy there depends on the direction of
-    approach, and about a third of the orientations had returned an arbitrary one.
+  - `phoh-aprp`, `phsh-aprp`, the `phsch3-*` surfaces, `nah25f`, `nah25f2001`,
+    `nah25g` and `nah25g2001` are among the surfaces below that report a jump of
+    the energy.
 - `ch4f-so` uses its own parameters. It had read `CONST-noso` from
   `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
   millihartree away.
@@ -387,6 +386,19 @@ All notable changes to potlibc are documented here. The format follows
   this changes the energy by up to 4 kcal/mol for shapes less than 20 kcal/mol
   above CH4 + H, and by up to 14 for shapes less than 100 above. The force on
   carbon still jumps there, and is refused exactly in the plane.
+- 23 more surfaces return `POTLIBC_ERROR_DISCONTINUOUS` where three atoms are
+  exactly in line and the energy has another limit from each side: the eight
+  `phsch3` surfaces, `phsh-aprp`, `phoh-aprp`, `ch3nh2`, `h2o2`, `nh3code1`,
+  `nh3code2`, `c2h6cl-rev2019`, `c2h6f-rev2019`, `c2h6h-rev2019`, `c2h6o-v2020`
+  and `c2h6oh-v2020`, and `nah25f`, `nah25f2001`, `nah25g` and `nah25g2001` with
+  Na halfway between the hydrogens. Their sources take a torsion, a normal or an
+  axis from atoms in line, where it does not exist. Before, rounding decided the
+  energy, and forces of up to 9e16 hartree/bohr came back as a success. Where all
+  sides have the same limit, the energy and the forces are now that limit.
+- A cosine that rounding takes past 1 or -1 counts as 1 or -1 in an inverse
+  cosine, and a call for the energy alone returns the energy there. Some shapes
+  with atoms in line had no energy in one orientation and an energy in another,
+  for example `ch3nh2` and `nh3code1` with a straight H-C-H or H-N-H angle.
 - 35 surfaces of methane, ammonia, silane and germane reactions refuse the forces
   and Hessian-vector products where the central atom lies exactly in the plane of
   three hydrogens and the force jumps, as in a flat CH3 near another molecule.

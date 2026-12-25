@@ -353,6 +353,14 @@ test(
   env: test_env,
 )
 
+test(
+  'limits of atoms in line',
+  python,
+  args: [files('test_line_limits.py')],
+  env: test_env,
+  timeout: 300,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

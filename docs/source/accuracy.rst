@@ -165,8 +165,31 @@ Its third hydrogen is a point on the C-C bond, at 72 % of the way from atom 5 to
 atom 1. The energy jumps by up to 0.2 hartree where two hydrogens of the group are
 exactly in line with that point.
 
-The refused shapes are those within 1.4e-14 rad, which is the rounding of the
-coordinates. Next to them the energy and the forces are returned, but the energy
+``c2h6cl-rev2019``, ``c2h6f-rev2019``, ``c2h6h-rev2019``, ``c2h6o-v2020``,
+``c2h6oh-v2020``, ``ch3nh2``, ``h2o2``, ``phoh-aprp``, ``phsh-aprp`` and the
+``phsch3`` surfaces also use a torsion or a normal that is missing where atoms are
+exactly in line. ``nh3code1`` and ``nh3code2`` use the axis that has the same angle
+to the three N-H bonds. There is no single one where two hydrogens are in line with
+nitrogen, on the same side of it. For these surfaces, potlibc compares the limits
+from four sides:
+
+- Where the energies differ by more than 1e-11 hartree, every call returns
+  :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. The limits were up to 0.3 hartree
+  apart at the shapes that were checked.
+- Where only the derivatives differ, the energy is returned. The same holds where
+  a bend angle of 180 degrees has no derivative. A call for a force returns
+  :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
+- Where all agree, the energy and the forces are returned. This is the case where
+  the term of the torsion has no strength, for example.
+
+``nah25f``, ``nah25f2001``, ``nah25g`` and ``nah25g2001`` use the angle between the
+H-H bond and the line from its center to sodium. With sodium at that center there
+is no such line, and the limits of the energy are up to 0.2 hartree apart. Every
+call returns the same error within 1e-7 times the H-H distance of the center. The
+source knows the distance from the center only to that precision.
+
+On the other surfaces, the refused shapes are those within 1.4e-14 rad, which is
+the rounding of the coordinates. Next to them the energy and the forces are returned, but the energy
 changes fast. The forces can be 4e5 hartree/bohr at 1e-6 bohr from the line, and
 5e3 at 1e-4 bohr. Two cases have an energy:
 
@@ -268,7 +291,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 429 of 429 tests. This includes 387 of 387
+The complete Meson run passed 430 of 430 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -313,8 +336,8 @@ H + C2H6.
 Three tests look for faults that depend on the geometry or on the calling program.
 One requires the forces to go over smoothly where a torsion is 0, 90 or 180
 degrees, as in planar and staggered molecules. One turns shapes with three atoms
-in line and requires the same energy each time, or an error each time where the
-formula has no limit. The third fills the free memory
+in line and requires the same energy each time, or the status of a jump each time
+where the formula has no limit. The third fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
 

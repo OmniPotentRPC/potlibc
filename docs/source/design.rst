@@ -101,7 +101,10 @@ generator adds a call to ``potlibc_discontinuous`` there, and the public
 function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. For a plane of three
 atoms in line and for a torsion without a value, the generator adds
 ``plane_at_line`` and ``no_torsion``, and ``src/kink.c`` decides whether the
-energy jumps.
+energy jumps. Some sources use such a plane or torsion in many terms. There the
+generator adds ``normal_at_line``, ``torsion_at_line``, ``no_perpendicular_part``
+or ``trisector_at_line``, which give the limit for one way off the line. The
+plugin evaluates the source for four ways and compares the results.
 
 ``ch5j1`` and ``ch5j2`` pick a hydrogen by its distance from carbon. Where two
 are equally far, the adapter evaluates both choices, and ``src/kink.c`` decides

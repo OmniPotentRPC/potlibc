@@ -541,39 +541,11 @@ TORSIONS = {
 
 # A straight shape has a cosine of exactly 1 or -1, where the inverse cosine has
 # no derivative, or fails a triangle check by rounding. These entries keep the
-# energy where the formula has a limit. A torsion or an out-of-plane angle around
-# three atoms in line has none, so it stops. The sine of an angle that comes from
-# an inverse cosine is only known to about 3e-8.
+# energy where the formula has a limit. _mark_line_limits handles the torsions and
+# out-of-plane angles around three atoms in line.
 _THIOL_STRAIGHT_ANGLES = (
     (r"\bif[ \t]*\(cosBA>1\)", "if(cosBA>=1)"),
     (r"\bif[ \t]*\(cosBA<-1\)", "if(cosBA<=-1)"),
-    (
-        r"^([ \t]*)qtp\(iterm,iset\) = evalTO\(x, ii, jj, kk, ll\)$",
-        r"\1if (sin(evalBA(x, ii, jj, kk)) < 1d-7) stop 'atoms in line'\n"
-        r"\1if (sin(evalBA(x, jj, kk, ll)) < 1d-7) stop 'atoms in line'\n\g<0>",
-    ),
-    (
-        r"^([ \t]*)sinjlk = sin\(evalBA\(x, j, l, k\)\)$",
-        r"\g<0>\n\1if (sinjlk < 1d-7) stop 'atoms in line'",
-    ),
-    (
-        r"^([ \t]*)sinjik = sin\(evalBA\(x, j, i, k\)\)$",
-        r"\g<0>\n\1if (sinjik < 1d-7) stop 'atoms in line'",
-    ),
-    (
-        r"^([ \t]*)ep\(:\) = etmp\(:\)/sqrt\(dot_product\(etmp, etmp\)\)$",
-        r"\1if (dot_product(etmp, etmp) < 1d-20) stop 'atoms in line'\n\g<0>",
-    ),
-)
-_PHENOL_STRAIGHT_ANGLES = (
-    (
-        r"^([ \t]*)a=a/\(dsin\(aijk\)\*dsin\(ajkl\)\)$",
-        r"\1if (min(dsin(aijk),dsin(ajkl)).lt.1d-7) stop 'atoms in line'\n\g<0>",
-    ),
-    (
-        r"^([ \t]*)a=a/si$",
-        r"\1if (si.lt.1d-7) stop 'atoms in line'\n\g<0>",
-    ),
 )
 _TRIANGLE_CHECK = (
     (r"\bIF\(R\(I1\) \.GT\. T\)", "IF(R(I1) .GT. T*(1.0D0+1.0D-12))"),
@@ -583,7 +555,6 @@ STRAIGHT_SHAPES = {
         (name for name, edits in TORSIONS.items() if edits is _THIOL_TORSIONS),
         _THIOL_STRAIGHT_ANGLES,
     ),
-    "phoh-aprp": _PHENOL_STRAIGHT_ANGLES,
     **dict.fromkeys(("fh26sec", "fh26sec2001"), _TRIANGLE_CHECK),
 }
 
@@ -1832,6 +1803,149 @@ def _mark_equally_near_atoms(text: str) -> str:
     return text
 
 
+_APRP_SULFIDES = {
+    "phsch3-aprp", "phsch3-ia", "phsch3-ii", "phsch3-iii", "phsch3-s-1-8",
+    "phsch3-s-2-0", "phsch3-s-2-2", "phsch3-s-2-5", "phsh-aprp",
+}
+_ETHANES = {
+    "c2h6cl-rev2019", "c2h6f-rev2019", "c2h6h-rev2019", "c2h6o-v2020",
+    "c2h6oh-v2020",
+}
+# These sources take a normal, a torsion or an axis from atoms in line.
+_LINE_LIMITS = _APRP_SULFIDES | _ETHANES | {
+    "ch3nh2", "h2o2", "nh3code1", "nh3code2", "phoh-aprp",
+}
+# These sources take the angle between H-H and the line from its center to Na.
+_MIDPOINT_AXES = {"nah25f", "nah25f2001", "nah25g", "nah25g2001"}
+
+
+def _mark_line_limits(text: str, surface_id: str) -> str:
+    """Give the source a limit where atoms in line leave no normal or torsion.
+
+    ``normal_at_line``, ``torsion_at_line``, ``no_perpendicular_part`` and
+    ``trisector_at_line`` do nothing at other shapes. In line they set the result
+    for one way off the line. The adapter compares four ways, see
+    ``_line_limit_bridge``. This finds out whether the energy depends on the
+    missing plane, however the source uses it.
+    """
+    if surface_id not in _LINE_LIMITS | _MIDPOINT_AXES:
+        return text
+
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != count:
+            raise ValueError(
+                f"{surface_id} has {found} matches for {pattern!r}"
+            )
+
+    if surface_id in _MIDPOINT_AXES:
+        # The square of RNAG is a difference of squared distances, so rounding
+        # leaves up to 1e-14 of these. The angle has no value then. The source
+        # still stops where all atoms coincide.
+        replace(
+            r"^( +)if \(rnag\.lt\.1\.d-10\) stop 'RNAG < 1\.D-10' *$",
+            r"\1if (rnag*rnag.lt.1.d-14*r2s)" "\n"
+            r"     &  call potlibc_discontinuous()" "\n" r"\g<0>",
+            2,
+        )
+    elif surface_id in _APRP_SULFIDES:
+        replace(
+            r"^end function evalTO *$",
+            "  if (torsion_at_line(evalTO, &\n"
+            "    (/x(:,i),x(:,j),x(:,k),x(:,l)/), (/i,j,k,l/))) continue\n"
+            r"\g<0>",
+            1,
+        )
+        replace(
+            r"^ +call xprod\(cross1, elj, elk\) *$",
+            r"\g<0>\n"
+            "  if (normal_at_line(x(:,j),x(:,l),x(:,k), &\n"
+            "    (/j,l,k/),cross1)) sinjlk = 1d0",
+            1,
+        )
+        replace(
+            r"^ +sinjik = sin\(evalBA\(x, j, i, k\)\) *$",
+            r"\g<0>\n"
+            "  if (normal_at_line(x(:,j),x(:,i),x(:,k), &\n"
+            "    (/j,i,k/),eijxeik)) sinjik = 1d0",
+            1,
+        )
+        replace(
+            r"^ +eZ\(:\) = etmp\(:\)/sqrt\(dot_product\(etmp, etmp\)\) *$",
+            r"\g<0>\n"
+            "  if (normal_at_line(x(:,k),x(:,j),x(:,i), &\n"
+            "    (/k,j,i/),eZ)) continue",
+            1,
+        )
+        replace(
+            r"^ +ep\(:\) = etmp\(:\)/sqrt\(dot_product\(etmp, etmp\)\) *$",
+            r"\g<0>\n"
+            "  if (no_perpendicular_part(e45,eX,(/l,m/),ep)) continue",
+            1,
+        )
+    elif surface_id in _ETHANES:
+        calls = re.compile(
+            r"^( +)call dihedro\((\d),(\d),(\d),(\d),dihed\) *\n"
+            r" +(thetahcch\(\d\))=dihed\*pi/180\.0d0 *$",
+            flags=re.I | re.M,
+        )
+
+        def mark(match: re.Match[str]) -> str:
+            atoms = [int(atom) for atom in match.group(2, 3, 4, 5)]
+            slices = ",".join(f"q({3*atom-2}:{3*atom})" for atom in atoms)
+            return (
+                f"{match[0]}\n{match[1]}if (torsion_at_line({match[6]},\n"
+                f"     *   (/{slices}/),\n"
+                f"     *   (/{','.join(map(str, atoms))}/))) continue"
+            )
+
+        text, found = calls.subn(mark, text)
+        if found != 9:
+            raise ValueError(f"{surface_id} has {found} torsions")
+    elif surface_id == "ch3nh2":
+        replace(
+            r"^( +)dihedr2=ra *$",
+            r"\g<0>\n"
+            r"\1if (torsion_at_line(dihedr2," "\n"
+            r"     *   (/X(i),Y(i),Z(i),X(j),Y(j),Z(j)," "\n"
+            r"     *   X(k),Y(k),Z(k),X(l),Y(l),Z(l)/)," "\n"
+            r"     *   (/i,j,k,l/))) dihedr2=cos(dihedr2)",
+            1,
+        )
+    elif surface_id == "phoh-aprp":
+        replace(
+            r"^(?=C Setting the range of dihedral angle)",
+            "      if (torsion_at_line(dihedr,\n"
+            "     $   (/X(i),Y(i),Z(i),X(j),Y(j),Z(j),\n"
+            "     $   X(k),Y(k),Z(k),X(l),Y(l),Z(l)/),\n"
+            "     $   (/i,j,k,l/))) continue\n",
+            1,
+        )
+        # The source stops the program at a normal of length zero.
+        replace(
+            r"^(?=C Check if whether ai = 180)",
+            "      if (normal_at_line((/X(k),Y(k),Z(k)/),\n"
+            "     $   (/X(j),Y(j),Z(j)/),(/X(l),Y(l),Z(l)/),\n"
+            "     $   (/k,j,l/),u)) si=1.0d0\n",
+            1,
+        )
+    elif surface_id == "h2o2":
+        replace(
+            r"^( +)THOOH = ACOS\(N/D\).*$",
+            r"\g<0>\n"
+            r"\1IF (torsion_at_line(THOOH,X(1:12),(/1,2,3,4/))) CONTINUE",
+            1,
+        )
+    else:
+        replace(
+            r"^(?=C *\nC Get the value of  beta)",
+            "        if (trisector_at_line(ut,x(1:12))) continue\n",
+            1,
+        )
+    return text
+
+
 def _drop_unused_ethane_angles(text: str) -> str:
     """Drop angles that a C2H6X surface computes outside its arrays.
 
@@ -2034,6 +2148,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _mark_missing_planes(original, plan.record["id"])
     if plan.record["id"] == "c2h6f-rev2019":
         original = _mark_equally_near_atoms(original)
+    original = _mark_line_limits(original, plan.record["id"])
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
@@ -3333,6 +3448,37 @@ end function slope_at_fold
 """
 
 
+def _line_limit_bridge(plan: SurfacePlan) -> str:
+    """Compare the limits from four sides where atoms in line lack a plane."""
+    bridge = _energy_bridge(plan)
+    if plan.record["id"] not in _LINE_LIMITS:
+        return bridge
+    bridge = re.sub(
+        r"(?m)^(end )?subroutine potlibc_generated_energy\b",
+        r"\g<1>subroutine potlibc_source_energy",
+        bridge,
+    )
+    return bridge + """
+subroutine potlibc_generated_energy(coords,value,natoms)
+  use dual2_mod
+  implicit none
+  integer, intent(in) :: natoms
+  type(dual2), intent(in) :: coords(natoms,3)
+  type(dual2), intent(out) :: value
+  type(dual2) :: other
+  integer :: way
+  call potlibc_source_energy(coords,value,natoms)
+  if (.not.line_met) return
+  do way=1,3
+    call potlibc_generated_restore()
+    line_way=way
+    call potlibc_source_energy(coords,other,natoms)
+    call same_limit(value,other)
+  end do
+end subroutine potlibc_generated_energy
+"""
+
+
 def _cbe_adapter() -> str:
     return """\
 subroutine potlib_plugin_initialize() bind(c)
@@ -3767,7 +3913,7 @@ subroutine potlibc_generated_restore()
   call potlibc_state_restore()
 end subroutine potlibc_generated_restore
 
-{_energy_bridge(plan)}{_diabatic_matrix(plan)}
+{_line_limit_bridge(plan)}{_diabatic_matrix(plan)}
 {first_call}"""
 
 

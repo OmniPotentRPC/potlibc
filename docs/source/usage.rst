@@ -185,8 +185,12 @@ carbons, or from its two nearest hydrogens if their C-H-F bends differ. See
 The energies of many surfaces of methane and similar molecules jump where three
 hydrogens are exactly in line, and those of ``c2h7`` and ``c2h7pot5`` where a
 hydrogen is exactly in line with both carbons, or two hydrogens with a point on
-the C-C bond. They return the same error, for the energy too. The refused shapes are as wide as the rounding of the
-coordinates. See :doc:`accuracy`.
+the C-C bond. They return the same error, for the energy too. So do some shapes
+with three atoms in line on the C2H6X surfaces, ``ch3nh2``, ``h2o2``,
+``nh3code1``, ``nh3code2``, ``phoh-aprp``, ``phsh-aprp`` and the ``phsch3``
+surfaces, and ``nah25f``, ``nah25f2001``, ``nah25g`` and ``nah25g2001`` with sodium
+halfway between the hydrogens. The refused shapes are as wide as the rounding of
+the coordinates. See :doc:`accuracy`.
 
 ``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
 other shapes with three points in line. A small bend gives an energy. Where F is
