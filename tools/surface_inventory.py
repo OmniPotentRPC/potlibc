@@ -84,6 +84,18 @@ SURFACE_NOTES = {
         "lower by the H2 well depth, 109.489 kcal/mol, except where both bonds "
         "are longer than 2.2 Angstrom. The forces are the same."
     ),
+    "OH2/oh2sl.f": (
+        "When H-H is longer than 37.8 bohr, the deposit cuts the energy to "
+        "eight decimals. That energy has no derivative, so potlibc returns it "
+        "uncut."
+    ),
+    "OH2/oh2sl2001.f": (
+        "When O-H1 or H-H is longer than 30 bohr, the deposit converts the "
+        "distances from bohr to angstrom again in each pass of its numerical "
+        "derivative, and returns the energy of a much smaller triangle. "
+        "potlibc converts them once, so it agrees with oh2sl, which holds the "
+        "same surface. It also returns the energy uncut, as for oh2sl."
+    ),
 }
 
 ATOMIC_NUMBERS = {

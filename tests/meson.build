@@ -191,6 +191,13 @@ test(
 )
 
 test(
+  'forces and products from energy differences',
+  python,
+  args: [files('test_energy_differences.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],

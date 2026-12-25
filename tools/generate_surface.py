@@ -1082,8 +1082,34 @@ def _smooth_spin_orbit_angles(text: str, name: str) -> str:
     return text
 
 
+def _keep_distant_energy(text: str) -> str:
+    """Evaluate an OH2 surface once at every distance and keep its derivatives.
+
+    Beyond 30 bohr the deposited code evaluates the energy four times for a
+    numerical derivative. ``oh2sl2001`` converts the distances from bohr to
+    angstrom again each time, so its deposited energies are wrong there, and
+    this departs from them. Without these passes the surface agrees with
+    ``oh2sl``. The deposit then cuts the energy to eight decimals with ``INT``,
+    which has no derivative.
+    """
+    for pattern, expected in (
+        (r"^ +if *\(r\(?[12]\)?\.gt\.30\.d0\) *ic=1 *\n", 2),
+        (r"^ +v\(4\)=int\(v\(4\)\) *\n", 1),
+    ):
+        text, found = re.subn(pattern, "", text, flags=re.I | re.M)
+        if found != expected:
+            raise ValueError(
+                f"OH2 source has {found} matches for {pattern!r}"
+            )
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    # For oh2sl2001 this changes the deposited energies, which are wrong when a
+    # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
+    if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
+        original = _keep_distant_energy(original)
     if plan.record["path"] in {
         "src/F2H2/f2h2s2.f",
         "src/F2H2/f2h2sqsbde.f",
