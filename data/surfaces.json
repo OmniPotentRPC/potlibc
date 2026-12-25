@@ -35517,6 +35517,12 @@
       },
       "declarations": [
         {
+          "kind": "subroutine",
+          "name": "PREPOT",
+          "arguments": [],
+          "signature": "SUBROUTINE PREPOT"
+        },
+        {
           "kind": "entry",
           "name": "POT",
           "arguments": [

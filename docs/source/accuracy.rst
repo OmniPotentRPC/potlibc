@@ -102,8 +102,8 @@ compares the products with differences of the forces.
 These checks compare a surface with its own derivatives, so an adapter that
 computes nothing or misses a parameter would pass them. Three more tests look at
 the energy itself. One evaluates every catalog surface at several geometries and
-fails when the energy is zero or never changes. One compares ten surfaces that
-read a parameter file with energies of the original Fortran. The third compares
+fails when the energy is zero or never changes. One compares 13 surfaces that
+set parameters at start-up with energies of the original Fortran. The third compares
 repaired surfaces with other references from outside their adapter: the output
 files that the deposit ships for its nickel surfaces, the POTLIB 2001 edition of
 the same surface, and the published barrier of H + C2H6.

@@ -38,6 +38,12 @@ All notable changes to potlibc are documented here. The format follows
 
 ### Fixed
 
+- `ch4f-so` uses its own parameters. It had read `CONST-noso` from
+  `ch4f-noso.tar`, so its energies near contact were those of `ch4f-noso`, 1 to 2
+  millihartree away.
+- `h3dmbev` computes its damping factors before the first evaluation, and now
+  returns the same energies as `h3dmbe`. They had been 0.016 to 0.03 hartree too
+  high.
 - Every surface now publishes a real atomic number or marks the atom as a
   pseudo-atom. Before, 91 surfaces published 0 without a reason.
   - The 59 aluminium cluster surfaces publish 13 for each atom.
