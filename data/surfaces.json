@@ -43668,7 +43668,8 @@
         "formula": "OH2",
         "coordinates": "",
         "reference": "A. Whitlock, J. T. Muckerman, E. R. Fisher, \\\"Theoretical Invertigations of the Energetics and Dynamics of the Reaction of O(3P, 1D) + H2 and C(1D) + H2.\\\" Report from Research Institute for Engineering Sciences, Wayne State University, 1976; A. F. Wagner, G. C. Schatz, J. M. Bowman, J. Chem. Phys. 74, 4960 (1981); G. C. Schatz, A. F. Wagner, S. P. Walch, J. M. Bowman, J. Chem. Phys. 74, 4984 (1981); J. M. Bowman and K. T. Lee in \\\"Potential Energy Surfaces and Dynamics Calculations,\\\" D. G. Truhlar, ed. (Plenum, 1981), p. 359.",
-        "dois": []
+        "dois": [],
+        "note": "The energy is zero with O far from H2, as the source states and as in oh2dim2001. The deposited file does not do that when it is compiled unchanged: the date stamp of line 435 starts in column 72, so the compiler reads VSP as VSP1, which is never set. Its energies are then lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are longer than 2.2 Angstrom. The forces are the same."
       },
       "atom_count": {
         "kind": "fixed",

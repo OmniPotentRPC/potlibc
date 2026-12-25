@@ -56,6 +56,18 @@ ARCHIVED_SURFACES = {
     "NinR/niheam7.f": ("NinR/niheam7.tar", "EAM7/hni7.f"),
 }
 
+# What a user of one surface must know and its deposited header does not say
+SURFACE_NOTES = {
+    "OH2/oh2dim.f": (
+        "The energy is zero with O far from H2, as the source states and as in "
+        "oh2dim2001. The deposited file does not do that when it is compiled "
+        "unchanged: the date stamp of line 435 starts in column 72, so the "
+        "compiler reads VSP as VSP1, which is never set. Its energies are then "
+        "lower by the H2 well depth, 109.489 kcal/mol, except where both bonds "
+        "are longer than 2.2 Angstrom. The forces are the same."
+    ),
+}
+
 ATOMIC_NUMBERS = {
     "H": 1, "HE": 2, "LI": 3, "BE": 4, "B": 5, "C": 6, "N": 7, "O": 8,
     "F": 9, "NE": 10, "NA": 11, "MG": 12, "AL": 13, "SI": 14, "P": 15,
@@ -409,12 +421,15 @@ def surface_documentation(
             ),
         ),
     )
-    return {
+    documentation = {
         "formula": fields.get("system", ""),
         "coordinates": _deduplicate_text(coordinates),
         "reference": reference,
         "dois": dois,
     }
+    if source_path in SURFACE_NOTES:
+        documentation["note"] = SURFACE_NOTES[source_path]
+    return documentation
 
 
 def active_lines(text: str, fixed_form: bool) -> list[str]:

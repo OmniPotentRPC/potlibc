@@ -181,6 +181,13 @@ test(
   env: test_env,
 )
 
+test(
+  'energies of the original Fortran',
+  python,
+  args: [files('test_original_energies.py')],
+  env: test_env,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

@@ -396,6 +396,14 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
 | `pes-o4-triplet-umn-v2` | `src/done/O4/PES_O4_triplet_umn_v2.f90` | SECTION-2 | 4 |
 | `o4pes` | `src/done/O4/o4pes.f90` | SECTION-2 | 4 |
 
+# Notes
+
+- `oh2dim`: the energy is zero with O far from H2, as the source states and as
+  in `oh2dim2001`. Compiled unchanged, the deposited file gives energies that
+  are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are
+  longer than 2.2 Angstrom. The date stamp of line 435 starts in column 72 and
+  turns `VSP` into the unset variable `VSP1`. The forces are the same.
+
 # Non-surface files
 
 | Vendor file | Classification | Owning surface IDs |

@@ -328,87 +328,140 @@ def _save_entry_locals(text: str) -> str:
     return unit_pattern.sub(replace, text)
 
 
+PROGRAM_UNIT = re.compile(
+    r"(?im)^[ \t]*(?:recursive[ \t]+)?(?:program|subroutine|block[ \t]*data|"
+    r"(?!end\b)(?:[\w*() \t,]+[ \t])?function)\b"
+)
+NUMERIC_DECLARATION = re.compile(
+    r"(?i)^[ \t]*(type[ \t]*\([ \t]*dual2[ \t]*\)|dimension|common|"
+    r"real(?:\s*\([^)\n]*\)|\s*\*\s*\d+)?|double[ \t]+precision|integer|"
+    r"logical|character(?:\s*\([^)\n]*\)|\s*\*\s*\d+)?)(?![\w%=])(.*)$"
+)
+
+
+def _split_list(text: str) -> list[str]:
+    """Split a Fortran list at the commas outside parentheses."""
+    items = [""]
+    depth = 0
+    for character in text:
+        depth += {"(": 1, ")": -1}.get(character, 0)
+        if character == "," and depth == 0:
+            items.append("")
+        else:
+            items[-1] += character
+    return [item.strip() for item in items]
+
+
+def _declared_names(unit: str) -> tuple[set[str], set[str], set[str]]:
+    """Names that one program unit declares dual, not dual, and as arrays."""
+    dual: set[str] = set()
+    nondual: set[str] = set()
+    arrays: set[str] = set()
+    for line in unit.splitlines():
+        declaration = NUMERIC_DECLARATION.match(line.split("!", 1)[0])
+        if declaration is None:
+            continue
+        kind = declaration.group(1).lower()
+        attributes, separator, variables = declaration.group(2).rpartition("::")
+        dimensioned = "dimension" in attributes.lower() and separator
+        for item in _split_list(re.sub(r"/[ \t]*\w*[ \t]*/", ",", variables)):
+            name = re.match(r"(?i)([a-z]\w*)[ \t]*(\()?", item)
+            if name is None:
+                continue
+            if name.group(2) or dimensioned:
+                arrays.add(name.group(1).lower())
+            if kind.startswith("type"):
+                dual.add(name.group(1).lower())
+            elif kind not in {"dimension", "common"}:
+                nondual.add(name.group(1).lower())
+    return dual, nondual, arrays
+
+
 def _read_real_components(text: str) -> str:
     """Read numeric records into the real lane of transformed dual variables."""
-    nondual: set[str] = set()
-    declaration = re.compile(
-        r"(?i)^[ \t]*(?:real(?:\s*\([^)\n]*\)|\s*\*\s*\d+)?|"
-        r"double[ \t]+precision|integer|logical|character(?:\s*\([^)\n]*\)|"
-        r"\s*\*\s*\d+)?)\b(.*)$"
-    )
-    for line in text.splitlines():
-        item = declaration.match(line)
-        if item is None:
-            continue
-        variables = item.group(1)
-        if "::" in variables:
-            variables = variables.split("::", 1)[1]
-        for name in re.findall(r"(?i)\b([a-z]\w*)\b", variables):
-            nondual.add(name.lower())
+    starts = [0] + [unit.start() for unit in PROGRAM_UNIT.finditer(text)]
+    units = [
+        (start, _declared_names(text[start:end]))
+        for start, end in zip(starts, starts[1:] + [len(text)])
+    ]
+    file_nondual = set().union(*(names[1] for _, names in units))
     pattern = re.compile(
         r"(?im)^([ \t]*read[ \t]*\([^)\n]+\))[ \t]*([^ \t\n].*)$"
     )
 
     def replace(match: re.Match[str]) -> str:
-        targets = match.group(2)
+        dual, nondual, arrays = next(
+            names for start, names in reversed(units) if start <= match.start()
+        )
         indent = re.match(r"\s*", match.group(1)).group(0)
+        declarations: list[str] = []
+        stores: list[str] = []
+        scalars: list[str] = []
 
-        implied = re.fullmatch(
-            r"(?i)\(\s*([a-z]\w*\s*\([^()]*\))\s*,\s*"
-            r"([a-z]\w*)\s*=\s*([^,()]+)\s*,\s*([^,()]+)\s*\)",
-            targets,
-        )
-        if implied is not None:
-            target, index, lower, upper = implied.groups()
-            name = re.match(r"(?i)\s*([a-z]\w*)", target).group(1)
-            if name[0].lower() not in "ijklmn" and name.lower() not in nondual:
-                return (
-                    f"{indent}block\n"
-                    f"{indent}  real*8 potlibc_read_values("
-                    f"{lower}:{upper})\n"
-                    f"{indent}  {match.group(1).strip()} "
-                    f"(potlibc_read_values({index}),{index}={lower},{upper})\n"
-                    f"{indent}  do {index}={lower},{upper}\n"
-                    f"{indent}    {target}=potlibc_read_values({index})\n"
-                    f"{indent}  end do\n"
-                    f"{indent}end block"
+        def convert(item: str, loops: list[tuple[str, str, str]]) -> str:
+            implied = (
+                _split_list(item[1:-1])
+                if item.startswith("(") and item.endswith(")")
+                else []
+            )
+            control = next(
+                (
+                    position for position, part in enumerate(implied)
+                    if re.match(r"(?i)[a-z]\w*\s*=", part)
+                ),
+                None,
+            )
+            if control is not None:
+                index, lower = (
+                    part.strip() for part in implied[control].split("=", 1)
                 )
+                bounds = implied[control + 1:]
+                if len(bounds) != 1:
+                    raise ValueError(f"unsupported READ loop: {item}")
+                scalars.append(index)
+                inner = loops + [(index, lower, bounds[0])]
+                parts = [convert(part, inner) for part in implied[:control]]
+                return f"({','.join(parts)},{index}={lower},{bounds[0]})"
+            target = re.fullmatch(r"(?i)([a-z]\w*)\s*(\(.*\))?", item)
+            if target is None:
+                return item
+            name = target.group(1)
+            key = name.lower()
+            if target.group(2) is None and key not in arrays:
+                scalars.append(name)
+            if key not in dual and (
+                key in nondual | file_nondual or key[0] in "ijklmn"
+            ):
+                return item
+            temporary = f"potlibc_read_value_{len(declarations) + 1}"
+            if loops:
+                extents = ",".join(f"{low}:{high}" for _, low, high in loops)
+                element = f"{temporary}({','.join(loop[0] for loop in loops)})"
+                declarations.append(f"{temporary}({extents})")
+                stores.extend(f"do {i}={low},{high}" for i, low, high in loops)
+                stores.append(f"{item}={element}")
+                stores.extend("end do" for _ in loops)
+                return element
+            if target.group(2) is None and key in arrays:
+                declarations.append(f"{temporary}(size({name}))")
+                stores.append(f"{name}=reshape({temporary},shape({name}))")
+            else:
+                declarations.append(temporary)
+                stores.append(f"{item}={temporary}")
+            return temporary
 
-        assignments: list[tuple[str, str]] = []
-
-        def temporary(token: re.Match[str]) -> str:
-            name = token.group(1)
-            suffix = token.group(2) or ""
-            if name[0].lower() in "ijklmn" or name.lower() in {
-                "end",
-                "err",
-                "iostat",
-            } | nondual:
-                return token.group(0)
-            target = f"{name}{suffix}"
-            temporary_name = f"potlibc_read_value_{len(assignments) + 1}"
-            assignments.append((target, temporary_name))
-            return temporary_name
-
-        converted = re.sub(
-            r"(?i)\b([a-z]\w*)(\s*\([^()\n]*\))?(?!\s*%)",
-            temporary,
-            targets,
+        converted = ",".join(
+            convert(item, []) for item in _split_list(match.group(2))
         )
-        if not assignments:
+        if not declarations:
             return match.group(0)
-        declarations = ",".join(item[1] for item in assignments)
-        stores = "\n".join(
-            f"{indent}  {target}={temporary_name}"
-            for target, temporary_name in assignments
-        )
-        return (
-            f"{indent}block\n"
-            f"{indent}  real*8 {declarations}\n"
-            f"{indent}  {match.group(1).strip()} {converted}\n"
-            f"{stores}\n"
-            f"{indent}end block"
-        )
+        # gfortran keeps an undeclared name that first appears inside a BLOCK
+        # local to it, so mention every scalar in the enclosing scope first.
+        lines = [f"if (.false.) {name}={name}" for name in dict.fromkeys(scalars)]
+        lines += ["block", f"  real*8 {','.join(declarations)}"]
+        lines += [f"  {match.group(1).strip()} {converted}"]
+        lines += [f"  {store}" for store in stores] + ["end block"]
+        return "\n".join(indent + line for line in lines)
 
     return pattern.sub(replace, text)
 
@@ -459,9 +512,11 @@ def _callable(record: dict[str, Any]) -> tuple[str, tuple[str, ...]]:
     preferred = {
         "brh2so": "pot11",
         "bjkkl": "trbunk",
-        "oh2dim": "pot2",
         "c2h7pot5": "c2h7pot",
     }.get(record["id"])
+    if record["id"] == "oh2dim":
+        # Sequence text in columns 73-80 hides ENTRY POT from the inventory.
+        return "pot", ()
     if record["path"].endswith("/no2-pipnn.f"):
         preferred = "evvdvdx"
     item = by_name.get(preferred) if preferred else record.get("entry")
@@ -568,7 +623,7 @@ def _plan(record: dict[str, Any], vendor: Path) -> SurfacePlan:
     elif entry_name == "n4pipnn":
         strategy = "n4-cartesian"
     elif entry_name == "vibpot":
-        strategy = "distance-vector"
+        strategy = "methane-radau"
     elif entry_name == "energy_gradient":
         strategy = "energy-gradient"
     elif entry_name == "evvdvdx":
@@ -577,8 +632,6 @@ def _plan(record: dict[str, Any], vendor: Path) -> SurfacePlan:
         strategy = "distance-pot11"
     elif entry_name == "trbunk":
         strategy = "four-body-trbunk"
-    elif entry_name == "pot2":
-        strategy = "pot2-common"
     elif entry_name == "pot" and len(arguments) == 9:
         strategy = "multistate-cartesian"
     elif entry_name == "pot" and len(arguments) == 11:
@@ -921,7 +974,12 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         real_source,
     )
     real_source = re.sub(r"(?i)\bidnint\b", "nint", real_source)
-    real_source = re.sub(r"(?i)\bdatan2d\b", "atan2", real_source)
+    # DATAN2D returns degrees.
+    real_source = re.sub(
+        r"(?i)\bdatan2d\(([^()]*)\)",
+        r"(atan2(\1)*57.295779513082321d0)",
+        real_source,
+    )
     real_source = re.sub(
         r"(?i)\bisnan\s*\(\s*([a-z_][a-z0-9_]*)\s*\)",
         r"(\1.ne.\1)",
@@ -1111,7 +1169,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
             real_source, dependency_record, vendor
         )
 
-    if plan.strategy in {"potlib-common", "pair-common", "pot2-common"}:
+    if plan.strategy in {"potlib-common", "pair-common"}:
         utility_path = vendor / "utilities" / "utility.f"
         real_utility = _free_source(_source_text(utility_path), utility_path.suffix)
     else:
@@ -1353,7 +1411,6 @@ def _internal_distance_order(plan: SurfacePlan) -> tuple[tuple[int, int], ...] |
             )
         if plan.strategy in {
             "pair-common",
-            "pot2-common",
             "distance-batch",
             "distance-pot11",
         }:
@@ -1526,7 +1583,7 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   end do
   call zpot()
   value=pengygs"""
-    elif plan.strategy in {"pair-common", "pot2-common"}:
+    elif plan.strategy == "pair-common":
         pair_count = int(plan.atoms) * (int(plan.atoms) - 1) // 2
         triatomic_order = _internal_distance_order(plan)
         if pair_count == 3 and triatomic_order is not None:
@@ -1662,11 +1719,38 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   call pair_distances(coords,natoms,r)
   r=r*{BOHR_TO_ANGSTROM}
   value={entry}(r)/{KCAL_PER_HARTREE}"""
-    elif plan.strategy == "distance-vector":
+    elif plan.strategy == "methane-radau":
+        # The deposited calling routine getpot_ch4t8.f90, with its constants.
         body = f"""\
-  type(dual2) :: r(natoms*(natoms-1)/2)
-  call pair_distances(coords,natoms,r)
-  call {entry}(r,value,size(r))"""
+  real*8, parameter :: electrons=5.48579903d-4
+  real*8, parameter :: mass_c=12.0d0/electrons-6.0d0
+  real*8, parameter :: mass_h=1.007825d0/electrons-1.0d0
+  type(dual2) :: radau(4,3),shift,z(10)
+  integer :: left,right,k,axis
+  do axis=1,3
+    do k=1,4
+      radau(k,axis)=coords(k+1,axis)-coords(1,axis)
+    end do
+    shift=radau(1,axis)+radau(2,axis)+radau(3,axis)+radau(4,axis)
+    shift=shift*(0.25d0*(1.0d0-sqrt(mass_c/(mass_c+4.0d0*mass_h))))
+    do k=1,4
+      radau(k,axis)=radau(k,axis)-shift
+    end do
+  end do
+  do k=1,4
+    z(k)=norm3(radau(k,:))
+  end do
+  k=4
+  do left=1,3
+    do right=left+1,4
+      k=k+1
+      z(k)=acos((radau(left,1)*radau(right,1)+ &
+                 radau(left,2)*radau(right,2)+ &
+                 radau(left,3)*radau(right,3))/(z(left)*z(right)))
+    end do
+  end do
+  call {entry}(z,value,1)
+  value=value+28.11193019d0*4.556335d-6"""
     elif plan.strategy == "n4-cartesian":
         body = """\
   type(dual2) :: x(natoms),y(natoms),z(natoms)

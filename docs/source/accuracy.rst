@@ -33,7 +33,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 408 of 408 tests. This includes 387 of 387
+The complete Meson run passed 409 of 409 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -47,6 +47,10 @@ The finite-difference probe is an independent check, not the production HVP
 algorithm. The adaptive bound is preferable to one global decimal tolerance
 because the catalog spans dimensions and energy scales that differ by orders
 of magnitude.
+
+These checks compare a surface with its own derivatives, so they pass when a
+surface misses a parameter. Another test therefore compares ten surfaces that
+read a parameter file with energies of the original Fortran.
 
 Concurrency contract
 --------------------
