@@ -154,6 +154,11 @@ returns
 :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are still
 available. See :doc:`accuracy`.
 
+The energy of ``h3pluskbnn`` and ``h3pluskbnnd`` has a kink at very small
+equilateral shapes, where the two lowest states meet. No force exists there, and
+the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
+:doc:`accuracy`.
+
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of
 methane and similar molecules has a kink, and no force exists. The same holds
 for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours. A

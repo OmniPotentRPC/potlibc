@@ -8,11 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* CH3 with H at 3 bohr from carbon, all in the plane of the top nickel layer.
- * The atoms are H, H, H, H, C. */
-static const double flat[15] = {
+/* CH3 with H at 3 bohr from carbon in the plane of the top nickel layer. One
+ * hydrogen of CH3 is above it. The atoms are H, H, H, H, C. */
+static const double level[15] = {
     5.7, 1.692, 0.0,
-    3.0, 5.0673, 0.0,
+    3.0, 5.0673, 0.2,
     1.209666, 1.96635, 0.0,
     4.790334, 1.96635, 0.0,
     3.0, 3.0, 0.0,
@@ -30,9 +30,12 @@ static const double direction[15] = {
 };
 
 /* Energies of the deposited methane.f, compiled with -finit-local-zero. */
-static const double flat_below = 1.713369704698;
-static const double flat_above = 1.713279298530;
+static const double level_below = 1.714651954752;
+static const double level_above = 1.714577687595;
 static const double inside_energy = 6.359852002819;
+/* The hand of the bend term, which potlibc corrects, moves inside_energy by
+ * less than this. The unset arrays moved it by thousands of hartree. */
+static const double inside_bound = 5.0e-5;
 
 static void check(int condition, const char *message)
 {
@@ -56,28 +59,30 @@ int main(void)
 
     check(potlibc_create("nich4", &handle) == POTLIBC_SUCCESS, "creation");
 
-    check(potlibc_evaluate(handle, 1, flat, &energy, NULL) ==
+    check(potlibc_evaluate(handle, 1, level, &energy, NULL) ==
               POTLIBC_ERROR_DISCONTINUOUS, "energy status");
-    check(potlibc_evaluate(handle, 1, flat, &energy, force) ==
+    check(potlibc_evaluate(handle, 1, level, &energy, force) ==
               POTLIBC_ERROR_DISCONTINUOUS, "force status");
     check(potlibc_energy_directional_derivative(
-              handle, 1, flat, direction, &derivative) ==
+              handle, 1, level, direction, &derivative) ==
               POTLIBC_ERROR_DISCONTINUOUS, "directional derivative status");
-    check(potlibc_hessian_vector_product(handle, 1, flat, direction, product) ==
+    check(potlibc_hessian_vector_product(
+              handle, 1, level, direction, product) ==
               POTLIBC_ERROR_DISCONTINUOUS, "Hessian-vector product status");
     check(strstr(potlibc_status_string(POTLIBC_ERROR_DISCONTINUOUS), "jumps") !=
               NULL, "status string");
 
-    shift(flat, -1.0e-6, x);
+    shift(level, -1.0e-6, x);
     check(potlibc_evaluate(handle, 1, x, &energy, NULL) == POTLIBC_SUCCESS &&
-              fabs(energy - flat_below) < 1.0e-6, "energy below z = 0");
-    shift(flat, 1.0e-6, x);
+              fabs(energy - level_below) < 1.0e-6, "energy below z = 0");
+    shift(level, 1.0e-6, x);
     check(potlibc_evaluate(handle, 1, x, &energy, NULL) == POTLIBC_SUCCESS &&
-              fabs(energy - flat_above) < 1.0e-6, "energy above z = 0");
+              fabs(energy - level_above) < 1.0e-6, "energy above z = 0");
 
     check(potlibc_evaluate(handle, 1, inside, &first, first_force) ==
               POTLIBC_SUCCESS, "energy in the metal");
-    check(fabs(first - inside_energy) < 1.0e-6, "wrong energy in the metal");
+    check(fabs(first - inside_energy) < inside_bound,
+          "wrong energy in the metal");
     for (int call = 0; call < 3; ++call) {
         check(potlibc_evaluate(handle, 1, inside, &energy, force) ==
                   POTLIBC_SUCCESS, "repeated energy in the metal");
@@ -86,14 +91,15 @@ int main(void)
               "a repeated call gave another energy or force");
     }
 
-    /* The bend term has no weight in compact CH4, so carbon may be at z = 0. */
+    /* No combination with the surface point in the bend has weight in compact
+     * CH4, so carbon may be at z = 0. */
     shift(inside, -0.01, x);
     for (int atom = 0; atom < 5; ++atom) {
         x[3 * atom] -= 65.89579;
         x[3 * atom + 1] -= 65.82436;
     }
     check(potlibc_evaluate(handle, 1, x, &energy, force) == POTLIBC_SUCCESS &&
-              fabs(energy) < 1.0e-5, "compact CH4 away from the metal");
+              fabs(energy) < 5.0e-5, "compact CH4 away from the metal");
     potlibc_destroy(handle);
 
     puts("nich4: the jump at z = 0 and the energy in the metal");

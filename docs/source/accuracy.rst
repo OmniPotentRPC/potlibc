@@ -107,6 +107,20 @@ derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
 
+Ground state of a diabatic matrix
+---------------------------------
+
+The deposited files of ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno`` and
+``h3plusunod`` give the elements of a 3x3 diabatic matrix. potlibc returns the
+lowest eigenvalue of that matrix, with analytic first and second derivatives.
+This is the ground state, and exchanging two hydrogens does not change it.
+
+Where the two lowest states meet, the energy has a kink and no gradient, and
+every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
+surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
+Next to it the forces are right, and the curvature grows as the inverse of the
+distance from the kink.
+
 Measured checks
 ---------------
 
@@ -144,13 +158,22 @@ atom of every three-atom surface in the middle, on the line and just off it, and
 compares the products with differences of the forces.
 
 These checks compare a surface with its own derivatives, so an adapter that
-computes nothing or misses a parameter would pass them. Three more tests look at
-the energy itself. One evaluates every catalog surface at several geometries and
-fails when the energy is zero or never changes. One compares ten surfaces that
-read a parameter file with energies of the original Fortran. The third compares
-repaired surfaces with other references from outside their adapter: the output
-files that the deposit ships for its nickel surfaces, the POTLIB 2001 edition of
-the same surface, and the published barrier of H + C2H6.
+computes nothing or misses a parameter would pass them. One test compares every
+catalog surface with the original Fortran, compiled outside potlibc, at two to
+four geometries: bent shapes, separated fragments and, for three atoms, one long
+distance. The energies agree to a relative 1e-6, and the force along one
+direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
+its source writes constants in single precision. The test lists the deposits that
+had to be corrected first. The deposits of the four H3+ surfaces give a matrix,
+and its lowest eigenvalue is the reference.
+
+Three more tests look at the energy itself. One evaluates every catalog surface
+at several geometries and fails when the energy is zero or never changes. One
+compares 13 surfaces that set parameters at start-up with energies of the original
+Fortran. The third compares repaired surfaces with other references from outside
+their adapter: the output files that the deposit ships for its nickel surfaces,
+the POTLIB 2001 edition of the same surface, and the published barrier of
+H + C2H6.
 
 Two tests look for faults that depend on the geometry or on the calling program.
 One requires the forces to go over smoothly where a torsion is 0, 90 or 180
@@ -165,6 +188,8 @@ derivatives next to it.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
+The comparison with the output files of the deposit takes all 24 orders of its
+hydrogens.
 
 Results that differ from the deposited code
 -------------------------------------------
@@ -196,9 +221,120 @@ Compiled with gfortran, it is 0.27 hartree too high at 3.04 bohr. potlibc sets
 ``F`` first. The switch then meets the pieces on both sides, and the forces
 agree with the slope of the energy. Outside the band nothing changes.
 
+``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
+methane hydrogens. Their out-of-plane bend needs three hydrogens in a
+right-handed order. The deposit swaps two of them by a fixed rule, which is
+right for only half of the 24 orders. Near the saddle point of CH4 + O the other
+half gives an energy that is 3.57 kcal/mol higher. The authors added a test of
+the handedness to ``ch4o98-2001`` in 1999, and potlibc uses that test. A
+right-handed order keeps its energy as long as carbon does not pass through the
+plane of three hydrogens.
+
+The hand changes when carbon passes through that plane, and the force on carbon
+jumps there. The jump is up to 0.02 hartree/bohr while the fourth hydrogen is 3
+to 5 bohr from the plane, and below 0.001 from 6 bohr on. The energy is
+continuous, and ``ch4o98-2001`` has the same jump. With carbon 0.3 bohr past the
+plane the energy is up to 4 kcal/mol lower than in the deposited code.
+
+``ch4f-so`` and ``ch4f-noso`` have the same fixed rule, and potlibc uses the same
+test there. The deposited energies of the two hands are up to 0.12 kcal/mol
+apart, on the product side of CH4 + F. Where carbon passes through the plane, the
+force on it jumps by less than 0.001 hartree/bohr, and with carbon 0.3 bohr past
+the plane the energy is up to 0.15 kcal/mol lower than in the deposited code.
+
+``nich4`` differs from the deposit in its bend term. The term averages over 20
+ways to choose the hydrogens that take part. Each needs three of the points in
+the order that puts the fourth on the positive side of their plane. The deposit
+lists them by atom number, which is the wrong hand in about half of the cases,
+so its energy depends on the order of the hydrogens. At the authors'
+along-surface saddle point the 24 orders are up to 0.83 kcal/mol apart. potlibc
+swaps two points when the hand is wrong. Its energies, in kcal/mol, at the six
+geometries of the deposit are:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Geometry
+     - Deposit, order as filed
+     - Deposit, all orders
+     - potlibc, all orders
+   * - CH4 far from the metal
+     - 0.000
+     - 0.000 to 0.002
+     - -0.011
+   * - Adsorbed CH4
+     - 0.477
+     - 0.477 to 0.635
+     - 0.440 to 0.441
+   * - Along-surface saddle point
+     - 13.993
+     - 13.993 to 14.823
+     - 13.993 to 13.994
+   * - CH3 and H side by side
+     - 6.233
+     - 5.908 to 6.233
+     - 6.232
+   * - Through-surface saddle point
+     - 36.451
+     - 36.312 to 36.451
+     - 36.450 to 36.451
+   * - CH3 with H below the surface
+     - 16.325
+     - 15.990 to 16.325
+     - 16.325
+
+Both saddle points and both wells of CH3 and H stay as published. Intact CH4
+does not. Its energy falls by 0.011 kcal/mol far from the metal and by 0.037
+adsorbed, and the largest force at the authors' free CH4 rises from 2e-6 to
+6.9e-4 hartree/bohr, so its minimum lies at a slightly different shape.
+
+Where the four points of the test lie in one plane, the hand changes and the
+energy has a small step. It was at most 2e-4 kcal/mol for the shapes below 40
+kcal/mol that were scanned, and 0.17 kcal/mol at 505 kcal/mol.
+
 One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
 H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
 about 1e-8 hartree.
+
+Surfaces where equal atoms have different roles
+------------------------------------------------
+
+A surface need not give the same energy when two atoms of the same element
+trade places. Many published forms give one atom its own role, and potlibc
+returns their values unchanged. The order of the atoms then matters, and not
+only their elements. The numbers below are in kcal/mol, along the reaction path
+of each surface.
+
+``ch5jg2001x``, ``ch5jg2x``, ``ch5jgx``, ``ch5jg2008x``
+   The hydrogens of methane need the right hand. Trading two of them changes the
+   energy by 0.5 in the reactants, 2.3 at the saddle point and 3.2 in the
+   products. POTLIB withdrew these files in 2011 and corrected the others. Use
+   ``ch5jg2001``, which sets the order itself. If you need one of the four, give
+   the hydrogens a, b and d so that (a - C) · [(b - C) × (d - C)] is positive.
+   They are atoms 3, 4 and 5 with carbon as atom 2, and in ``ch5jg2008x`` atoms
+   2, 3 and 4 with carbon as atom 1.
+``ch5j1``, ``ch5j2``
+   Atom 1 is the hydrogen that forms H-H with atom 6. Another methane hydrogen in
+   its place raises the energy by 0.64 at the saddle point and by 8.9 in the
+   products.
+``nh4``, ``nh42001``, ``nh42009``, ``nh3oh-2013``
+   The last hydrogen attacks NH3 or belongs to OH. Trading it with a hydrogen of
+   NH3 changes the energy by tens to hundreds. The three hydrogens of NH3, atoms
+   1, 3 and 4, can stand in any order.
+``c2h7``, ``c2h7pot5``
+   Atom 5 is the carbon that loses a hydrogen to atom 9. Trading the two methyl
+   groups changes the energy at the saddle point by 130. The order within a
+   methyl group makes no difference there, and at most 0.07 in strongly distorted
+   shapes.
+``soc-fh2o-nn``
+   Trading the two hydrogens changes the energy by up to 0.07. The energy also
+   has a step of up to 0.2 where H-O-H is straight, because the spin-orbit term
+   takes a torsion that is undefined there.
+
+The attacking hydrogen has a role of its own in the other surfaces for H + CH4,
+H + SiH4, H + GeH4 and OH + CH4 too. A program that follows a reaction has to
+keep the numbering from the reactants to the products, and cannot use such a
+surface for a trajectory in which a hydrogen with another role reacts.
 
 Concurrency contract
 --------------------
