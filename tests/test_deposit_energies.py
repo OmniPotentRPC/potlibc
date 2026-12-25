@@ -14,8 +14,10 @@ start or holds an error that potlibc corrects: clh2g1 and oh2dim (a misaligned
 COMMON block and a misplaced date stamp), ch3nh2 (two terms used before they are set),
 ch5j1 and ch5j2 (F used before it is set) and f2h2s2-2001 (4.09 for 4.9). The
 energies of ch5jg2008 come from ch5jg2001, and the long geometry of oh2sl2001
-from oh2sl. Surfaces whose energy depends on the order of the methane hydrogens
-have them in the right order.
+from oh2sl. The deposits of h3pluskbnn, h3pluskbnnd, h3plusuno and h3plusunod
+give a 3x3 matrix, whose lowest eigenvalue from LAPACK is the reference. Surfaces
+whose energy depends on the order of the methane hydrogens have them in the right
+order.
 
 The test also compares the force along one direction with a difference of the
 energy. These geometries are not near a line, a plane or a cutoff.

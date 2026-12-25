@@ -120,7 +120,8 @@ four geometries: bent shapes, separated fragments and, for three atoms, one long
 distance. The energies agree to a relative 1e-6, and the force along one
 direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
 its source writes constants in single precision. The test lists the deposits that
-had to be corrected first.
+had to be corrected first. The deposits of the four H3+ surfaces give a matrix,
+and its lowest eigenvalue is the reference.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
 at several geometries and fails when the energy is zero or never changes. One
