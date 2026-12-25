@@ -59,6 +59,12 @@ All notable changes to potlibc are documented here. The format follows
   belong to a term that the source multiplies by zero. They could make the
   result non-finite at distorted shapes, or end the program. The build now
   leaves that term out, and no other energy changes.
+- `clh2g3`, `clh2g3v`, `clh2gq` and `clh2gqq` return an energy, forces and
+  Hessian-vector products whenever the three atoms are on a line. They had
+  returned `POTLIBC_ERROR_NONFINITE_RESULT` at many of these geometries, and
+  wrong Hessian-vector products at others.
+- `pes-h3cl` returns the right forces and Hessian-vector products when an H-H or
+  H-Cl bond points along the line between the two molecules.
 - `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
   loading the weights. It now also returns the spin-orbit corrected energy that
   its readme describes, where it had asked for the uncorrected one, and it has

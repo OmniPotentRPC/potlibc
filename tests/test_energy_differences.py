@@ -5,7 +5,8 @@
 
 The energy, its derivative and the product all come from one dual number, so a
 conversion that drops the derivative leaves them in agreement with each other.
-The geometries are the ones where a deposited source converts a value.
+The geometries are the ones where a deposited source converts a value, leaves
+its arrays, or fails because its atoms are on a line.
 """
 
 from __future__ import annotations
@@ -69,6 +70,28 @@ def ethane(atoms: int) -> list[tuple[list[float], None]]:
     ]
 
 
+def on_a_line(*positions: float) -> list[float]:
+    """Place atoms on a line that is not a coordinate axis."""
+    return [p * c for p in positions for c in (0.48, 0.6, 0.64)]
+
+
+# Atoms Cl H H on a line, with each atom in the middle.
+CLH2 = [
+    (triangle(2.8, 1.8, 4.6), None),
+    (on_a_line(0.0, 2.8, 4.6), None),
+    (on_a_line(0.0, 4.1, 2.7), None),
+    (on_a_line(0.0, 3.0, -2.5), None),
+]
+# Atoms H H H Cl: a line in each orientation of HCl, H2 along the line between
+# the centers, and a planar shape.
+H3CL = [
+    (on_a_line(0.0, 1.4, 9.0, 11.4), None),
+    (on_a_line(0.0, 1.4, 11.4, 9.0), None),
+    ([0.0, 0.0, 0.0, 0.0, 0.0, 1.4, 2.3, 0.0, 9.0, 0.0, 0.0, 9.0], None),
+    ([0.0, 0.0, 0.0, 0.0, 0.8, 1.2, 0.0, 1.0, 9.0, 0.0, -0.4, 7.0], None),
+]
+
+
 # Geometries in bohr, each with the energy of the deposited Fortran in hartree
 # where one is known.
 CASES = {
@@ -81,7 +104,15 @@ CASES = {
     "c2h6cl-rev2019": ethane(9),
     "c2h6o-v2020": ethane(9),
     "c2h6oh-v2020": ethane(10),
+    "clh2g3": CLH2,
+    "clh2g3v": CLH2,
+    "clh2gq": CLH2,
+    "clh2gqq": CLH2,
+    "pes-h3cl": H3CL,
 }
+# pes-h3cl joins energies that are tabulated to eight decimals with splines, so
+# its third derivatives jump.
+TOLERANCES = {"pes-h3cl": (1.0e-5, 1.0e-2)}
 
 
 class Surface:
@@ -128,11 +159,14 @@ def check(surface: Surface, x: list[float], deposited: float | None) -> float:
     axes = range(len(x))
     direction = [math.cos(1.0 + axis) for axis in axes]
     label = f"{surface.name} at {x}"
+    force_tolerance, product_tolerance = TOLERANCES.get(
+        surface.name, (FORCE_TOLERANCE, PRODUCT_TOLERANCE)
+    )
     energy, force = surface.evaluate(x)
     if deposited is not None and abs(energy - deposited) > ENERGY_TOLERANCE:
         raise SystemExit(f"{label}: energy is {energy!r}, not {deposited!r}")
     error = largest_error(force, [-surface.slope(x, axis) for axis in axes])
-    if error > FORCE_TOLERANCE:
+    if error > force_tolerance:
         raise SystemExit(f"{label}: forces differ from the energy by {error:.3e}")
     expected = [0.0] * len(x)
     for steps, weight in WEIGHTS.items():
@@ -140,7 +174,7 @@ def check(surface: Surface, x: list[float], deposited: float | None) -> float:
         for axis in axes:
             expected[axis] += weight * surface.slope(moved, axis) / STEP
     error = largest_error(surface.product(x, direction), expected)
-    if error > PRODUCT_TOLERANCE:
+    if error > product_tolerance:
         raise SystemExit(f"{label}: product differs from the energy by {error:.3e}")
     return energy
 
