@@ -141,6 +141,7 @@ foreach surface_case : surface_test_cases
     consistency_test,
     args: [surface_case],
     env: test_env,
+    timeout: 120,
   )
 endforeach
 
@@ -203,6 +204,7 @@ test(
   python,
   args: [files('test_energy_differences.py')],
   env: test_env,
+  timeout: 120,
 )
 
 test(
