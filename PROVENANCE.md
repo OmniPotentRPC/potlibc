@@ -36,6 +36,12 @@ hydrogens that were in order and keeps those that were not. With the
 right three, the file agrees with `ch5jg2001.f`, and the saddle point
 that its own header lists is a stationary point.
 
+`ch4o98.f` and `ch4o95-2001.f` test the handedness of the hydrogens of
+methane in `opbend`. The deposit swaps two hydrogens there by a fixed
+rule, which is right for only half of the 24 orders of the hydrogens.
+The test is the one that the authors added to `ch4o98-2001.f` on
+6/4/99.
+
 The checked-in hashes below record these local corrections.
 
 | Repository path | SHA-256 |
@@ -234,9 +240,9 @@ The checked-in hashes below record these local corrections.
 | `upstream/potlib2023/src/CH4O/ch4o-2014.f` | `91d5872243ffd842d9c4302005b5882ab7f456999df26cc87cd3f5071f57c4d4` |
 | `upstream/potlib2023/src/CH4O/ch4o00.f` | `3312b008285f4e43ec38d0ccd410698063a64f013410fd245f71e235c3a79bf2` |
 | `upstream/potlib2023/src/CH4O/ch4o01-2001.f` | `618101aa367956e0031f27454eed3e7a439f64e22aacff8e6e4e8b733816370f` |
-| `upstream/potlib2023/src/CH4O/ch4o95-2001.f` | `132a3f56f02e18978b9c5bbd2a367286e601e67d65923914accb9d30c83802d0` |
+| `upstream/potlib2023/src/CH4O/ch4o95-2001.f` | `3db79ae3b8e42b71b75f822231cdc9c173791ccd28d3dc2ff14db9192d64a445` |
 | `upstream/potlib2023/src/CH4O/ch4o98-2001.f` | `cb12b626ea7240110bf5529fc35d1fe6beaa7afada7e0ed2ed0a0162a1984159` |
-| `upstream/potlib2023/src/CH4O/ch4o98.f` | `80ca867ddf59958ed1061de0250f335945e427258430f36766434076a8dcf25e` |
+| `upstream/potlib2023/src/CH4O/ch4o98.f` | `7b8111f36f0ea32b0ad0024714345fef4bbfecb65a5c53ca95fe5f71fbb1628b` |
 | `upstream/potlib2023/src/CH4OCl/CH4OCl.zip` | `89c093e64f5684a711962483c0bdd97b65bd4ea29fb185486990597404df3d18` |
 | `upstream/potlib2023/src/CH4OF/CH4OF.zip` | `71e27b5275967d8bce29025b92c34115ec3a780864296b22a71166666357d96c` |
 | `upstream/potlib2023/src/CH4OH/ch4oh.f` | `7c49f7ce29e0c35b24f2849cd80c8158e5e40a1a71df996906b736d16b268284` |

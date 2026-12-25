@@ -92,9 +92,20 @@ _CENTERED_OXYGEN_NOTE = (
     "through zero, with 0.12 hartree/bohr on either side for O-H distances of "
     "2.1 bohr. oh2m3a removes the cusp with one more parameter."
 )
+_METHANE_HAND_NOTE = (
+    "The energy is the same for every order of the methane hydrogens. The "
+    "deposited file gives two energies, one for each hand of that order, 3.57 "
+    "kcal/mol apart near the saddle point. potlibc uses the handedness test of "
+    "ch4o98-2001. The energies differ from those of the deposited file for the "
+    "other hand, and where carbon has passed through the plane of three "
+    "hydrogens. In that plane the force on carbon jumps by up to 0.02 "
+    "hartree/bohr while the fourth hydrogen leaves, as in ch4o98-2001."
+)
 SURFACE_NOTES = {
     "C2H7/c2h7.f": _ETHANE_NOTE,
     "C2H7/c2h7pot5.f": _ETHANE_NOTE,
+    "CH4O/ch4o95-2001.f": _METHANE_HAND_NOTE,
+    "CH4O/ch4o98.f": _METHANE_HAND_NOTE,
     "CH5/ch5j1.f": _ANGLE_SWITCH_NOTE,
     "CH5/ch5j2.f": _ANGLE_SWITCH_NOTE,
     "CH5/ch5jg2008.f": (
