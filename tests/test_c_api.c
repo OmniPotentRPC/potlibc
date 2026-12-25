@@ -77,6 +77,70 @@ static int check_atoms(const potlibc_handle *element_handle)
     return 0;
 }
 
+static int check_states(const potlibc_handle *cbe)
+{
+    potlibc_handle *handle;
+    potlibc_electronic_state state;
+    if (potlibc_get_electronic_state(NULL, &state) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_electronic_state(cbe, NULL) != POTLIBC_ERROR_NULL_POINTER)
+        return 1;
+    if (potlibc_get_electronic_state(cbe, &state) != POTLIBC_SUCCESS ||
+        state.charge != 0 || state.charge_source != POTLIBC_CHARGE_FORMULA ||
+        state.multiplicity != 0 || state.multiplicity_reference[0] != '\0')
+        return 1;
+    if (potlibc_create("h3pluskbnn", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_electronic_state(handle, &state) != POTLIBC_SUCCESS ||
+        state.charge != 1 || state.charge_source != POTLIBC_CHARGE_STATED ||
+        strstr(state.charge_reference, "H3plus") == NULL)
+        return 1;
+    potlibc_destroy(handle);
+    if (potlibc_create("chc7m0", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_electronic_state(handle, &state) != POTLIBC_SUCCESS ||
+        state.charge != POTLIBC_UNKNOWN_CHARGE ||
+        state.charge_source != POTLIBC_CHARGE_UNKNOWN ||
+        state.charge_reference[0] == '\0')
+        return 1;
+    potlibc_destroy(handle);
+    if (potlibc_create("o4-triplet-v2", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_electronic_state(handle, &state) != POTLIBC_SUCCESS ||
+        state.multiplicity != 3 || state.multiplicity_reference[0] == '\0')
+        return 1;
+    potlibc_destroy(handle);
+    return 0;
+}
+
+static int check_geometries(potlibc_handle *cbe)
+{
+    potlibc_handle *handle;
+    potlibc_metadata metadata;
+    potlibc_reference_geometry geometry;
+    double energy;
+    if (potlibc_get_reference_geometry(NULL, &geometry) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_reference_geometry(cbe, NULL) !=
+            POTLIBC_ERROR_NULL_POINTER)
+        return 1;
+    if (potlibc_get_reference_geometry(cbe, &geometry) != POTLIBC_SUCCESS ||
+        potlibc_get_metadata(cbe, &metadata) != POTLIBC_SUCCESS ||
+        geometry.source != POTLIBC_GEOMETRY_SYSTEM ||
+        geometry.coordinates != metadata.reference_geometry ||
+        geometry.coordinates[0] != 2.23029900 ||
+        potlibc_evaluate(cbe, 1, geometry.coordinates, &energy, NULL) !=
+            POTLIBC_SUCCESS ||
+        !isfinite(energy))
+        return 1;
+    if (potlibc_create("ch4oh2014", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_reference_geometry(handle, &geometry) != POTLIBC_SUCCESS ||
+        potlibc_get_metadata(handle, &metadata) != POTLIBC_SUCCESS ||
+        geometry.source != POTLIBC_GEOMETRY_NONE ||
+        geometry.coordinates != NULL || geometry.description[0] != '\0' ||
+        metadata.reference_geometry[0] != 0.0)
+        return 1;
+    potlibc_destroy(handle);
+    return 0;
+}
+
 int main(void)
 {
     potlibc_handle *handle;
@@ -118,6 +182,15 @@ int main(void)
     if (check_atoms(handle)) {
         fprintf(stderr, "potlibc_get_atom gives a wrong description\n");
         return 9;
+    }
+    if (check_states(handle)) {
+        fprintf(stderr, "potlibc_get_electronic_state gives a wrong state\n");
+        return 10;
+    }
+    if (check_geometries(handle)) {
+        fprintf(stderr,
+                "potlibc_get_reference_geometry gives a wrong geometry\n");
+        return 11;
     }
     printf("CBE energy=%a energy_abs_error=%a force_max_abs_error=%a "
            "hvp_max_abs_error=%a\n",

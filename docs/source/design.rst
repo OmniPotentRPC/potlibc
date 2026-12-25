@@ -10,6 +10,9 @@ Inventory and generation
 ``tools/surface_inventory.py`` classifies all 403 deposited Fortran files and
 selects 387 surface roots. At Meson configure time, that inventory determines
 one custom generation target and one shared plugin per surface.
+``tools/surface_facts.py`` adds the charge, the spin and the reference geometry
+of each surface. It checks every quote against its file and reads the
+coordinates from the deposit, so an entry without its source fails the build.
 
 The generator chooses an adapter from the declared PotLib interface family or
 the parsed callable signature. Parameter files are embedded so plugin

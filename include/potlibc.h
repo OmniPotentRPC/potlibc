@@ -4,6 +4,7 @@
 #ifndef POTLIBC_H
 #define POTLIBC_H
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -134,7 +135,13 @@ typedef struct potlibc_metadata {
      * potlibc_get_atom() gives its label, kind and mass.
      */
     const int *atomic_numbers;
-    /** Cartesian reference geometry; length 3 * atom_count. */
+    /**
+     * Cartesian reference geometry; length 3 * atom_count.
+     *
+     * All values are zero when the deposit gives no geometry.
+     * potlibc_get_reference_geometry() says so, and says what a geometry is
+     * and which file of the deposit gives it.
+     */
     const double *reference_geometry;
     /** Human-readable description of the deposited atom ordering. It names
      *  each pseudo-atom. */
@@ -192,6 +199,75 @@ typedef struct potlibc_atom {
     /** Publication that gives the mass; empty when there is none. */
     const char *mass_reference;
 } potlibc_atom;
+
+/** Where potlibc_electronic_state.charge comes from. */
+typedef enum potlibc_charge_source {
+    /** The deposit does not settle the charge, and charge is
+     *  POTLIBC_UNKNOWN_CHARGE. */
+    POTLIBC_CHARGE_UNKNOWN = 0,
+    /** The source names the ion. */
+    POTLIBC_CHARGE_STATED,
+    /** The source gives the formula of the system without a sign, and the
+     *  charge is zero. The deposit writes an ion into the formula, as in
+     *  "H3plus". */
+    POTLIBC_CHARGE_FORMULA
+} potlibc_charge_source;
+
+/** Value of potlibc_electronic_state.charge when the charge is not known. */
+#define POTLIBC_UNKNOWN_CHARGE INT_MIN
+
+/**
+ * Charge and spin of a surface, as potlibc_get_electronic_state() gives them.
+ *
+ * String pointers remain valid until the associated handle is destroyed.
+ */
+typedef struct potlibc_electronic_state {
+    /** Total charge in units of the elementary charge, or
+     *  POTLIBC_UNKNOWN_CHARGE. */
+    int charge;
+    /** Where the charge comes from, or that it is not known. */
+    potlibc_charge_source charge_source;
+    /** File of the deposit and its words that give the charge, or the reason
+     *  why it is not known. */
+    const char *charge_reference;
+    /** Spin multiplicity 2S + 1, or zero when the deposit does not state it. */
+    int multiplicity;
+    /** File of the deposit and its words that state the multiplicity; empty
+     *  when none does. */
+    const char *multiplicity_reference;
+} potlibc_electronic_state;
+
+/** Where potlibc_reference_geometry.coordinates come from. */
+typedef enum potlibc_geometry_source {
+    /** The deposit gives no geometry of the system, and coordinates is
+     *  NULL. */
+    POTLIBC_GEOMETRY_NONE = 0,
+    /** The deposit gives the geometry for this surface. */
+    POTLIBC_GEOMETRY_SURFACE,
+    /** The deposit gives the geometry for another surface of the same system.
+     *  It need not be a stationary point of this one. */
+    POTLIBC_GEOMETRY_SYSTEM
+} potlibc_geometry_source;
+
+/**
+ * Reference geometry of a surface, as potlibc_get_reference_geometry() gives
+ * it.
+ *
+ * Pointers remain valid until the associated handle is destroyed.
+ */
+typedef struct potlibc_reference_geometry {
+    /** Where the geometry comes from, or that there is none. */
+    potlibc_geometry_source source;
+    /** Cartesian coordinates in Bohr in the deposited atom ordering; length
+     *  3 * atom_count. NULL when there is no geometry. */
+    const double *coordinates;
+    /** What the geometry is, such as a minimum or a test input; empty when
+     *  there is none. */
+    const char *description;
+    /** File of the deposit and the place in it that give the geometry; empty
+     *  when there is none. */
+    const char *reference;
+} potlibc_reference_geometry;
 
 /**
  * Create an isolated handle for a fixed-size surface.
@@ -257,6 +333,32 @@ POTLIBC_API potlibc_status potlibc_get_metadata(
  */
 POTLIBC_API potlibc_status potlibc_get_atom(
     const potlibc_handle *handle, size_t index, potlibc_atom *atom);
+
+/**
+ * Give the charge of a surface, and its spin where the deposit states it.
+ *
+ * @param handle Live surface handle.
+ * @param state Receives the charge, the spin and their sources.
+ * @return POTLIBC_SUCCESS or POTLIBC_ERROR_NULL_POINTER.
+ *
+ * A value that is not known is POTLIBC_UNKNOWN_CHARGE or a zero multiplicity,
+ * and never a guess.
+ */
+POTLIBC_API potlibc_status potlibc_get_electronic_state(
+    const potlibc_handle *handle, potlibc_electronic_state *state);
+
+/**
+ * Give the reference geometry of a surface and its source.
+ *
+ * @param handle Live surface handle.
+ * @param geometry Receives the coordinates and their source.
+ * @return POTLIBC_SUCCESS or POTLIBC_ERROR_NULL_POINTER.
+ *
+ * A surface without a geometry in the deposit returns POTLIBC_SUCCESS with
+ * the source POTLIBC_GEOMETRY_NONE.
+ */
+POTLIBC_API potlibc_status potlibc_get_reference_geometry(
+    const potlibc_handle *handle, potlibc_reference_geometry *geometry);
 
 /**
  * Evaluate a batch of geometries.

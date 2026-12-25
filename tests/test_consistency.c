@@ -142,33 +142,21 @@ static int check_surface(const char *test_case)
         fprintf(stderr, "%s: allocation failed\n", id);
         goto done;
     }
-    double reference_scale = 0.0;
-    for (size_t coordinate = 0; coordinate < coordinates; ++coordinate) {
-        reference_scale = fmax(
-            reference_scale, fabs(metadata.reference_geometry[coordinate]));
-    }
     for (size_t atom = 0; atom < metadata.atom_count; ++atom) {
         const size_t cell = atom % 8;
         const double spacing = selected_atoms == 0 ? 1.0 : 3.0;
         for (size_t axis = 0; axis < 3; ++axis) {
             const size_t coordinate = 3 * atom + axis;
-            if (reference_scale > sqrt(DBL_MIN)) {
-                geometry[coordinate] =
-                    metadata.reference_geometry[coordinate] +
-                    reference_scale * cbrt(DBL_EPSILON) *
-                    (double)((coordinate * coordinate) % 13) / 13.0;
-            } else {
-                const size_t bit = (cell >> axis) & 1;
-                const size_t power =
-                    axis == 0 ? atom : (axis == 1 ? atom * atom :
-                    atom * atom * atom);
-                const double divisor =
-                    axis == 0 ? 31.0 : (axis == 1 ? 47.0 : 59.0);
-                geometry[coordinate] =
-                    spacing * (double)(bit + (axis == 0 ? 2 * (atom / 8) : 0)) +
-                    (double)(power % (axis == 0 ? 5 : (axis == 1 ? 7 : 11))) /
-                    divisor;
-            }
+            const size_t bit = (cell >> axis) & 1;
+            const size_t power =
+                axis == 0 ? atom : (axis == 1 ? atom * atom :
+                atom * atom * atom);
+            const double divisor =
+                axis == 0 ? 31.0 : (axis == 1 ? 47.0 : 59.0);
+            geometry[coordinate] =
+                spacing * (double)(bit + (axis == 0 ? 2 * (atom / 8) : 0)) +
+                (double)(power % (axis == 0 ? 5 : (axis == 1 ? 7 : 11))) /
+                divisor;
         }
     }
     if (strncmp(id, "c2h6", 4) == 0 && metadata.atom_count == 9) {

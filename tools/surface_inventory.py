@@ -16,6 +16,9 @@ from pathlib import Path
 from typing import Any
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from surface_facts import electronic_state, reference_geometry  # noqa: E402
 
 FORTRAN_SUFFIXES = {".f", ".F", ".f90", ".F90"}
 EXPECTED_FILE_COUNT = 403
@@ -1224,6 +1227,11 @@ def inventory(vendor: Path) -> dict[str, Any]:
     ]
     if len(final_ids) != len(set(final_ids)):
         raise ValueError("surface identifiers remain ambiguous after path disambiguation")
+
+    for record in records.values():
+        if record["_surface"]:
+            record["electronic_state"] = electronic_state(record, vendor)
+            record["reference_geometry"] = reference_geometry(record, vendor)
 
     build_dependencies(records)
     surface_ids = {

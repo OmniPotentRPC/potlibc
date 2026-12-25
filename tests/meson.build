@@ -198,6 +198,13 @@ test(
 )
 
 test(
+  'charges, spins and reference geometries',
+  python,
+  args: [files('test_deposit_facts.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],

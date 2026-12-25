@@ -27,6 +27,7 @@ try:
         to_dual2,
         to_jet3,
     )
+    from .surface_facts import c_tables
     from .surface_inventory import inventory
 except ImportError:
     from catalog import (  # type: ignore[no-redef]
@@ -38,6 +39,7 @@ except ImportError:
         to_dual2,
         to_jet3,
     )
+    from surface_facts import c_tables  # type: ignore[no-redef]
     from surface_inventory import inventory  # type: ignore[no-redef]
 
 
@@ -2879,12 +2881,10 @@ __attribute__((destructor)) static void close_data(void)
                 encoding="utf-8",
             )
         else:
-            output_data_c.write_text(
-                _pseudo_atom_table(plan)
-                or "/* No embedded data for this surface. */\n",
-                encoding="utf-8",
-            )
+            output_data_c.write_text(_pseudo_atom_table(plan), encoding="utf-8")
             output_data_bin.write_bytes(b"")
+        with output_data_c.open("a", encoding="utf-8") as output:
+            output.write(c_tables(plan.record))
     return plan
 
 
