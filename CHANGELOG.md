@@ -262,6 +262,38 @@ All notable changes to potlibc are documented here. The format follows
   and Hessian-vector products follow. The two KBNN surfaces return
   `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
   bohr, where two states meet and the energy has no gradient.
+- `nich4` gives the same energy, to 0.002 kcal/mol at the geometries of the
+  deposit, for every order of the four hydrogens. Its bend term took three
+  points by atom number, which is the wrong hand in about half of the
+  combinations it averages, and the energy of the authors' along-surface saddle
+  point changed by up to 0.83 kcal/mol. Both saddle points and both wells of
+  CH3 + H keep their published energies. Intact CH4 does not: its energy falls
+  by 0.011 kcal/mol far from the metal and by 0.037 adsorbed, and the largest
+  force at the authors' free CH4 rises from 2e-6 to 6.9e-4 hartree/bohr. The
+  result now differs from the deposited code.
+- 51 surfaces of methane, ammonia, silane, germane and ethane reactions refuse
+  the forces and Hessian-vector products where a bend angle is exactly 180
+  degrees and the energy has a kink. The call returns
+  `POTLIBC_ERROR_NONFINITE_RESULT`, whose message now says that no finite energy
+  or derivative exists at the geometry. Before, it returned a force of one side,
+  or products of up to 2e6, or an error, depending on the orientation. A call
+  without forces returns the energy. The angles are H-X-H, and O-H-H, H-O-H,
+  H-C-C and similar ones where the surface has a bend for them. `c2h7` and
+  `c2h7pot5` have the same kink where a carbon lies in the plane of the other
+  carbon and two of its hydrogens, as with a straight H-H-C. Shapes 1e-7 rad
+  away from a kink are not affected.
+- `nich4` returns the energy with two or more hydrogens at z = 0. Before, it
+  often returned an error there. It also returns the forces, unless the energy
+  has a kink at the shape.
+- `ch4cn-2016` and `nh3cn` return the right Hessian-vector products for a
+  straight H-C-N. The bend curvature was off by up to 0.01. `nh3cn` now takes
+  180 degrees as the rest angle of H-C-N, where its source rounds pi to
+  3.1415926. This changes its energies by up to about 1e-8 hartree.
+- Hessian-vector products of `phsch3-*` and `phsh-aprp` at a flat ring equal the
+  differences of the forces. They were off by up to 0.07 hartree/bohr^2, because
+  the square of a distance that is zero at such a shape had lost its curvature.
+  `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
+  molecule.
 - The 30 surfaces whose files give a 2x2 diabatic matrix return their ground
   state, the lowest eigenvalue of that matrix. They had returned its first
   element U11, which describes the reactants. These are the LiFH, NaFH, NaH2,

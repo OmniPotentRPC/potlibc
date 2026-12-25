@@ -7,7 +7,8 @@
 ! exact: there is no step. d1 of a gradient is H v, d2 is D³V(v, v) and d3
 ! is D⁴V(v, v, v).
 module jet3_mod
-  use iso_c_binding, only: c_int64_t, c_double
+  use iso_c_binding, only: c_int, c_int64_t, c_double
+  use ieee_arithmetic, only: ieee_quiet_nan, ieee_value
   implicit none
   integer(c_int64_t), save :: jet3_ops = 0_c_int64_t
   type :: jet3
@@ -82,6 +83,18 @@ module jet3_mod
   end interface
   interface acos
     module procedure jet3_acos
+  end interface
+  interface angle_at_kink
+    module procedure angle_at_kink_jjjjj, angle_at_kink_jjjrr
+  end interface
+  interface slope_at_kink
+    module procedure slope_at_kink_jjjjjj, slope_at_kink_jjjjrr
+  end interface
+  interface
+    pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
+      import c_double, c_int
+      real(c_double), value :: cosine, rest, factor
+    end function
   end interface
   interface atan
     module procedure jet3_atan
@@ -529,6 +542,67 @@ contains
     c%d2 = inv * a%d2 + inv * inv * inv * a%re * a%d1 * a%d1
     c%d3 = inv * a%d3 + 3d0 * inv * inv * inv * a%re * a%d1 * a%d2 &
       + (inv * inv * inv + 3d0 * inv * inv * inv * inv * inv * a%re * a%re) * a%d1 * a%d1 * a%d1
+  end function
+
+  ! The angle and its derivative in the cosine, as in dual2_mod.
+  impure elemental function angle_at_kink_jjjjj(cosine, rest, f, g, h) result(c)
+    type(jet3), intent(in) :: cosine, rest, f, g, h
+    type(jet3) :: c
+    c = angle_or_kink(cosine, rest%re, f%re*g%re*h%re)
+  end function
+
+  impure elemental function angle_at_kink_jjjrr(cosine, rest, f, g, h) result(c)
+    type(jet3), intent(in) :: cosine, rest, f
+    real(c_double), intent(in) :: g, h
+    type(jet3) :: c
+    c = angle_or_kink(cosine, rest%re, f%re*g*h)
+  end function
+
+  impure elemental function angle_or_kink(cosine, rest, factor) result(c)
+    type(jet3), intent(in) :: cosine
+    real(c_double), intent(in) :: rest, factor
+    type(jet3) :: c
+    integer(c_int) :: kind
+    kind = potlibc_kink_kind(cosine%re, rest, factor)
+    if (kind == 0_c_int) then
+      c = jet3_acos(cosine)
+      return
+    end if
+    c = jet3(acos(max(-1d0, min(1d0, cosine%re))), 0d0, 0d0, 0d0)
+    if (kind == 2_c_int) then
+      c%d1 = ieee_value(0d0, ieee_quiet_nan)
+      c%d2 = c%d1
+      c%d3 = c%d1
+    end if
+  end function
+
+  elemental function slope_at_kink_jjjjjj(slope, cosine, rest, f, g, h) &
+    result(c)
+    type(jet3), intent(in) :: slope, cosine, rest, f, g, h
+    type(jet3) :: c
+    c = slope_or_kink(slope, cosine%re, rest%re, f%re*g%re*h%re)
+  end function
+
+  elemental function slope_at_kink_jjjjrr(slope, cosine, rest, f, g, h) &
+    result(c)
+    type(jet3), intent(in) :: slope, cosine, rest, f
+    real(c_double), intent(in) :: g, h
+    type(jet3) :: c
+    c = slope_or_kink(slope, cosine%re, rest%re, f%re*g*h)
+  end function
+
+  elemental function slope_or_kink(slope, cosine, rest, factor) result(c)
+    type(jet3), intent(in) :: slope
+    real(c_double), intent(in) :: cosine, rest, factor
+    type(jet3) :: c
+    integer(c_int) :: kind
+    kind = potlibc_kink_kind(cosine, rest, factor)
+    if (kind == 0_c_int) then
+      c = slope
+    else
+      c = jet3(0d0, 0d0, 0d0, 0d0)
+      if (kind == 2_c_int) c%re = ieee_value(0d0, ieee_quiet_nan)
+    end if
   end function
 
   impure elemental function jet3_atan(a) result(c)

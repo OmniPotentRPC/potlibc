@@ -58,10 +58,68 @@ A product on a line takes two to three times as long as elsewhere, and five to
 seven times with the middle atom exactly halfway. Other shapes cost the same as
 without the check.
 
+Bend angles of 180 degrees
+--------------------------
+
+Many surfaces of methane and similar molecules have an energy such as
+``k*(angle - rest)**2`` for each bend. Its slope is not zero at 180 degrees,
+where the angle turns around. The energy has a kink there, the forces of the two
+sides point in opposite directions, and no force exists. The kinks are 0.2 to
+0.4 hartree/rad where the bonds are short, and 2.4 for ``nich4``.
+
+At such a shape a call that asks for a force, a directional derivative, a
+product or a jet returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. A call
+of :c:func:`potlibc_evaluate` without forces returns the energy. This covers 51
+surfaces: ``ch4*`` and ``ch5*`` with such a bend, ``c2h6*``, ``c2h7``,
+``c2h7pot5``, ``clnh3-2012``, ``geh4oh-2014``, ``geh5*``, ``nh3*``, ``nh4*``,
+``sih4cl``, ``sih5*`` and ``nich4``.
+
+Rounding can leave the cosine of three atoms in line up to three units in the
+last place from 1, so the refused shapes are those within four units. That is
+an angle of 4e-8 rad. A path that passes closer to a kink than that is rare, and
+forces and products next to it are available.
+
+The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
+where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
+size of the tilt between a C-H or C-C bond and the normal of a plane through
+three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
+lies in the plane, for example with H-H-C in line. The refused shapes there are
+those within 1.4e-14 rad.
+
+A bend that has no strength at the shape, because an atom is far away or a
+switch is zero, makes no kink, and nothing is refused. Neither is a straight
+H-C-N in ``ch4cn-2016`` and ``nh3cn``, where 180 degrees is the rest angle and
+the energy is smooth.
+
+``nich4`` has the same kink in another angle, which is taken between a bond of
+carbon and the plane of three points. One of these is a surface point at z = 0
+straight below or above carbon. With two hydrogens at z = 0 the bond to it can be
+normal to the plane. ``nich4`` maps the distances to the surface point, so the
+cosine of an angle there can also lie beyond 1. The source holds the angle at 0
+or 180 degrees in that whole region. The energy is smooth there, and the forces
+are returned.
+
+Other branches
+--------------
+
 Outside these geometries, an HVP at a branch or clipping boundary is the
 derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
+
+Flat molecules
+--------------
+
+The ``phsch3`` surfaces and ``phsh-aprp`` have the square of the distance of a
+ring atom or substituent from the plane of its neighbours. Their sources take the
+distance from an absolute value, which has no derivative at a flat shape,
+although the square has one. potlibc computes the square directly, so that the
+Hessian-vector product keeps its curvature.
+
+``phsh-aprp`` has rest distances of up to 5e-5 angstrom instead of zero, so its
+forces jump slightly at a flat ring. At the fully flat molecule, the second
+derivative between the turn of the S-H bond and the folding of the ring does not
+exist. That element of the product, about 5e-4 hartree/bohr**2, has no meaning.
 
 Ground state of a diabatic matrix
 ---------------------------------
@@ -149,8 +207,15 @@ degrees, as in planar and staggered molecules. The other fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
 
+A further test puts pairs of hydrogens in line with the atom between them on the
+51 surfaces with a kink there, and does the same for the other angles on 10 of
+them. It requires the energy at the kink, no derivative there, and all
+derivatives next to it.
+
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
+The comparison with the output files of the deposit takes all 24 orders of its
+hydrogens.
 
 Results that differ from the deposited code
 -------------------------------------------
@@ -202,6 +267,60 @@ test there. The deposited energies of the two hands are up to 0.12 kcal/mol
 apart, on the product side of CH4 + F. Where carbon passes through the plane, the
 force on it jumps by less than 0.001 hartree/bohr, and with carbon 0.3 bohr past
 the plane the energy is up to 0.15 kcal/mol lower than in the deposited code.
+
+``nich4`` differs from the deposit in its bend term. The term averages over 20
+ways to choose the hydrogens that take part. Each needs three of the points in
+the order that puts the fourth on the positive side of their plane. The deposit
+lists them by atom number, which is the wrong hand in about half of the cases,
+so its energy depends on the order of the hydrogens. At the authors'
+along-surface saddle point the 24 orders are up to 0.83 kcal/mol apart. potlibc
+swaps two points when the hand is wrong. Its energies, in kcal/mol, at the six
+geometries of the deposit are:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Geometry
+     - Deposit, order as filed
+     - Deposit, all orders
+     - potlibc, all orders
+   * - CH4 far from the metal
+     - 0.000
+     - 0.000 to 0.002
+     - -0.011
+   * - Adsorbed CH4
+     - 0.477
+     - 0.477 to 0.635
+     - 0.440 to 0.441
+   * - Along-surface saddle point
+     - 13.993
+     - 13.993 to 14.823
+     - 13.993 to 13.994
+   * - CH3 and H side by side
+     - 6.233
+     - 5.908 to 6.233
+     - 6.232
+   * - Through-surface saddle point
+     - 36.451
+     - 36.312 to 36.451
+     - 36.450 to 36.451
+   * - CH3 with H below the surface
+     - 16.325
+     - 15.990 to 16.325
+     - 16.325
+
+Both saddle points and both wells of CH3 and H stay as published. Intact CH4
+does not. Its energy falls by 0.011 kcal/mol far from the metal and by 0.037
+adsorbed, and the largest force at the authors' free CH4 rises from 2e-6 to
+6.9e-4 hartree/bohr, so its minimum lies at a slightly different shape.
+
+Where the four points of the test lie in one plane, the hand changes and the
+energy has a small step. It was at most 2e-4 kcal/mol for the shapes below 40
+kcal/mol that were scanned, and 0.17 kcal/mol at 505 kcal/mol.
+
+One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
+H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
+about 1e-8 hartree.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------

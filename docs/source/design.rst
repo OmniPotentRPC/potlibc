@@ -34,6 +34,18 @@ term. ``src/collinear.c`` checks that curvature against the slope of the
 analytic gradient and corrects it, so no surface needs its own repair. See
 :doc:`accuracy`.
 
+Kinks of bend energies
+----------------------
+
+An angle from an inverse cosine has no derivative at 180 degrees. The generator
+replaces the inverse cosine of a bend term with ``angle_at_kink``, which also
+takes the rest angle and the strength of the term. ``src/kink.c`` decides from
+these whether the energy has a kink. If it does, the derivative lanes become NaN,
+so every result that depends on them is refused and the energy is not. The host
+passes each plugin the address of a flag through ``potlibc_kink_energy_only``.
+The flag is set while a caller asks only for the energy, and the lanes are then
+zero.
+
 Third-order jets on CBE
 -----------------------
 

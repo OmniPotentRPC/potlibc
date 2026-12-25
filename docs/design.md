@@ -41,6 +41,12 @@ The eigenvalue then has a derivative only if all of these states change alike,
 as they do where all atoms are far apart. Otherwise the derivative is NaN, and
 the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
 
+A bend term takes its angle from an inverse cosine, which has no derivative at
+180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`
+decides from the rest angle and the strength of the term whether the energy has
+a kink there. At a kink the derivative lanes are NaN, so the call returns
+`POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
+
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
 direction, with exact product rules. `tools/catalog.py::to_jet3` retypes the
@@ -61,7 +67,10 @@ primal overflows, and integral-valued real powers use the integer rule so
 negative bases do not pass through `log` and `x**2.0` keeps its curvature at
 zero. A positive non-integral power of zero has zero derivatives: that is exact
 above an exponent of two, and below it a derivative diverges, so the rule is the
-one for `sqrt(0)`. Mixed scalar/dual `min` and `max`
+one for `sqrt(0)`. The square of an absolute value is smooth where
+the absolute value is not. The surfaces that need such a square at a flat molecule
+call `square_of_shifted_abs` or `mean_size_of_torsions` instead; `FLAT_SHAPES` in
+`tools/generate_surface.py` lists them. Mixed scalar/dual `min` and `max`
 overloads preserve a constant bound at a clipping tie. Comparisons otherwise
 select branches from the primal value; consistency probes avoid
 nondifferentiable switching surfaces.
