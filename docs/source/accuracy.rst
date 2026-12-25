@@ -139,8 +139,9 @@ to return the same bits.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
-The comparison with the output files of the deposit takes all 24 orders of its
-hydrogens.
+It also moves CH4 from 21 to 15 bohr above the nickel and looks for steps. The
+comparison with the output files of the deposit takes all 24 orders of the
+hydrogens at the along-surface saddle point, and two orders elsewhere.
 
 Results that differ from the deposited code
 -------------------------------------------
@@ -242,6 +243,19 @@ adsorbed, and the largest force at the authors' free CH4 rises from 2e-6 to
 Where the four points of the test lie in one plane, the hand changes and the
 energy has a small step. It was at most 2e-4 kcal/mol for the shapes below 40
 kcal/mol that were scanned, and 0.17 kcal/mol at 505 kcal/mol.
+
+The deposited ``nich4`` also has steps far above the nickel. The energy of free
+CH4 rises by 9.9 kcal/mol when carbon comes down to 18.7 bohr and falls again at
+16.7 bohr. The bend term takes the distance of an atom from the surface from the
+electron density there. ``DISTA`` sets ``R(MAPB2(KC,1))`` to ``R(MAPB2(KC,5))``
+to 200 bohr when the density is zero, and uses 20 bohr when it is below 1e-6.
+The atoms leave the range of the nickel one after the other, and the weights of
+the 20 ways are wrong while some atoms are at 20 and others at 200 bohr. potlibc
+replaces 200.0 by 20.0 in these six lines. The energy of free CH4 then has no
+steps, and its forces follow the slope. Energies with all atoms in range of the
+nickel do not change. One step stays as deposited: at a density of 1e-6 the
+distance goes from 20.07 to 20 bohr, which changes the energy by 0.003 kcal/mol
+when a bond of CH4 is stretched to twice its length.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------
