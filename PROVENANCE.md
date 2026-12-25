@@ -19,7 +19,14 @@ absolute value for odd powers. `h3bkmp.f` and `h3bkmp3.f` square the
 signed London exchange gaps in the same way. Squaring the absolute
 value agrees for the energy and the gradient, and it drops the second
 derivative where a gap is zero, which is the symmetric collinear
-saddle. The checked-in hashes below record these local corrections.
+saddle.
+
+`f2h2s2-2001.f` centers its third radial Gaussian at 4.9 bohr. The
+deposit has 4.09, although the comment just above that line and
+`f2h2s2.f`, which holds the same surface, both have 4.9. With 4.9 the
+two files agree.
+
+The checked-in hashes below record these local corrections.
 
 | Repository path | SHA-256 |
 | --- | --- |
@@ -272,7 +279,7 @@ saddle. The checked-in hashes below record these local corrections.
 | `upstream/potlib2023/src/F2H/hf2jotii2001.f` | `e23e917a4ce4bc5b526918f23bf6e3bd3b3ff21061476bfa2a2b98ca51f71014` |
 | `upstream/potlib2023/src/F2H2/bjkkl.f` | `f12ce8e5b94ac1fe16aecf47f4f19c5d3c36d85449da59ee1642fa12da96f2f9` |
 | `upstream/potlib2023/src/F2H2/bjkkl.par` | `10e2c911d6975a0b8caae9aa55db283aec5990f287b306d57391d1a58856cb78` |
-| `upstream/potlib2023/src/F2H2/f2h2s2-2001.f` | `ce05308ba65d95a9cf882dee5de882722069c75b50f32fd8b874e341325a044e` |
+| `upstream/potlib2023/src/F2H2/f2h2s2-2001.f` | `2c079b76000d2507101a1e50cad4dab111710ef7eb44e5651f13f070cdf5bcf8` |
 | `upstream/potlib2023/src/F2H2/f2h2s2.f` | `100f96a4089e703ab9e00ffb0002fb320e37ee1bc343d3f24c1abfff67e679e1` |
 | `upstream/potlib2023/src/F2H2/f2h2sqsbde.f` | `f8fca40270ae161f88a8adc796d2cdafc26f29cfe9d9893a90b44aacffa8a58b` |
 | `upstream/potlib2023/src/F2H2/f2h2sqsbde2001.f` | `ad2cebfe6ca771366fcc6aa8adf3f75910ab66e53f77fc60cd014c2a89836004` |

@@ -98,6 +98,14 @@ ATOM_ORDER_CORRECTIONS = {
     "F2H2/f2h2sqsbde2001.f": ["H", "F", "H", "F"],
     "F2H2/f2h2s2.f": ["F", "H", "F", "H"],
     "F2H2/f2h2sqsbde.f": ["F", "H", "F", "H"],
+    "F2H2/bjkkl.f": ["F", "H", "F", "H"],
+    "H2O2/h2o2.f": ["H", "O", "O", "H"],
+    # PREPOT labels the bonds R(1), R(2) and R(3) with these atoms, although
+    # the formula in the header puts the two equal atoms first.
+    "Cl2H/hcl2lep.f": ["H", "CL", "CL"],
+    "F2H/hf2eleps.f": ["H", "F", "F"],
+    "I2H/ihielepsa.f": ["I", "H", "I"],
+    "I2H/ihielepsb.f": ["I", "H", "I"],
 }
 # X(1)-X(3) is a hydrogen atom and X(4)-X(6) the central atom. ch5jg2008.f and
 # ch5jg2008X.f are not here: they number carbon first, although their INDEXES
@@ -114,7 +122,7 @@ ATOM_ORDER_CORRECTIONS.update({
         ]),
         ("C", ["O"], [
             "CH4O/ch4o-2014.f", "CH4O/ch4o00.f", "CH4O/ch4o01-2001.f",
-            "CH4O/ch4o98.f",
+            "CH4O/ch4o95-2001.f", "CH4O/ch4o98-2001.f", "CH4O/ch4o98.f",
         ]),
         ("C", ["O", "H"], [
             "CH4OH/ch4oh.f", "CH4OH/ch4oh2001.f", "CH4OH/ch4oh2014.f",
@@ -140,7 +148,7 @@ ATOM_ORDER_CORRECTIONS.update({
         "aprp", "Ia", "II", "III", "S-1.8", "S-2.0", "S-2.2", "S-2.5",
     ]
 })
-# The sources draw O1--O2 and N3--N4, or O1--O2 and N3.
+# The sources draw O1--O2 and N3--N4, O1--O2 and N3, or O1 and N2--N3.
 ATOM_ORDER_CORRECTIONS.update({
     f"done/{path}": symbols
     for symbols, paths in [
@@ -153,6 +161,14 @@ ATOM_ORDER_CORRECTIONS.update({
             for state in ("2Ap", "4Ap", "6Ap")
             for version in ("_MB-PIP-MEG.f90", "_PIP-NN/no2-pipnn.f")
         ]),
+        (["O", "N", "N"], [
+            "N2O/N2O_3Ap_MB-PIP-MEG2.f90",
+            "N2O/N2O_3App_MB-PIP-MEG2.f90",
+            "N2O/PES_N2O_3Ap_umn_v1.f90",
+            "N2O/PES_N2O_3App_umn_v1.f90",
+            "N2O/n2o-3Ap-gpip.f",
+            "N2O/n2o-3App-gpip.f",
+        ]),
     ]
     for path in paths
 })
@@ -161,6 +177,7 @@ ATOM_ORDER_SOURCES = {
     "F2H2/f2h2sqsbde2001.f": "indexes",
     "F2H2/f2h2s2.f": "adapter",
     "F2H2/f2h2sqsbde.f": "adapter",
+    "F2H2/bjkkl.f": "adapter",
 }
 COORDINATE_CORRECTIONS = {
     "F2H/hf2jotii.f": (
@@ -236,13 +253,17 @@ def read_source(path: Path) -> str:
 
 
 def header_fields(text: str) -> dict[str, str]:
-    """Return normalized PotLib header fields from the beginning of a file."""
+    """Return normalized PotLib header fields from the beginning of a file.
+
+    Some files hold a second header for a helper routine, so the first value of
+    a field describes the surface.
+    """
     fields: dict[str, str] = {}
     for key, value in HEADER.findall(text[:16000]):
         key = " ".join(key.lower().split())
         value = " ".join(value.split())
         if value:
-            fields[key] = value
+            fields.setdefault(key, value)
     return fields
 
 

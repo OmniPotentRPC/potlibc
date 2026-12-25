@@ -612,8 +612,95 @@ def _is_cartesian_signature(arguments: tuple[str, ...]) -> bool:
     )
 
 
+def _smooth_dimer_orientation(text: str) -> str:
+    """Give an HF dimer source its orientation without inverse cosines.
+
+    The energy depends on the angles only through the cosines ``th1`` and
+    ``th2`` and the products ``sin(th1)**m*sin(th2)**m*cos(m*tau)``. An inverse
+    cosine has no derivative at a flat or a collinear dimer, so these variables
+    hold the cosines and ``tau`` holds the scalar product of the two bond
+    directions. A Chebyshev recurrence then gives the products as polynomials.
+    """
+    separation = "rcm" if re.search(r"(?im)^\s*rcm=r\(1\)", text) else "r"
+    share = "fac2" if separation == "rcm" else "fac"
+
+    def replace(pattern: str, replacement: str, count: int) -> None:
+        nonlocal text
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != count:
+            raise ValueError(
+                f"HF dimer source has {found} matches for {pattern!r}"
+            )
+
+    replace(r"^ +[xyz]\([1-4]\)=.*\n", "", 12)
+    replace(
+        r"^ +r12=sqrt.*\n +r23=sqrt.*\n +r14=sqrt.*\n +r34=sqrt.*\n",
+        f"""\
+      hs1=r1*(1.0d0-{share})
+      fs1=-r1*{share}
+      hs2=r2*(1.0d0-{share})
+      fs2=-r2*{share}
+"""
+        + "".join(
+            f"""\
+      {name}=sqrt({separation}**2+{first}**2+{second}**2
+     * +2.0d0*{separation}*({second}*th2-{first}*th1)
+     * -2.0d0*{first}*{second}*tau)
+"""
+            for name, first, second in (
+                ("r12", "hs1", "hs2"), ("r23", "fs1", "hs2"),
+                ("r14", "hs1", "fs2"), ("r34", "fs1", "fs2"),
+            )
+        ),
+        1,
+    )
+    replace(
+        r"^ +do 101 j=1,4 *\n +cs\(j\)=cos\(j\*tau\) *\n +101 continue *\n",
+        """\
+      cs(1)=tau-th1*th2
+      sp=(1.0d0-th1**2)*(1.0d0-th2**2)
+      cs(2)=2.0d0*cs(1)*cs(1)-sp
+      cs(3)=2.0d0*cs(1)*cs(2)-sp*cs(1)
+      cs(4)=2.0d0*cs(1)*cs(3)-sp*cs(2)
+""",
+        1,
+    )
+    replace(r"^( +)s=sin\(th[12]\)", r"\1s=1.0d0", 2)
+    replace(r"(?<=[=(])cos\((th[12])\)", r"\1", 6)
+    if separation == "rcm":
+        # The shared utility places the centers of mass with these masses.
+        # Atoms 1 and 3 are hydrogen.
+        replace(
+            r"^ +th1=r\(4\) *\n +th2=r\(5\) *\n +tau=r\(6\) *\n",
+            """\
+      hshare=1.007825d0/(1.007825d0+18.99840d0)
+      th1=0.0d0
+      th2=0.0d0
+      tau=0.0d0
+      do 100 j=1,3
+      x(j)=(CARTNU(1,j)-CARTNU(2,j))/r1
+      y(j)=(CARTNU(3,j)-CARTNU(4,j))/r2
+      z(j)=(CARTNU(4,j)+hshare*(CARTNU(3,j)-CARTNU(4,j))
+     * -CARTNU(2,j)-hshare*(CARTNU(1,j)-CARTNU(2,j)))/rcm
+      th1=th1+x(j)*z(j)
+      th2=th2+y(j)*z(j)
+      tau=tau+x(j)*y(j)
+  100 continue
+""",
+            1,
+        )
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
+    if plan.record["path"] in {
+        "src/F2H2/f2h2s2.f",
+        "src/F2H2/f2h2sqsbde.f",
+        "src/F2H2/f2h2s2-2001.f",
+        "src/F2H2/f2h2sqsbde2001.f",
+    }:
+        original = _smooth_dimer_orientation(original)
     if plan.record["id"] == "n4pes-l-imls-g2-v1":
         package_path = plan.source.with_suffix(".tar")
         prepot_member = f"{package_path.stem}/prepot.f"
@@ -1203,6 +1290,27 @@ def _internal_distance_order(plan: SurfacePlan) -> tuple[tuple[int, int], ...] |
     return None
 
 
+# The atoms are F H F H. The angles are between the F-H vectors and the line that
+# joins the two centers of mass. The masses are those in f2h2s2.f, which
+# rebuilds the atom positions from the internal coordinates.
+HF_DIMER_COORDINATES = """\
+  type(dual2) :: r1,r2,separation,cos1,cos2,align
+  type(dual2) :: a(3),b(3),c(3)
+  real(kind(1.0d0)), parameter :: hydrogen=1837.152756d0
+  real(kind(1.0d0)), parameter :: fluorine=34631.9678d0
+  real(kind(1.0d0)), parameter :: share=hydrogen/(hydrogen+fluorine)
+"""
+HF_DIMER_VECTORS = """\
+  a=coords(2,:)-coords(1,:)
+  b=coords(4,:)-coords(3,:)
+  c=coords(3,:)+share*b-coords(1,:)-share*a
+  r1=norm3(a)
+  r2=norm3(b)
+  separation=norm3(c)
+  cos1=dot_product(a,c)/(r1*separation)
+  cos2=dot_product(b,c)/(r2*separation)
+  align=dot_product(a,b)/(r1*r2)
+"""
 # CODATA 2018. The c2h6 adapters already use the Bohr factor below.
 BOHR_TO_ANGSTROM = "0.529177210903d0"
 KCAL_PER_HARTREE = "627.5094740631d0"
@@ -1430,26 +1538,63 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   call zpot11(r,energies,1)
   value=energies(1)"""
     elif plan.strategy == "four-body-trbunk":
-        body = """\
-  type(dual2) :: r12,r34,centers,energy
-  r12=distance3(coords(1,:),coords(2,:))
-  r34=distance3(coords(3,:),coords(4,:))
-  centers=distance3((coords(1,:)+coords(2,:))/2, &
-                    (coords(3,:)+coords(4,:))/2)
-  call ztrbunk(centers,r12,r34,energy,0,0,0)
-  value=energy"""
+        # trbunk returns one coefficient of the angular expansion. Its phase
+        # and normalization follow from the expansion that vcalc keeps in
+        # comments: A(L1,L2,L)*G(L1,L2,L) summed over L.
+        body = HF_DIMER_COORDINATES + """\
+  type(dual2) :: q1(0:4,0:4),q2(0:4,0:4),twist(0:4),planar,sines
+  type(dual2) :: coefficient
+  real(kind(1.0d0)) :: weight
+  integer :: l1,l2,m
+""" + HF_DIMER_VECTORS + """\
+  call reduced_legendre(cos1,q1)
+  call reduced_legendre(cos2,q2)
+  planar=align-cos1*cos2
+  sines=(1.0d0-cos1**2)*(1.0d0-cos2**2)
+  twist(0)=1.0d0
+  twist(1)=planar
+  do m=2,4
+    twist(m)=2.0d0*planar*twist(m-1)-sines*twist(m-2)
+  end do
+  value=0.0d0
+  do l1=0,4
+    do l2=0,4
+      do m=0,min(l1,l2)
+        call ztrbunk(separation,r1,r2,coefficient,l1,l2,m)
+        weight=16.0d0*atan(1.0d0)
+        if (m.gt.0) weight=weight*sqrt(2.0d0)*(-1)**m
+        value=value+weight*coefficient*q1(l1,m)*q2(l2,m)*twist(m)
+      end do
+    end do
+  end do
+contains
+  ! Normalized associated Legendre functions without their factor sin**m.
+  subroutine reduced_legendre(cosine,q)
+    type(dual2), intent(in) :: cosine
+    type(dual2), intent(out) :: q(0:4,0:4)
+    real(kind(1.0d0)) :: norm
+    integer :: l,m,k
+    do m=0,4
+      q(m,m)=1.0d0
+      do k=1,m
+        q(m,m)=q(m,m)*(2*k-1)
+      end do
+      if (m.lt.4) q(m+1,m)=cosine*(2*m+1)*q(m,m)
+      do l=m+2,4
+        q(l,m)=((2*l-1)*cosine*q(l-1,m)-(l+m-1)*q(l-2,m))/(l-m)
+      end do
+      do l=m,4
+        norm=(2*l+1)/(16.0d0*atan(1.0d0))
+        do k=l-m+1,l+m
+          norm=norm/k
+        end do
+        q(l,m)=q(l,m)*sqrt(norm)
+      end do
+    end do
+  end subroutine reduced_legendre"""
     elif plan.strategy == "four-body-diatom":
-        body = """\
-  type(dual2) :: r1,r2,r,th1,th2,tau
-  type(dual2) :: a(3),b(3),c(3)
-  a=coords(2,:)-coords(1,:); b=coords(4,:)-coords(3,:)
-  c=(coords(3,:)+coords(4,:)-coords(1,:)-coords(2,:))/2
-  r1=norm3(a); r2=norm3(b); r=norm3(c)
-  th1=acos(dot_product(a,c)/(r1*r))
-  th2=acos(dot_product(b,c)/(r2*r))
-  tau=acos(dot_product(cross3(a,c),cross3(b,c))/ &
-           (norm3(cross3(a,c))*norm3(cross3(b,c))))
-  call zpot(r1,r2,r,th1,th2,tau,value)"""
+        body = HF_DIMER_COORDINATES + HF_DIMER_VECTORS + """\
+  call zpot(r1,r2,separation,cos1,cos2,align,value)"""
     elif plan.strategy == "multistate-cartesian":
         xx_assignment = (
             f"xx=transpose(coords)*{BOHR_TO_ANGSTROM}"

@@ -347,8 +347,12 @@ def normalize(text: str) -> str:
         ending = line[len(body):]
         if (
             len(body) > 72
-            and body[71].isspace()
-            and re.fullmatch(r"[0-9A-Za-z./-]+", body[72:].strip())
+            and (
+                body[71].isspace()
+                and re.fullmatch(r"[0-9A-Za-z./-]+", body[72:].strip())
+                # A card number can touch a statement that fills column 72.
+                or re.fullmatch(r"[A-Z]{2}\d{6}", body[72:].rstrip())
+            )
         ):
             body = body[:72].rstrip()
         lines.append(body + ending)
