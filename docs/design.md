@@ -36,7 +36,10 @@ operations do not match the reference rounding.
 The dual intrinsics use explicit boundary conventions. `abs(0)` and `sqrt(0)`
 select a zero subgradient, constant `exp` tangents remain zero even when the
 primal overflows, and integral-valued real powers use the integer rule so
-negative bases do not pass through `log`. Mixed scalar/dual `min` and `max`
+negative bases do not pass through `log` and `x**2.0` keeps its curvature at
+zero. A positive non-integral power of zero has zero derivatives: that is exact
+above an exponent of two, and below it a derivative diverges, so the rule is the
+one for `sqrt(0)`. Mixed scalar/dual `min` and `max`
 overloads preserve a constant bound at a clipping tie. Comparisons otherwise
 select branches from the primal value; consistency probes avoid
 nondifferentiable switching surfaces.

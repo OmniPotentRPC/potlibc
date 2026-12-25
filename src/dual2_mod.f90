@@ -484,12 +484,14 @@ contains
     type(dual2) :: z
     if (n == 0.0_c_double) then
       z = constant_d(1.0_c_double)
-    else if (x%re == 0.0_c_double .and. n > 0.0_c_double) then
-      z = constant_d(0.0_c_double)
     else if (n == 1.0_c_double) then
       z = x
     else if (n == anint(n)) then
       z = pow_di(x, int(n))
+    else if (x%re == 0.0_c_double .and. n > 0.0_c_double) then
+      ! Exact for n > 2. Below that a derivative diverges, and zero is the
+      ! same choice that sqrt_d makes.
+      z = constant_d(0.0_c_double)
     else
       z = unary_d(x, x%re**n, n*x%re**(n-1.0_c_double), &
                   n*(n-1.0_c_double)*x%re**(n-2.0_c_double))

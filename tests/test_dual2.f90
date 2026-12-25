@@ -30,6 +30,23 @@ program test_dual2
   z = x**0
   call expect(z, 1d0, 0d0, 0d0, 0d0, "zero power")
 
+  z = x**2d0
+  call expect(z, 0d0, 0d0, 0d0, 4d0, "real square at zero")
+  z = x**2.0
+  call expect(z, 0d0, 0d0, 0d0, 4d0, "single-precision square at zero")
+  z = x**dual2(2d0, 0d0, 0d0, 0d0)
+  call expect(z, 0d0, 0d0, 0d0, 4d0, "constant dual square at zero")
+  z = x**1d0
+  call expect(z, 0d0, 1d0, 2d0, 3d0, "real first power at zero")
+  z = x**3d0
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "real cube at zero")
+  z = x**0.5d0
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "square-root power at zero")
+  z = x**1.5d0
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "three-halves power at zero")
+  z = x**2.5d0
+  call expect(z, 0d0, 0d0, 0d0, 0d0, "five-halves power at zero")
+
   x = dual2(1d0, 1d0, 2d0, 3d0)
   z = min(1d0, x)
   call expect(z, 1d0, 0d0, 0d0, 0d0, "min constant-bound tie")

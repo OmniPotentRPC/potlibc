@@ -14,9 +14,10 @@ analytic gradient in one pass and never forms a finite-difference Hessian.
 
 Branches are selected from primal values. At nonsmooth points, ``abs(0)`` and
 ``sqrt(0)`` use a zero subgradient, clipping ties preserve a constant bound,
-and integral real powers use integer arithmetic for negative bases. An HVP at
-a branch or clipping boundary is the derivative of that selected convention,
-not a claim that a classical Hessian exists there.
+and integral real powers use integer arithmetic for negative bases and for a
+base of zero. A positive non-integral power of zero has zero derivatives. An
+HVP at a branch or clipping boundary is the derivative of that selected
+convention, not a claim that a classical Hessian exists there.
 
 Measured checks
 ---------------
@@ -32,7 +33,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 403 of 403 tests. This includes 387 of 387
+The complete Meson run passed 404 of 404 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with

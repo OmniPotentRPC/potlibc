@@ -77,6 +77,15 @@ test(
   env: test_env,
 )
 
+oh_stretch_hessian_test = executable(
+  'test-oh-stretch-hessian',
+  'test_oh_stretch_hessian.c',
+  include_directories: potlibc_inc,
+  link_with: potlibc,
+  dependencies: libm,
+)
+test('OH stretch dual2 Hessian', oh_stretch_hessian_test, env: test_env)
+
 thread_test = executable(
   'test-threads',
   'test_threads.c',

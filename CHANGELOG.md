@@ -22,6 +22,12 @@ All notable changes to potlibc are documented here. The format follows
   term had squared the absolute value of an exchange gap. That gap is zero
   when two bonds match, and the zero subgradient of `abs` then dropped the
   mixed second derivative. The energy and the gradient are unchanged.
+- Hessian-vector products keep the curvature of a term such as `x**2.d0` when
+  `x` is exactly zero. `dual2` treated every positive real power of zero as a
+  constant, so the OH stretch of `ch4oh2014`, `ch4oh2001` and `geh4oh-2014` had
+  no force constant at the OH equilibrium length. `x**1.d0` likewise keeps its
+  first derivative at zero. Positive non-integral powers of zero still have zero
+  derivatives, which the design notes now state.
 
 ## [0.2.2] - 2026-11-22
 
