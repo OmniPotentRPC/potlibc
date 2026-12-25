@@ -162,8 +162,9 @@ the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of
 methane and similar molecules has a kink, and no force exists. The same holds
 for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours, and
-for ``ch5j1`` and ``ch5j2`` with carbon in the plane of three methane hydrogens,
-as in a flat CH3 with H2 near it. A call for a force or a product then returns
+for ``ch5j1``, ``ch5j2``, ``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` with carbon
+in the plane of three methane hydrogens, as in a flat CH3 with H2 near it. A
+call for a force or a product then returns
 :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Pass ``NULL`` for the forces to
 get the energy. The refused range is 4e-8 rad wide, so a small bend is enough to
 leave it. See :doc:`accuracy`.

@@ -83,9 +83,10 @@ The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
 where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
 size of the tilt between a C-H or C-C bond and the normal of a plane through
 three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
-lies in the plane, for example with H-H-C in line. ``ch5j1`` and ``ch5j2`` have
-that kink where carbon lies in the plane of three methane hydrogens, as in a flat
-CH3 with H2 near it. The refused shapes there are those within 1.4e-14 rad.
+lies in the plane, for example with H-H-C in line. ``ch5j1``, ``ch5j2``,
+``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` have that kink where carbon lies in
+the plane of three methane hydrogens, as in a flat CH3 with H2 near it. The
+refused shapes there are those within 1.4e-14 rad.
 
 A bend that has no strength at the shape, because an atom is far away or a
 switch is zero, makes no kink, and nothing is refused. Neither is a straight
@@ -269,10 +270,34 @@ Two jumps remain in ``ch5j1`` and ``ch5j2``:
   two hydrogens, both energies are the same. The call then returns the energy,
   and refuses forces and products if those of the two choices differ.
 
-``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` test the handedness in the deposit,
-and their energy itself jumps where carbon passes through the plane of the three
-hydrogens. The jump is 0.6 kcal/mol with H2 above CH3, 2.6 to 3 bohr from
-carbon, and up to 3 kcal/mol for other places of the two hydrogens.
+The out-of-plane bend of ``ch5jg2``, ``ch5jg2001`` and ``ch5jg2008`` is a sum over
+the four groups of three methane hydrogens. The deposit tests the handedness of
+one group, and a swap turns all four terms. The energy then jumps where carbon
+passes through the plane of that group, which includes a straight H-C-H angle.
+The jump is 0.6 kcal/mol with H2 straight above CH3, 2.6 to 3 bohr from carbon,
+and up to 3 for other places of H2. At a straight H-C-H angle it is up to 11
+kcal/mol, for shapes less than 100 kcal/mol above CH4 + H.
+
+potlibc tests each group, as the authors do in ``ch4o98-2001``, and the energy is
+continuous. That changes nothing while carbon is inside the four hydrogens. Past
+the plane of three of them the energy differs from that of the deposit. With H2
+straight above CH3 and carbon 0.6 bohr past the plane, it is 1.0 kcal/mol higher
+at 2.6 bohr and 0.2 at 4.5 bohr. In less regular shapes it is higher or lower:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Energy above CH4 + H
+     - Largest difference from the deposit
+   * - Up to 20 kcal/mol
+     - 4 kcal/mol
+   * - 20 to 40 kcal/mol
+     - 6 kcal/mol
+   * - 40 to 100 kcal/mol
+     - 14 kcal/mol
+
+The force on carbon still jumps at the plane, by up to 0.017 hartree/bohr, and is
+refused exactly in the plane.
 
 ``ch4o98`` and ``ch4o95-2001`` have the same energy for every order of the
 methane hydrogens. Their out-of-plane bend needs three hydrogens in a

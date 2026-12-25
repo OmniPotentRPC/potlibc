@@ -1296,6 +1296,18 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         r"     *       -\2(i,in(ii))",
         2 if ethane else 1,
     )
+    if surface_id in {"ch5jg2", "ch5jg2001", "ch5jg2008"}:
+        # HORDER trades two hydrogens when one group of three has the wrong hand,
+        # which turns the normals of all four groups, so the energy jumps where
+        # carbon is in the plane of that group. ch4o98-2001 by the same authors
+        # tests each group. That is the angle to the normal on the far side of
+        # carbon, which the size of the cosine gives.
+        replace(
+            r"angle_at_kink(\(argd\(in\(ii\)\),\n +\* +theta0\(i,in\(ii\)\),"
+            r"fdelta\(i\)),1\.0d0,1\.0d0\)",
+            r"tilt_at_kink\1)",
+            1,
+        )
     if surface_id == "ch52008":
         # The deposit computes these forces itself.
         replace(

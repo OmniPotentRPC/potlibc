@@ -57,6 +57,8 @@ TRIPLES = (
 # The plane of CH3 is such a plane too. The atoms are CH3, then H2 above it.
 FLAT_METHYL = {
     "ch5j1": (4, 1, 2, 3, 0, 5), "ch5j2": (4, 1, 2, 3, 0, 5),
+    "ch5jg2": (1, 2, 3, 4, 0, 5), "ch5jg2001": (1, 2, 3, 4, 0, 5),
+    "ch5jg2008": (0, 1, 2, 3, 4, 5),
 }
 RADII = {1: 0.6, 6: 1.45, 7: 1.35, 8: 1.3, 17: 1.9, 32: 2.3}
 

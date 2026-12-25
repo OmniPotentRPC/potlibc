@@ -246,6 +246,26 @@ def main() -> int:
         ])
         expect(f"{surface_id} with H2 in the plane of CH3", above, below, 1.0e-7)
 
+    # Carbon just before and just past the plane of three hydrogens, for a flat
+    # CH3 below H2 and for methane with a straight H-C-H angle.
+    flat = [[2.04 * math.cos(angle), 2.04 * math.sin(angle), 0.0]
+            for angle in (0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0)]
+    straight = [[2.0, 0.0, 0.0], [-2.1, 0.0, 0.0], [0.3, 1.9, 0.6]]
+    for surface_id in ("ch5jg2", "ch5jg2001", "ch5jg2008"):
+        for shape, plane, first, last in (
+            ("flat CH3", flat, [0.0, 0.0, 2.6], [0.0, 0.0, 4.0]),
+            ("straight H-C-H", straight, [0.2, -0.7, 1.9], [4.0, 5.0, 6.0]),
+        ):
+            geometries = []
+            for step in (1.0e-6, -1.0e-6):
+                carbon = [0.0, 0.3 * step, step]
+                atoms = [carbon, *plane, first] if surface_id == "ch5jg2008" else [
+                    first, carbon, *plane]
+                geometries.append(sum([*atoms, last], []))
+            before, past = _energies(api, surface_id, geometries)
+            expect(f"{surface_id} {shape} on both sides of the plane",
+                   before, past, 1.0e-6)
+
     if failures:
         raise SystemExit("\n".join(failures))
     print(f"{checks} energies match their references")

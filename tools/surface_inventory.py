@@ -111,11 +111,18 @@ _CH5J_NOTE = (
     "With another methane hydrogen in its place the energy rises by 0.64 kcal/mol "
     "at the saddle point and by 8.9 kcal/mol in the products."
 )
-_HAND_JUMP_NOTE = (
-    "The handedness test of the deposit makes the energy jump where carbon passes "
-    "through the plane of the three hydrogens that it tests: by 0.6 kcal/mol with "
-    "H2 above CH3, 2.6 to 3 bohr from carbon, and by up to 3 kcal/mol for other "
-    "places of the two hydrogens."
+_EACH_HAND_NOTE = (
+    "The deposit tests the handedness of one group of three methane hydrogens, "
+    "and its energy jumps where carbon passes through the plane of that group: by "
+    "0.6 kcal/mol with H2 straight above CH3, up to 3 for other places of H2, and "
+    "up to 11 at a straight H-C-H angle, for shapes less than 100 kcal/mol above "
+    "CH4 + H. potlibc tests each of the four groups, as ch4o98-2001 does, and the "
+    "energy is continuous. It is that of the deposit while carbon is inside the "
+    "four hydrogens. Past the plane of three of them it differs, by up to 4 "
+    "kcal/mol for shapes less than 20 kcal/mol above CH4 + H and by up to 14 for "
+    "shapes less than 100 above. The force on carbon still jumps at the plane, by "
+    "up to 0.017 hartree/bohr. Exactly in the plane no force exists, and potlibc "
+    "returns POTLIBC_ERROR_NONFINITE_RESULT for one."
 )
 _ORDER_BUG = (
     "The authors state in the file that it contains a bug related to the ordering "
@@ -215,10 +222,10 @@ SURFACE_NOTES = {
         "and 4. The deposited test picks the wrong hand of every methane. At the "
         "saddle point of the header that raises the energy by 2.32 kcal/mol "
         "and leaves a force of 9e-3 hartree/bohr. With the corrected test the "
-        "surface agrees with ch5jg2001. " + _HAND_JUMP_NOTE
+        "surface agrees with ch5jg2001. " + _EACH_HAND_NOTE
     ),
-    "CH5/ch5jg2.f": _HAND_JUMP_NOTE,
-    "CH5/ch5jg2001.f": _HAND_JUMP_NOTE,
+    "CH5/ch5jg2.f": _EACH_HAND_NOTE,
+    "CH5/ch5jg2001.f": _EACH_HAND_NOTE,
     "CH5/ch5jg2001X.f": _hand_note(3, 2),
     "CH5/ch5jg2X.f": _hand_note(3, 2),
     "CH5/ch5jgX.f": _hand_note(3, 2, (
