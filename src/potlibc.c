@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #define _GNU_SOURCE
+#include "collinear.h"
 #include "potlibc.h"
 
 #include <dlfcn.h>
@@ -36,10 +37,18 @@
  * Metadata returns zero on success and nonzero when atom_count is invalid.
  * Optional: const potlibc_atom potlib_plugin_pseudo_atoms[atom_count]; the
  * entries of atoms that are elements have no label.
+ * Optional: const potlibc_electronic_state potlib_plugin_electronic_state, and
+ *   const potlibc_reference_geometry potlib_plugin_reference_geometry, whose
+ *   3 * atom_count coordinates replace those of potlib_plugin_metadata.
  *
  * src/plugin_state.c adds potlibc_state_on_stop(handler, data). A STOP in the
- * deposited source calls handler(data), which returns control to the setjmp
- * around the plugin call that ran it.
+ * deposited source calls handler(data, false), and a geometry at which the
+ * energy jumps calls handler(data, true). The handler returns control to the
+ * setjmp around the plugin call that ran it.
+ *
+ * src/kink.c adds potlibc_kink_energy_only(flag). At a kink of the energy a
+ * plugin returns NaN for each derivative. While *flag is nonzero it returns
+ * zeros there, for a call that asks only for the energy.
  */
 typedef void (*initialize_fn)(void);
 typedef int (*atom_count_fn)(void);
@@ -50,7 +59,8 @@ typedef void (*hvp_fn)(int, const double *, const double *, double *);
 typedef void (*gradient_jet_fn)(int, int, const double *, const double *,
                                 double *, int64_t *, double *);
 typedef void (*release_fn)(void);
-typedef void (*on_stop_fn)(void (*)(void *), void *);
+typedef void (*on_stop_fn)(void (*)(void *, bool), void *);
+typedef void (*energy_only_fn)(const int *);
 
 struct potlibc_handle {
     void *image;
@@ -58,6 +68,8 @@ struct potlibc_handle {
     char *surface_id;
     int *atomic_numbers;
     const potlibc_atom *pseudo_atoms;
+    potlibc_electronic_state electronic_state;
+    potlibc_reference_geometry geometry;
     char *atom_ordering;
     double *reference_geometry;
     size_t atom_count;
@@ -67,13 +79,41 @@ struct potlibc_handle {
     hvp_fn hvp;
     gradient_jet_fn gradient_jet;
     release_fn release;
+    int energy_only;
     jmp_buf stop_target;
+    potlibc_status stop_status;
 };
 
-static void leave_stopped_surface(void *data)
+static void leave_stopped_surface(void *data, bool discontinuous)
 {
     potlibc_handle *handle = data;
+    handle->stop_status = discontinuous ? POTLIBC_ERROR_DISCONTINUOUS
+                                        : POTLIBC_ERROR_SURFACE_STOPPED;
     longjmp(handle->stop_target, 1);
+}
+
+static void read_deposit_facts(potlibc_handle *handle)
+{
+    const potlibc_electronic_state *state = dlsym(
+        handle->image, "potlib_plugin_electronic_state");
+    const potlibc_reference_geometry *geometry = dlsym(
+        handle->image, "potlib_plugin_reference_geometry");
+    handle->electronic_state = state != NULL ? *state
+        : (potlibc_electronic_state){
+              .charge = POTLIBC_UNKNOWN_CHARGE,
+              .charge_reference = "",
+              .multiplicity_reference = "",
+          };
+    handle->geometry = (potlibc_reference_geometry){
+        .description = "",
+        .reference = "",
+    };
+    if (geometry != NULL) {
+        handle->geometry = *geometry;
+        memcpy(handle->reference_geometry, geometry->coordinates,
+               3 * handle->atom_count * sizeof(*handle->reference_geometry));
+        handle->geometry.coordinates = handle->reference_geometry;
+    }
 }
 
 static bool valid_id(const char *id)
@@ -248,6 +288,7 @@ static potlibc_status create_handle(const char *surface_id,
     atom_count_fn get_atom_count;
     metadata_fn metadata;
     on_stop_fn on_stop;
+    energy_only_fn set_energy_only;
     int fixed_atom_count;
     int selected_atom_count;
     int derivatives;
@@ -309,12 +350,16 @@ static potlibc_status create_handle(const char *surface_id,
     handle->release =
         (release_fn)dlsym(handle->image, "potlibc_state_release");
     on_stop = (on_stop_fn)dlsym(handle->image, "potlibc_state_on_stop");
+    set_energy_only =
+        (energy_only_fn)dlsym(handle->image, "potlibc_kink_energy_only");
     if (initialize == NULL || get_atom_count == NULL || metadata == NULL ||
-        on_stop == NULL || handle->evaluate == NULL) {
+        on_stop == NULL || set_energy_only == NULL ||
+        handle->evaluate == NULL) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_PLUGIN_ABI;
     }
     on_stop(leave_stopped_surface, handle);
+    set_energy_only(&handle->energy_only);
     if (setjmp(handle->stop_target) != 0) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_SURFACE_STOPPED;
@@ -367,6 +412,7 @@ static potlibc_status create_handle(const char *surface_id,
     }
     handle->pseudo_atoms = (const potlibc_atom *)dlsym(
         handle->image, "potlib_plugin_pseudo_atoms");
+    read_deposit_facts(handle);
     handle->atom_ordering = describe_ordering(handle);
     if (handle->atom_ordering == NULL) {
         potlibc_destroy(handle);
@@ -488,6 +534,26 @@ potlibc_status potlibc_get_atom(const potlibc_handle *handle, size_t index,
     return POTLIBC_SUCCESS;
 }
 
+potlibc_status potlibc_get_electronic_state(const potlibc_handle *handle,
+                                            potlibc_electronic_state *state)
+{
+    if (handle == NULL || state == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    *state = handle->electronic_state;
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_get_reference_geometry(
+    const potlibc_handle *handle, potlibc_reference_geometry *geometry)
+{
+    if (handle == NULL || geometry == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    *geometry = handle->geometry;
+    return POTLIBC_SUCCESS;
+}
+
 potlibc_status potlibc_evaluate(potlibc_handle *handle, size_t count,
                                 const double *x, double *energy, double *force)
 {
@@ -515,11 +581,14 @@ potlibc_status potlibc_evaluate(potlibc_handle *handle, size_t count,
         }
         force = discarded_force;
     }
+    handle->energy_only = discarded_force != NULL;
     if (setjmp(handle->stop_target) != 0) {
+        handle->energy_only = 0;
         free(discarded_force);
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->evaluate((int)count, x, energy, force);
+    handle->energy_only = 0;
     if (!finite_values(count, energy) ||
         (!finite_values(coordinates, force) &&
          (handle->capabilities & POTLIBC_CAP_FORCES))) {
@@ -552,7 +621,7 @@ potlibc_status potlibc_energy_directional_derivative(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->directional((int)count, x, direction, derivative);
     return finite_values(count, derivative)
@@ -581,9 +650,28 @@ potlibc_status potlibc_hessian_vector_product(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->hvp((int)count, x, direction, product);
+    if (!finite_values(coordinates, product)) {
+        return POTLIBC_ERROR_NONFINITE_RESULT;
+    }
+    if (handle->atom_count != 3 || handle->directional == NULL) {
+        return POTLIBC_SUCCESS;
+    }
+    for (size_t offset = 0; offset < coordinates; offset += 9) {
+        switch (potlibc_repair_collinear(handle->directional, handle->hvp,
+                                         x + offset, direction + offset,
+                                         product + offset)) {
+        case POTLIBC_COLLINEAR_NO_CURVATURE:
+            return POTLIBC_ERROR_NO_CURVATURE;
+        case POTLIBC_COLLINEAR_NOT_FINITE:
+            return POTLIBC_ERROR_NONFINITE_RESULT;
+        case POTLIBC_COLLINEAR_KEPT:
+        case POTLIBC_COLLINEAR_REPAIRED:
+            break;
+        }
+    }
     return finite_values(coordinates, product)
                ? POTLIBC_SUCCESS
                : POTLIBC_ERROR_NONFINITE_RESULT;
@@ -617,7 +705,7 @@ potlibc_status potlibc_gradient_jet(
         return POTLIBC_ERROR_NONFINITE_INPUT;
     }
     if (setjmp(handle->stop_target) != 0) {
-        return POTLIBC_ERROR_SURFACE_STOPPED;
+        return handle->stop_status;
     }
     handle->gradient_jet((int)count, (int)order, x, direction, jet,
                          &result.operations, &result.scale);
@@ -636,12 +724,15 @@ const char *potlibc_status_string(potlibc_status status)
         "success", "null pointer", "invalid surface id", "surface unavailable",
         "plugin ABI mismatch", "allocation failed", "count must be positive",
         "count exceeds implementation range", "non-finite input",
-        "non-finite result", "operation unsupported by surface",
+        "no finite energy or derivative exists at this geometry",
+        "operation unsupported by surface",
         "atom count required for variable-size surface",
         "atom count is only valid for variable-size surfaces",
         "invalid atom count", "jet order outside 1..3",
         "atom index outside the surface",
-        "surface source refused the input with STOP"
+        "surface source refused the input with STOP",
+        "surface has a kink at this geometry, so it has no second derivative",
+        "the energy of the surface jumps at this geometry"
     };
     size_t index = (size_t)status;
     return index < sizeof(messages) / sizeof(messages[0])

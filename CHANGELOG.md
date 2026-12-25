@@ -18,10 +18,33 @@ All notable changes to potlibc are documented here. The format follows
   number, whether it is an element, a merged group of atoms or a model atom, and
   the mass of a pseudo-atom with its publication. `potlibc_metadata` keeps its
   layout, so compiled callers still work.
+- `potlibc_get_electronic_state()` gives the charge of a surface, its spin
+  multiplicity where the deposit states it, and the file and words that say so.
+  Four H3+ surfaces have charge 1 and 361 are neutral. The charge of 22 surfaces
+  is `POTLIBC_UNKNOWN_CHARGE`. 53 surfaces state a multiplicity.
+- `potlibc_get_reference_geometry()` gives the reference geometry of a surface
+  with its description and its place in the deposit, or says that there is none.
+  `data/surfaces.json` holds the same charges, spins and geometries.
+- The catalog and the accuracy guide say where equal atoms have different roles,
+  so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
+  `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
+  `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- A test compares every surface with energies of the original Fortran, compiled
+  outside potlibc.
+- The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
+  their Morse term between carbon and fluorine or oxygen uses the C-H length, and
+  why potlibc keeps it. Those of the first two name the paper with the published
+  saddle points, which their headers do not cite.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
   covers every surface, both at creation and in each evaluation.
+- `POTLIBC_ERROR_NO_CURVATURE` is appended to the status enum. A Hessian-vector
+  product returns it where a three-atom surface has a kink on a line.
+- `POTLIBC_ERROR_DISCONTINUOUS` is appended to the status enum. It says that the
+  energy of the surface jumps at the geometry, so that no value is right.
+  `nich4` returns it with carbon at z = 0, where it had returned
+  `POTLIBC_ERROR_NONFINITE_RESULT`.
 
 ### Fixed
 
@@ -55,6 +78,31 @@ All notable changes to potlibc are documented here. The format follows
     `chc6m0` and `chc7m10`. No source states the masses of the `mch-*` surfaces.
   - `data/surfaces.json` lists the elements of `vbo-beta1`, `vbo2-beta1` and
     `sioh`, which the library already published.
+- `nafh2d` returns forces and Hessian-vector products that agree with its energy.
+  A `DBLE` in the source had dropped the derivatives of one distance, and the
+  forces were off by up to 0.0065 hartree/bohr in the interaction region.
+- `oh2sl` and `oh2sl2001` have forces when H-H is longer than 37.8 bohr. The
+  source cuts the energy to eight decimals there, and every force was zero,
+  also for an OH molecule far from its bond length.
+- `oh2sl2001` returns the energy of `oh2sl` when O-H1 or H-H is longer than 30
+  bohr. The deposited file converts the distances from bohr to angstrom several
+  times there, and the energy of OH + H was 5.16 hartree instead of 0.03. The
+  surface catalog notes this departure from the deposit.
+- `c2h6f-rev2019` returns the same energy whichever hydrogen the fluorine takes,
+  and no longer crashes the process. The source writes past the end of three
+  arrays that it never reads, which changed the energy by up to 0.05 hartree
+  when the sixth hydrogen left.
+- `c2h6f-rev2019`, `c2h6h-rev2019`, `c2h6cl-rev2019`, `c2h6o-v2020` and
+  `c2h6oh-v2020` no longer read coordinates outside their arrays. The reads
+  belong to a term that the source multiplies by zero. They could make the
+  result non-finite at distorted shapes, or end the program. The build now
+  leaves that term out, and no other energy changes.
+- `clh2g3`, `clh2g3v`, `clh2gq` and `clh2gqq` return an energy, forces and
+  Hessian-vector products whenever the three atoms are on a line. They had
+  returned `POTLIBC_ERROR_NONFINITE_RESULT` at many of these geometries, and
+  wrong Hessian-vector products at others.
+- `pes-h3cl` returns the right forces and Hessian-vector products when an H-H or
+  H-Cl bond points along the line between the two molecules.
 - `soc-fh2o-nn` no longer crashes the process. It evaluated its network without
   loading the weights. It now also returns the spin-orbit corrected energy that
   its readme describes, where it had asked for the uncorrected one, and it has
@@ -174,6 +222,110 @@ All notable changes to potlibc are documented here. The format follows
 - The surface catalog notes that the deposited source of `c2h7` and `c2h7pot5`
   gives a reaction energy of -1.09 kcal/mol for H + C2H6, where its publication
   gives -0.43. potlibc returns the values of the source.
+- `potlibc_metadata.reference_geometry` holds a geometry of the deposit for 102
+  surfaces, `ch52008` among them. Before, it held zeros for all 387. It still
+  does for the 285 surfaces without a geometry in the deposit.
+- `ch5jg2008` returns the energies and forces of the Jordan-Gilbert surface, the
+  same as `ch5jg2001`. The deposited `ch5jg2008.f` tests the wrong three
+  hydrogens for the handedness of methane and then swaps two that were in order.
+  This raised the H + CH4 saddle point of its own header by 2.32 kcal/mol and
+  left a force of 9e-3 hartree/bohr there. The result now differs from the
+  deposited code; `PROVENANCE.md` gives the correction.
+- Hessian-vector products of three atoms on a line, or up to about 0.0001 bohr
+  off it, equal the differences of the forces. Many sources skip a term on the
+  line, and its curvature was lost. At the collinear saddle of `clh2dima` the
+  bend curvature was 16% too large. This also covers `clh2dims`, `fh2n4`,
+  the `fh2n5` surfaces, `fh25av`, `lifhj`, `lifhjs`, `brh2dim3c`, `clh2dim3c`
+  and `nah26-der`. 24 surfaces have no curvature when the first atom is exactly
+  halfway between the others, and had returned a number there. They now return
+  `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
+- `nich4` returns the energy of the deposited code when a hydrogen is close to
+  the nickel atoms. The source leaves arrays unset there, so the energy depended
+  on earlier memory contents and could be wrong by thousands of hartree.
+- `ch5j1` and `ch5j2` have a smooth energy when the mean distance of the four
+  methane hydrogens from carbon is between 3.019 and 3.119 bohr. The deposited
+  code uses a value there before it sets it. The energy was off by up to 0.07
+  hartree and the forces by up to 4 hartree/bohr at the shapes that were checked,
+  and some shapes returned `POTLIBC_ERROR_NONFINITE_RESULT`. The result now
+  differs from the deposited code in this band.
+- `oh2m3a`, `oh2m3a2001`, `oh2m3n` and `oh2m3n2001` return the right forces and
+  Hessian-vector products when both O-H distances are equal. The forces were off
+  by up to 0.13 hartree/bohr for O-H distances of 1.7 bohr or more, and by more
+  for shorter ones. The energies are unchanged. The catalog notes that `oh2m3n`
+  and `oh2m3n2001` have a cusp with the oxygen halfway between the hydrogens.
+- `ch4o98` and `ch4o95-2001` return the same energy for every order of the
+  methane hydrogens. The deposited code depends on the handedness of that order
+  and gives two energies, 3.57 kcal/mol apart near the saddle point of CH4 + O.
+  The surfaces now use the handedness test of `ch4o98-2001`. The result differs
+  from the deposited code for left-handed orders, and where carbon has passed
+  through the plane of three hydrogens.
+- `ch4f-so` and `ch4f-noso` return the same energy for every order of the
+  methane hydrogens. The deposited code gives two energies, up to 0.12 kcal/mol
+  apart on the product side of CH4 + F. The surfaces now use the handedness test
+  of `ch4o98-2001`. The result differs from the deposited code for left-handed
+  orders, and where carbon has passed through the plane of three hydrogens.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno` and `h3plusunod` return the ground
+  state of H3+, the lowest eigenvalue of the 3x3 diabatic matrix that the
+  deposited files give. They had returned the first diagonal element, whose
+  energy changed when the third hydrogen was exchanged with another one. Forces
+  and Hessian-vector products follow. The two KBNN surfaces return
+  `POTLIBC_ERROR_NONFINITE_RESULT` at equilateral shapes with a side below 0.676
+  bohr, where two states meet and the energy has no gradient.
+- `nich4` gives the same energy, to 0.002 kcal/mol at the geometries of the
+  deposit, for every order of the four hydrogens. Its bend term took three
+  points by atom number, which is the wrong hand in about half of the
+  combinations it averages, and the energy of the authors' along-surface saddle
+  point changed by up to 0.83 kcal/mol. Both saddle points and both wells of
+  CH3 + H keep their published energies. Intact CH4 does not: its energy falls
+  by 0.011 kcal/mol far from the metal and by 0.037 adsorbed, and the largest
+  force at the authors' free CH4 rises from 2e-6 to 6.9e-4 hartree/bohr. The
+  result now differs from the deposited code.
+- 51 surfaces of methane, ammonia, silane, germane and ethane reactions refuse
+  the forces and Hessian-vector products where a bend angle is exactly 180
+  degrees and the energy has a kink. The call returns
+  `POTLIBC_ERROR_NONFINITE_RESULT`, whose message now says that no finite energy
+  or derivative exists at the geometry. Before, it returned a force of one side,
+  or products of up to 2e6, or an error, depending on the orientation. A call
+  without forces returns the energy. The angles are H-X-H, and O-H-H, H-O-H,
+  H-C-C and similar ones where the surface has a bend for them. `c2h7` and
+  `c2h7pot5` have the same kink where a carbon lies in the plane of the other
+  carbon and two of its hydrogens, as with a straight H-H-C. Shapes 1e-7 rad
+  away from a kink are not affected.
+- `nich4` returns the energy with two or more hydrogens at z = 0. Before, it
+  often returned an error there. It also returns the forces, unless the energy
+  has a kink at the shape.
+- `ch4cn-2016` and `nh3cn` return the right Hessian-vector products for a
+  straight H-C-N. The bend curvature was off by up to 0.01. `nh3cn` now takes
+  180 degrees as the rest angle of H-C-N, where its source rounds pi to
+  3.1415926. This changes its energies by up to about 1e-8 hartree.
+- Hessian-vector products of `phsch3-*` and `phsh-aprp` at a flat ring equal the
+  differences of the forces. They were off by up to 0.07 hartree/bohr^2, because
+  the square of a distance that is zero at such a shape had lost its curvature.
+  `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
+  molecule.
+- The 30 surfaces whose files give a 2x2 diabatic matrix return their ground
+  state, the lowest eigenvalue of that matrix. They had returned its first
+  element U11, which describes the reactants. These are the LiFH, NaFH, NaH2,
+  `mch-*` and `mxh-*` surfaces, `yrh-der`, `brh2so`, `brh2so2001` and `brh2secd`.
+  Energies change most at the products: by up to 0.23 hartree for LiFH, 0.21 for
+  NaFH and the models, and 0.09 for NaH2. The reaction energy of
+  Li + HF -> LiF + H is now 0.006 hartree instead of 0.235 for `lifhj`. The BrH2
+  surfaces are now zero at Br + H2, as their sources state, and were 0.0056
+  hartree there. Forces and Hessian-vector products follow. Where the two states
+  meet, as in NaH2 with both hydrogens at the same distance from Na, the call
+  returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- A Hessian-vector product is no longer NaN when a source takes the square root
+  of a value below 1e-200, as the coupling of the `nah2-7` surfaces does.
+- `nich4` has no energy steps where methane enters or leaves the range of the
+  nickel. The energy of free CH4 rose by 9.9 kcal/mol with carbon 18.7 bohr
+  above the surface and fell again at 16.7 bohr. The deposited code has these
+  steps: it puts an atom with zero electron density 200 bohr from the surface,
+  and one with a tiny density 20 bohr. potlibc uses 20 bohr for both.
+- `soc-fh2o-nn` returns `POTLIBC_ERROR_DISCONTINUOUS` where its spin-orbit term
+  has no torsion, as with a straight H-O-H. It returned success, though a small
+  bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
+  Where F is equally far from both hydrogens it keeps the deposited energy, but
+  refuses a force that differs between the two sides.
 
 ## [0.2.2] - 2026-11-22
 

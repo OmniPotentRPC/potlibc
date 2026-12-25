@@ -403,6 +403,29 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
   J. Chem. Phys. 124, 044315 (2006), gives -0.43 kcal/mol. The barrier agrees
   with it, at 11.45 kcal/mol. The difference comes from the published code:
   potlibc returns its values unchanged.
+- `c2h7`, `c2h7pot5`, `ch5j1`, `ch5j2`, `ch5jg2001x`, `ch5jg2008x`, `ch5jg2x`,
+  `ch5jgx`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013` and `soc-fh2o-nn`: equal
+  atoms have different roles, so the energy depends on their order.
+  `docs/source/accuracy.rst` gives the order and the size of the difference.
+- `h3pluskbnn`, `h3pluskbnnd`, `h3plusuno`, `h3plusunod`: potlibc returns the
+  ground state, the lowest eigenvalue of the 3x3 diabatic matrix. The deposited
+  files give only the elements of that matrix. The two lowest states of the KBNN
+  surfaces meet at equilateral shapes with a side below 0.676 bohr. The energy
+  has no gradient there, and potlibc returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- `lifhd`, `lifhj`, `lifhjs`, `nafh1v`, `nafh1v2001`, `nafh2d`, `nafh2v`,
+  `nah25f`, `nah25f2001`, `nah25g`, `nah25g2001`, `nah26-der`, `nah2-7l`,
+  `nah2-7l2001`, `nah2-7ld`, `nah2-7s`, `nah2-7s2001`, `nah2-7sd`, `mch-sb`,
+  `mch-sl`, `mch-tl`, `mch-wb`, `mch-wl`, `mxh-sbd`, `mxh-sld`, `mxh-wld`,
+  `yrh-der`: potlibc returns the ground state, the lowest eigenvalue of the 2x2
+  diabatic matrix. The deposited files give its elements U11, U12 and U22, and
+  U11 describes the reactants only. The files of `lifhd`, `nah26-der` and the
+  `nah2-7` surfaces also offer the ground state, and it is the same. The two
+  states of the NaH2 and `mch` surfaces meet at some shapes. The energy has no
+  gradient there, and potlibc returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- `brh2secd`, `brh2so`, `brh2so2001`: potlibc returns the ground state with
+  spin-orbit coupling, the lowest eigenvalue of a 2x2 matrix. It is zero with Br
+  far from H2, as the sources state. `brh2sec` has the surface without spin-orbit
+  coupling.
 - `oh2dim`: the energy is zero with O far from H2, as the source states and as
   in `oh2dim2001`. Compiled unchanged, the deposited file gives energies that
   are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are

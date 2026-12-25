@@ -10,6 +10,9 @@ Inventory and generation
 ``tools/surface_inventory.py`` classifies all 403 deposited Fortran files and
 selects 387 surface roots. At Meson configure time, that inventory determines
 one custom generation target and one shared plugin per surface.
+``tools/surface_facts.py`` adds the charge, the spin and the reference geometry
+of each surface. It checks every quote against its file and reads the
+coordinates from the deposit, so an entry without its source fails the build.
 
 The generator chooses an adapter from the declared PotLib interface family or
 the parsed callable signature. Parameter files are embedded so plugin
@@ -24,6 +27,24 @@ Each transformed scalar carries primal, coordinate, direction, and mixed
 lanes. The coordinate lane supplies analytic gradients, while the mixed lane
 supplies the directional derivative of that gradient. This computes
 :math:`H(x)v` with storage linear in the coordinate count.
+
+Three-atom surfaces need one more step. Their sources often branch where the
+atoms lie on a line, and the mixed lane then lacks the curvature of the skipped
+term. ``src/collinear.c`` checks that curvature against the slope of the
+analytic gradient and corrects it, so no surface needs its own repair. See
+:doc:`accuracy`.
+
+Kinks of bend energies
+----------------------
+
+An angle from an inverse cosine has no derivative at 180 degrees. The generator
+replaces the inverse cosine of a bend term with ``angle_at_kink``, which also
+takes the rest angle and the strength of the term. ``src/kink.c`` decides from
+these whether the energy has a kink. If it does, the derivative lanes become NaN,
+so every result that depends on them is refused and the energy is not. The host
+passes each plugin the address of a flag through ``potlibc_kink_energy_only``.
+The flag is set while a caller asks only for the energy, and the lanes are then
+zero.
 
 Third-order jets on CBE
 -----------------------
@@ -71,6 +92,10 @@ functions inside each plugin, and the plugin binds its calls to them. They jump
 back to the public function that called the surface, which returns
 :c:enumerator:`POTLIBC_ERROR_SURFACE_STOPPED`. The next call restores the
 snapshot, so an interrupted evaluation leaves nothing behind.
+
+The same path reports a geometry at which a deposited energy jumps. The
+generator adds a call to ``potlibc_discontinuous`` there, and the public
+function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`.
 
 Shared libraries and COMMON blocks
 ----------------------------------

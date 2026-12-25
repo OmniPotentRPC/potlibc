@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 threads = dependency('threads')
-libm = cc.find_library('m', required: false)
 test_env = environment()
 test_env.set('POTLIBC_PLUGIN_DIR', meson.current_build_dir() / '..')
 test_env.set(
@@ -12,7 +11,7 @@ test_env.set(
 
 dual_edge_test = executable(
   'test-dual2',
-  ['test_dual2.f90', '../src/dual2_mod.f90'],
+  ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c'],
   dependencies: lapack,
 )
 test('dual intrinsic edge cases', dual_edge_test)
@@ -46,7 +45,7 @@ test('ch52008 gradient jet finite-difference oracle', jet_differences_test, env:
 
 jet3_powers_test = executable(
   'test-jet3-powers',
-  ['test_jet3_powers.f90', '../src/jet3_mod.f90'],
+  ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c'],
 )
 test('jet3 integer powers at zero', jet3_powers_test)
 
@@ -112,6 +111,15 @@ stop_test = executable(
 )
 test('STOP in a deposited source', stop_test, env: test_env)
 
+nickel_methane_test = executable(
+  'test-nickel-methane',
+  'test_nickel_methane.c',
+  include_directories: potlibc_inc,
+  link_with: potlibc,
+  dependencies: libm,
+)
+test('methane on nickel', nickel_methane_test, env: test_env)
+
 unset_memory_test = executable(
   'test-unset-memory',
   'test_unset_memory.c',
@@ -133,6 +141,7 @@ foreach surface_case : surface_test_cases
     consistency_test,
     args: [surface_case],
     env: test_env,
+    timeout: 120,
   )
 endforeach
 
@@ -191,6 +200,35 @@ test(
 )
 
 test(
+  'forces and products from energy differences',
+  python,
+  args: [files('test_energy_differences.py')],
+  env: test_env,
+  timeout: 120,
+)
+
+test(
+  'charges, spins and reference geometries',
+  python,
+  args: [files('test_deposit_facts.py')],
+  env: test_env,
+)
+
+test(
+  'ground state of H3+',
+  python,
+  args: [files('test_h3plus.py')],
+  env: test_env,
+)
+
+test(
+  'ground states of surfaces with two states',
+  python,
+  args: [files('test_two_states.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],
@@ -220,6 +258,14 @@ test(
 )
 
 test(
+  'original energies across the catalog',
+  python,
+  args: [files('test_deposit_energies.py'), surface_test_cases],
+  env: test_env,
+  timeout: 600,
+)
+
+test(
   'smooth forces at symmetric torsions',
   python,
   args: [files('test_torsions.py')],
@@ -243,10 +289,34 @@ test(
   timeout: 600,
 )
 
+test(
+  'products of three atoms on a line',
+  python,
+  args: [files('test_collinear_products.py'), surface_test_cases],
+  env: test_env,
+  timeout: 600,
+)
+
+test(
+  'products of flat and straight molecules',
+  python,
+  args: [files('test_flat_products.py')],
+  env: test_env,
+  timeout: 300,
+)
+
+test(
+  'kinks of straight bend angles',
+  python,
+  args: [files('test_bend_kinks.py')],
+  env: test_env,
+  timeout: 300,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',
-    ['test_threads.c', '../src/potlibc.c'],
+    ['test_threads.c', '../src/potlibc.c', '../src/collinear.c'],
     include_directories: potlibc_inc,
     c_args: [
       '-fsanitize=thread',
@@ -254,7 +324,7 @@ if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thr
       '-DPOTLIBC_PLUGIN_DIR="@0@"'.format(meson.current_build_dir() / '..'),
     ],
     link_args: ['-fsanitize=thread'],
-    dependencies: [threads, cc.find_library('dl')],
+    dependencies: [threads, dl, libm],
   )
   run_target(
     'test-tsan',

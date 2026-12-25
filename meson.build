@@ -14,6 +14,7 @@ cc = meson.get_compiler('c')
 lapack = dependency('lapack')
 threads = dependency('threads')
 dl = cc.find_library('dl')
+libm = cc.find_library('m', required: false)
 catalog = files('tools/catalog.py')
 inventory = files('tools/surface_inventory.py')
 generator = files('tools/generate_surface.py')
@@ -55,7 +56,7 @@ foreach row : surface_rows
     inventory,
     catalog,
     vendor_source,
-    files('upstream/potlib2023/utilities/utility.f'),
+    files('tools/surface_facts.py', 'upstream/potlib2023/utilities/utility.f'),
   ]
   if surface_id == 'n4pes-l-imls-g2-v1'
     generator_inputs += files(
@@ -70,7 +71,7 @@ foreach row : surface_rows
   )
   module = shared_module(
     'potlibc-' + surface_id,
-    files('src/dual2_mod.f90', 'src/plugin_state.c') + (
+    files('src/dual2_mod.f90', 'src/plugin_state.c', 'src/kink.c') + (
       surface_id == 'ch52008' ? files('src/jet3_mod.f90') : []
     ) + [
       generated[0],
@@ -120,7 +121,7 @@ endforeach
 
 potlibc = library(
   'potlibc',
-  'src/potlibc.c',
+  ['src/potlibc.c', 'src/collinear.c'],
   include_directories: potlibc_inc,
   c_args: [
     '-DPOTLIBC_BUILDING_LIBRARY',
@@ -128,7 +129,7 @@ potlibc = library(
       get_option('prefix') / plugin_install_dir
     ),
   ],
-  dependencies: [dl, threads],
+  dependencies: [dl, libm, threads],
   gnu_symbol_visibility: 'hidden',
   install: true,
   version: meson.project_version(),

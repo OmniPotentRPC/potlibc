@@ -6,6 +6,9 @@
 local numerical corrections. The build compiles the corrected sources through
 derived files written into the Meson build directory.
 `tools/surface_inventory.py` classifies all 403 deposited Fortran files.
+`tools/surface_facts.py` holds the charge, spin and reference geometry of each
+surface. It checks each quote against its file and reads coordinates from the
+deposit.
 `tools/generate_surface.py` writes a generated surface, utility unit, and C ABI
 adapter into the Meson build directory for each of the 387 surface roots.
 
@@ -18,6 +21,31 @@ the coordinate derivative and HVPs read the mixed derivative, so no full
 Hessian is generated or stored. CBE retains the deposited analytic force path
 for bit parity and differentiates that analytic gradient in the direction
 seed for its HVP.
+
+Many three-atom sources branch where the atoms lie on a line: they skip an angle
+term, clip a cosine, or take the square root of zero. The mixed term follows the
+branch and loses the curvature of the skipped term. All of these losses lie in
+the bend, or in the motion of a middle atom that sits exactly halfway. One check
+in `src/collinear.c` therefore covers every three-atom surface: it compares that
+curvature with the extrapolated slope of the analytic gradient, corrects it when
+it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
+at the halfway point. Away from the line the check costs a few comparisons.
+
+Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
+and the 30 surfaces with two states, `DIABATIC_STATES` in
+`tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
+matrix with the first and second derivatives of each element. The energy routine
+passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
+eigenvalue analytically. States within 1e-11 hartree of the lowest one meet it.
+The eigenvalue then has a derivative only if all of these states change alike,
+as they do where all atoms are far apart. Otherwise the derivative is NaN, and
+the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+
+A bend term takes its angle from an inverse cosine, which has no derivative at
+180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`
+decides from the rest angle and the strength of the term whether the energy has
+a kink there. At a kink the derivative lanes are NaN, so the call returns
+`POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
@@ -39,7 +67,10 @@ primal overflows, and integral-valued real powers use the integer rule so
 negative bases do not pass through `log` and `x**2.0` keeps its curvature at
 zero. A positive non-integral power of zero has zero derivatives: that is exact
 above an exponent of two, and below it a derivative diverges, so the rule is the
-one for `sqrt(0)`. Mixed scalar/dual `min` and `max`
+one for `sqrt(0)`. The square of an absolute value is smooth where
+the absolute value is not. The surfaces that need such a square at a flat molecule
+call `square_of_shifted_abs` or `mean_size_of_torsions` instead; `FLAT_SHAPES` in
+`tools/generate_surface.py` lists them. Mixed scalar/dual `min` and `max`
 overloads preserve a constant bound at a clipping tie. Comparisons otherwise
 select branches from the primal value; consistency probes avoid
 nondifferentiable switching surfaces.
@@ -78,7 +109,9 @@ explicitly.
 A `STOP` in a deposited source would end the process. Each plugin defines the
 gfortran runtime functions that `STOP` and `CALL EXIT` compile to, and they
 jump back to the public function that called the surface, which returns
-`POTLIBC_ERROR_SURFACE_STOPPED`.
+`POTLIBC_ERROR_SURFACE_STOPPED`. The generator adds a call that takes the same
+path where a deposited energy jumps, which returns
+`POTLIBC_ERROR_DISCONTINUOUS`.
 
 Evaluation takes no global lock, and the design does not consume glibc ELF
 namespaces. Creation takes one, because deposited sources read parameters

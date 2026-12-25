@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Bohr. Balances truncation against roundoff of energies near one hartree. */
+#define ENERGY_STEP 1.0e-3
+
 static double dot(size_t n, const double *a, const double *b)
 {
     double result = 0.0;
@@ -24,6 +27,49 @@ static int consistent(size_t operations, double left, double right)
         sqrt(DBL_EPSILON) * (double)operations * (double)operations;
     const double scale = fabs(left) + fabs(right);
     return fabs(left - right) <= rounding * scale;
+}
+
+/* Compare one directional derivative with centered differences of the energy.
+ * work holds one geometry. */
+static int matches_energy(potlibc_handle *handle, const char *id,
+                          size_t coordinates, const double *geometry,
+                          const double *direction, double derivative,
+                          double step, double *work)
+{
+    double difference[2];
+    double energy_scale = 0.0;
+
+    for (int level = 0; level < 2; ++level, step *= 0.5) {
+        double energy[2];
+        for (int side = 0; side < 2; ++side) {
+            for (size_t i = 0; i < coordinates; ++i) {
+                work[i] = geometry[i] +
+                    (side == 0 ? step : -step) * direction[i];
+            }
+            if (potlibc_evaluate(handle, 1, work, &energy[side],
+                                 NULL) != POTLIBC_SUCCESS) {
+                fprintf(stderr, "%s: displaced energy failed\n", id);
+                return 0;
+            }
+            energy_scale = fmax(energy_scale, fabs(energy[side]));
+        }
+        difference[level] = (energy[0] - energy[1]) / (2.0 * step);
+    }
+    const double truncation = fabs(difference[1] - difference[0]) / 3.0;
+    const double expected =
+        difference[1] + (difference[1] - difference[0]) / 3.0;
+    const double roundoff = DBL_EPSILON * energy_scale / step;
+    if (fabs(derivative - expected) >
+        (double)coordinates * (roundoff + truncation) +
+        sqrt(DBL_EPSILON) * (double)coordinates *
+        (fabs(derivative) + fabs(expected))) {
+        fprintf(stderr,
+                "%s: forces are not the derivative of the energy "
+                "(%.12g, %.12g)\n",
+                id, derivative, expected);
+        return 0;
+    }
+    return 1;
 }
 
 static int check_surface(const char *test_case)
@@ -96,33 +142,21 @@ static int check_surface(const char *test_case)
         fprintf(stderr, "%s: allocation failed\n", id);
         goto done;
     }
-    double reference_scale = 0.0;
-    for (size_t coordinate = 0; coordinate < coordinates; ++coordinate) {
-        reference_scale = fmax(
-            reference_scale, fabs(metadata.reference_geometry[coordinate]));
-    }
     for (size_t atom = 0; atom < metadata.atom_count; ++atom) {
         const size_t cell = atom % 8;
         const double spacing = selected_atoms == 0 ? 1.0 : 3.0;
         for (size_t axis = 0; axis < 3; ++axis) {
             const size_t coordinate = 3 * atom + axis;
-            if (reference_scale > sqrt(DBL_MIN)) {
-                geometry[coordinate] =
-                    metadata.reference_geometry[coordinate] +
-                    reference_scale * cbrt(DBL_EPSILON) *
-                    (double)((coordinate * coordinate) % 13) / 13.0;
-            } else {
-                const size_t bit = (cell >> axis) & 1;
-                const size_t power =
-                    axis == 0 ? atom : (axis == 1 ? atom * atom :
-                    atom * atom * atom);
-                const double divisor =
-                    axis == 0 ? 31.0 : (axis == 1 ? 47.0 : 59.0);
-                geometry[coordinate] =
-                    spacing * (double)(bit + (axis == 0 ? 2 * (atom / 8) : 0)) +
-                    (double)(power % (axis == 0 ? 5 : (axis == 1 ? 7 : 11))) /
-                    divisor;
-            }
+            const size_t bit = (cell >> axis) & 1;
+            const size_t power =
+                axis == 0 ? atom : (axis == 1 ? atom * atom :
+                atom * atom * atom);
+            const double divisor =
+                axis == 0 ? 31.0 : (axis == 1 ? 47.0 : 59.0);
+            geometry[coordinate] =
+                spacing * (double)(bit + (axis == 0 ? 2 * (atom / 8) : 0)) +
+                (double)(power % (axis == 0 ? 5 : (axis == 1 ? 7 : 11))) /
+                divisor;
         }
     }
     if (strncmp(id, "c2h6", 4) == 0 && metadata.atom_count == 9) {
@@ -210,8 +244,6 @@ static int check_surface(const char *test_case)
     }
     for (size_t coordinate = 0; coordinate < coordinates; ++coordinate) {
         first[coordinate] = (double)(coordinate + 1) / (double)coordinates;
-        second[coordinate] =
-            (double)(coordinates - coordinate) / (double)coordinates;
     }
     potlibc_status evaluate_status =
         potlibc_evaluate(handle, 1, geometry, &energy, force);
@@ -230,6 +262,14 @@ static int check_surface(const char *test_case)
                 "%s: energy derivative and gradient disagree (%a, %a)\n",
                 id, derivative, -dot(coordinates, force, first));
         goto done;
+    }
+    if (!matches_energy(handle, id, coordinates, geometry, first, derivative,
+                        ENERGY_STEP, second)) {
+        goto done;
+    }
+    for (size_t coordinate = 0; coordinate < coordinates; ++coordinate) {
+        second[coordinate] =
+            (double)(coordinates - coordinate) / (double)coordinates;
     }
     if (potlibc_hessian_vector_product(
             handle, 1, geometry, first,

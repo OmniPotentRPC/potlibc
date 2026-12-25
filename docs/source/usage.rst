@@ -45,6 +45,56 @@ Check :c:member:`potlibc_atom.mass_source` before you use the mass:
 :c:member:`potlibc_atom.mass` is NaN when no source states one, and for an
 element, where the caller chooses the isotope.
 
+Charge and spin
+---------------
+
+:c:func:`potlibc_get_electronic_state` gives the total charge and the spin
+multiplicity :math:`2S+1`:
+
+.. code-block:: c
+
+   potlibc_electronic_state state;
+   potlibc_get_electronic_state(surface, &state);
+   if (state.charge == POTLIBC_UNKNOWN_CHARGE) {
+       printf("charge unknown: %s\n", state.charge_reference);
+   }
+
+:c:member:`potlibc_electronic_state.charge_source` tells how the charge is
+known. The four H3+ surfaces name the ion, so their charge of 1 is stated. For
+361 surfaces the deposit gives a formula without a sign, and the charge is
+zero. The charge of ``chc*``, ``mch-*``, ``mxh-*``, ``yrh-der`` and ``sioh`` is
+unknown, because these stand for groups, for model atoms, or for a sum of ions
+that the caller chooses.
+
+The multiplicity is zero unless the deposit states it for the whole system. A
+"singlet" or "triplet" curve of a diatomic inside a LEPS surface does not count.
+Both values come with the file of the deposit and its words.
+
+Reference geometry
+------------------
+
+:c:func:`potlibc_get_reference_geometry` gives a geometry of the deposit in Bohr
+and in the published atom order:
+
+.. code-block:: c
+
+   potlibc_reference_geometry geometry;
+   potlibc_get_reference_geometry(surface, &geometry);
+   if (geometry.source != POTLIBC_GEOMETRY_NONE) {
+       double energy;
+       printf("%s\n", geometry.description);
+       potlibc_evaluate(surface, 1, geometry.coordinates, &energy, NULL);
+   }
+
+``POTLIBC_GEOMETRY_SURFACE`` means that the deposit gives the geometry for this
+surface. ``POTLIBC_GEOMETRY_SYSTEM`` means that it gives the geometry for
+another surface of the same system, so a saddle point there need not be one
+here. A geometry can also be a plain test input, such as two molecules 10
+angstrom apart. Read
+:c:member:`potlibc_reference_geometry.description` before you use one as the
+start of a calculation. Without a geometry, ``coordinates`` is ``NULL`` and
+:c:member:`potlibc_metadata.reference_geometry` holds zeros.
+
 Hessian-vector products
 -----------------------
 
@@ -97,6 +147,35 @@ Some deposited sources execute ``STOP`` for a geometry they do not cover. The
 call then returns :c:enumerator:`POTLIBC_ERROR_SURFACE_STOPPED`, the calling
 program continues, and the handle stays usable for other geometries. A surface
 that refuses during creation returns the same status and no handle.
+
+A three-atom surface can have a kink where its atoms lie on a line with one
+exactly halfway. A Hessian-vector product does not exist there, and the call
+returns
+:c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are still
+available. See :doc:`accuracy`.
+
+The energy of ``h3pluskbnn`` and ``h3pluskbnnd`` has a kink at very small
+equilateral shapes, where the two lowest states meet. The NaH2 and ``mch-*``
+surfaces have such points as well. No force exists there, and the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
+:doc:`accuracy`.
+
+Where a bend angle is exactly 180 degrees, the energy of many surfaces of
+methane and similar molecules has a kink, and no force exists. The same holds
+for ``c2h7`` and ``c2h7pot5`` with a carbon in the plane of its neighbours. A
+call for a force or a product then returns
+:c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. Pass ``NULL`` for the forces to
+get the energy. The refused range is 4e-8 rad wide, so a small bend is enough to
+leave it. See :doc:`accuracy`.
+
+The energy of ``nich4`` jumps when carbon crosses z = 0. With carbon at z = 0
+no energy is right, and the call returns
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
+molecule along z gives the energy on that side. The handle stays usable.
+
+``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
+other shapes with three points in line. A small bend gives an energy. Where F is
+equally far from both hydrogens and an O-H bond is long, it returns the energy
+but no force. See :doc:`accuracy`.
 
 Ownership and concurrency
 -------------------------

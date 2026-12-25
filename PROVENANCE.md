@@ -26,6 +26,25 @@ deposit has 4.09, although the comment just above that line and
 `f2h2s2.f`, which holds the same surface, both have 4.9. With 4.9 the
 two files agree.
 
+`ch5jg2008.f` tests hydrogens 2, 3 and 4 for the handedness of methane.
+The deposit tests hydrogens 3, 4 and 5. That test came with a correction
+of 9/8/2011 to `ch5jg2.f` and `ch5jg2001.f`, which number carbon second
+and list the hydrogens as 3, 4, 5, 1. `ch5jg2008.f` numbers carbon first
+and lists them as 2, 3, 4, 5. There the same test gives the wrong hand
+for every shape with carbon inside the four hydrogens, so it swaps two
+hydrogens that were in order and keeps those that were not. With the
+right three, the file agrees with `ch5jg2001.f`, and the saddle point
+that its own header lists is a stationary point.
+
+`ch4o98.f` and `ch4o95-2001.f` test the handedness of the hydrogens of
+methane in `opbend`. The deposit swaps two hydrogens there by a fixed
+rule, which is right for only half of the 24 orders of the hydrogens.
+The test is the one that the authors added to `ch4o98-2001.f` on
+6/4/99.
+
+`ch4f-so.f` and `ch4f-noso.f` have the same fixed rule in `opbend`, and
+get the same test. The deposit already declares its variables there.
+
 The checked-in hashes below record these local corrections.
 
 | Repository path | SHA-256 |
@@ -216,17 +235,17 @@ The checked-in hashes below record these local corrections.
 | `upstream/potlib2023/src/CH4Cl/ch4cl.f` | `40fbab398b5daa000172acda8a4052c85f120901c33114b0bfcadd8c2552dd8c` |
 | `upstream/potlib2023/src/CH4Cl/ch4cl2001.f` | `2e3c1f57c4a6431a7c7e91548945c9d495821ca55c30ce56bb033bcf74406b71` |
 | `upstream/potlib2023/src/CH4Cl/ch4cl2005.f` | `ae047f1d96e86c648d7d423e19e0324d84338c963f540996a04250cbf7c94c64` |
-| `upstream/potlib2023/src/CH4F/ch4f-noso.f` | `a617d12bb120f4259cc321dbf107344c9c3d4e5a4245c2b8d90c43d35792e5cc` |
+| `upstream/potlib2023/src/CH4F/ch4f-noso.f` | `84000a8e00d5c0a1242c986970de66771a4c2d4237ff51f7450241c9eca77c4f` |
 | `upstream/potlib2023/src/CH4F/ch4f-noso.tar` | `e81a183efc81a243b0f0f4cf3ece6214ab93acbac88f979eda9458badf36a8ab` |
-| `upstream/potlib2023/src/CH4F/ch4f-so.f` | `971c2c46e5e2d616e552f91e294acdafd117e7b9900e5da784e0d925033d98a7` |
+| `upstream/potlib2023/src/CH4F/ch4f-so.f` | `93c55e75e16748190864d045ec44e9b36978b917760e7dc84aa2327eddba8a75` |
 | `upstream/potlib2023/src/CH4F/ch4f-so.tar` | `b62bf0bbc42a780dd22b0d3f81036e222ec51c1b7c85f51eaf3a87321fd19c47` |
 | `upstream/potlib2023/src/CH4F/ch4f2006.f` | `a24171361b89fe9de332ab8762a9a579ad9c16242542c5249ee5df3715e9bbb4` |
 | `upstream/potlib2023/src/CH4O/ch4o-2014.f` | `91d5872243ffd842d9c4302005b5882ab7f456999df26cc87cd3f5071f57c4d4` |
 | `upstream/potlib2023/src/CH4O/ch4o00.f` | `3312b008285f4e43ec38d0ccd410698063a64f013410fd245f71e235c3a79bf2` |
 | `upstream/potlib2023/src/CH4O/ch4o01-2001.f` | `618101aa367956e0031f27454eed3e7a439f64e22aacff8e6e4e8b733816370f` |
-| `upstream/potlib2023/src/CH4O/ch4o95-2001.f` | `132a3f56f02e18978b9c5bbd2a367286e601e67d65923914accb9d30c83802d0` |
+| `upstream/potlib2023/src/CH4O/ch4o95-2001.f` | `3db79ae3b8e42b71b75f822231cdc9c173791ccd28d3dc2ff14db9192d64a445` |
 | `upstream/potlib2023/src/CH4O/ch4o98-2001.f` | `cb12b626ea7240110bf5529fc35d1fe6beaa7afada7e0ed2ed0a0162a1984159` |
-| `upstream/potlib2023/src/CH4O/ch4o98.f` | `80ca867ddf59958ed1061de0250f335945e427258430f36766434076a8dcf25e` |
+| `upstream/potlib2023/src/CH4O/ch4o98.f` | `7b8111f36f0ea32b0ad0024714345fef4bbfecb65a5c53ca95fe5f71fbb1628b` |
 | `upstream/potlib2023/src/CH4OCl/CH4OCl.zip` | `89c093e64f5684a711962483c0bdd97b65bd4ea29fb185486990597404df3d18` |
 | `upstream/potlib2023/src/CH4OF/CH4OF.zip` | `71e27b5275967d8bce29025b92c34115ec3a780864296b22a71166666357d96c` |
 | `upstream/potlib2023/src/CH4OH/ch4oh.f` | `7c49f7ce29e0c35b24f2849cd80c8158e5e40a1a71df996906b736d16b268284` |
@@ -239,7 +258,7 @@ The checked-in hashes below record these local corrections.
 | `upstream/potlib2023/src/CH5/ch5jg2.f` | `518721f109906b7328e98ac58fced8906d5fda4ab69a3cbb81b470445eb06c38` |
 | `upstream/potlib2023/src/CH5/ch5jg2001.f` | `7f881639640e01dd6d8d05752cca32ae2c38cf7394c3f111e4d00f5f80f04bc2` |
 | `upstream/potlib2023/src/CH5/ch5jg2001X.f` | `c24db2f4f90715bdb1294968a89acf9c2fb1791564a3f291c3430700bff4e5df` |
-| `upstream/potlib2023/src/CH5/ch5jg2008.f` | `28dcf3989050556a2c4f6d2981a9fd77a89b8d697dee2d144a3f19d1540f80df` |
+| `upstream/potlib2023/src/CH5/ch5jg2008.f` | `8abc8ca1225b1365c6199b27e89c7a1674ae2f0b33fde7e5e5b16befba1cf06f` |
 | `upstream/potlib2023/src/CH5/ch5jg2008X.f` | `c5abffe93ae8f99d8c7fa92c4d4a13815aa8edd8f5ca6d4e1e1fb979a6cf9796` |
 | `upstream/potlib2023/src/CH5/ch5jg2X.f` | `a3cbb1cdf2dc5a4bc05151fe9f2eac070269cb213f94b7b69658e1f5f73d5c39` |
 | `upstream/potlib2023/src/CH5/ch5jgX.f` | `a4d51c997afaffc2b81188c0b925371eabda79390b1dd009f2c0a42b75a1c9b3` |
