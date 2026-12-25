@@ -412,11 +412,28 @@ All 387 deposited surface source roots are wrapped. The remaining 16 Fortran fil
   files give only the elements of that matrix. The two lowest states of the KBNN
   surfaces meet at equilateral shapes with a side below 0.676 bohr. The energy
   has no gradient there, and potlibc returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- `lifhd`, `lifhj`, `lifhjs`, `nafh1v`, `nafh1v2001`, `nafh2d`, `nafh2v`,
+  `nah25f`, `nah25f2001`, `nah25g`, `nah25g2001`, `nah26-der`, `nah2-7l`,
+  `nah2-7l2001`, `nah2-7ld`, `nah2-7s`, `nah2-7s2001`, `nah2-7sd`, `mch-sb`,
+  `mch-sl`, `mch-tl`, `mch-wb`, `mch-wl`, `mxh-sbd`, `mxh-sld`, `mxh-wld`,
+  `yrh-der`: potlibc returns the ground state, the lowest eigenvalue of the 2x2
+  diabatic matrix. The deposited files give its elements U11, U12 and U22, and
+  U11 describes the reactants only. The files of `lifhd`, `nah26-der` and the
+  `nah2-7` surfaces also offer the ground state, and it is the same. The two
+  states of the NaH2 and `mch` surfaces meet at some shapes. The energy has no
+  gradient there, and potlibc returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- `brh2secd`, `brh2so`, `brh2so2001`: potlibc returns the ground state with
+  spin-orbit coupling, the lowest eigenvalue of a 2x2 matrix. It is zero with Br
+  far from H2, as the sources state. `brh2sec` has the surface without spin-orbit
+  coupling.
 - `oh2dim`: the energy is zero with O far from H2, as the source states and as
   in `oh2dim2001`. Compiled unchanged, the deposited file gives energies that
   are lower by the H2 well depth, 109.489 kcal/mol, except where both bonds are
   longer than 2.2 Angstrom. The date stamp of line 435 starts in column 72 and
   turns `VSP` into the unset variable `VSP1`. The forces are the same.
+- `pes-h3cl`: with H-Cl-H-H on a line and the centers of the H-H and H-Cl
+  molecules close to each other, the long-range term of the deposited code makes
+  the energy change in steps of up to 0.035 hartree.
 
 # Non-surface files
 

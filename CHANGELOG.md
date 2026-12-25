@@ -29,6 +29,11 @@ All notable changes to potlibc are documented here. The format follows
   so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
   `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
   `c2h7`, `c2h7pot5` and `soc-fh2o-nn`. The values are those of the deposit.
+- The catalog and the accuracy guide also list `fh2n5b`, `fh2n5b2001`,
+  `o3-14-3ap-2022`, `o3-14-3ap-2023` and `o3-6-5ap-2023`. Trading equal atoms
+  changes their energies by up to 1.8, 1.8, 2.9, 4.5 and 4.9 kcal/mol for shapes
+  less than 60 kcal/mol above the lowest energy. The values are those of the
+  deposit.
 - A test compares every surface with energies of the original Fortran, compiled
   outside potlibc.
 - The catalog notes of `ch4f-so`, `ch4f-noso`, `ch4o98` and `ch4o95-2001` say that
@@ -295,6 +300,49 @@ All notable changes to potlibc are documented here. The format follows
   the square of a distance that is zero at such a shape had lost its curvature.
   `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
   molecule.
+- The 30 surfaces whose files give a 2x2 diabatic matrix return their ground
+  state, the lowest eigenvalue of that matrix. They had returned its first
+  element U11, which describes the reactants. These are the LiFH, NaFH, NaH2,
+  `mch-*` and `mxh-*` surfaces, `yrh-der`, `brh2so`, `brh2so2001` and `brh2secd`.
+  Energies change most at the products: by up to 0.23 hartree for LiFH, 0.21 for
+  NaFH and the models, and 0.09 for NaH2. The reaction energy of
+  Li + HF -> LiF + H is now 0.006 hartree instead of 0.235 for `lifhj`. The BrH2
+  surfaces are now zero at Br + H2, as their sources state, and were 0.0056
+  hartree there. Forces and Hessian-vector products follow. Where the two states
+  meet, as in NaH2 with both hydrogens at the same distance from Na, the call
+  returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- A Hessian-vector product is no longer NaN when a source takes the square root
+  of a value below 1e-200, as the coupling of the `nah2-7` surfaces does.
+- `nich4` has no energy steps where methane enters or leaves the range of the
+  nickel. The energy of free CH4 rose by 9.9 kcal/mol with carbon 18.7 bohr
+  above the surface and fell again at 16.7 bohr. The deposited code has these
+  steps: it puts an atom with zero electron density 200 bohr from the surface,
+  and one with a tiny density 20 bohr. potlibc uses 20 bohr for both.
+- `soc-fh2o-nn` returns `POTLIBC_ERROR_DISCONTINUOUS` where its spin-orbit term
+  has no torsion, as with a straight H-O-H. It returned success, though a small
+  bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
+  Where F is equally far from both hydrogens it keeps the deposited energy, but
+  refuses a force that differs between the two sides.
+- 40 surfaces of methane, ammonia, silane and germane reactions return
+  `POTLIBC_ERROR_DISCONTINUOUS` where three hydrogens are exactly in line and
+  the central atom is beside that line. Their out-of-plane bend uses the plane of
+  the three hydrogens, which does not exist there, and the energy has another
+  limit from each side. Before, rounding decided the energy, and forces of more
+  than 1e15 hartree/bohr came back as a success. With the central atom on the same
+  line the energy has a limit, and it is returned. `ch52008`, `nich4`, `ch5j1`
+  and `ch5j2` are among these surfaces.
+- `c2h7` and `c2h7pot5` return the same error where a hydrogen is exactly in line
+  with both carbons, because the torsion about the C-C bond has no value there.
+  They also do with two hydrogens of the reacting methyl group (atoms 6 to 8)
+  exactly in line with a point on the C-C bond, which takes the place of the
+  third hydrogen in the out-of-plane bend.
+- `c2h6f-rev2019` says where its energy or force jumps. Its C-H-F bend uses only
+  the carbon and the hydrogen nearest to fluorine. With fluorine equally far from
+  both carbons, or from two hydrogens with different bends, the call returns
+  `POTLIBC_ERROR_DISCONTINUOUS`. With fluorine equally far from two hydrogens with
+  the same bend, a call for a force returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+  Before, the order of the atoms picked one side, and the call succeeded. All
+  other shapes keep their values.
 - Hessian-vector products of surfaces with more than three atoms are right where
   three atoms lie on a line or four in a plane. About 35 surfaces, most of them
   for CH4 or NH3 with a fourth atom, had divided by the sine of the angle there and

@@ -98,17 +98,52 @@ module dual2_mod
   interface straight_bend
     module procedure straight_bend_ddrr
   end interface
+  interface between_branches
+    module procedure between_branches_ddr
+  end interface
   interface tilt_at_kink
     module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
+  end interface
+  interface plane_at_line
+    module procedure plane_at_line_d
+  end interface
+  interface no_torsion
+    module procedure no_torsion_d
   end interface
   interface
     pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
+    pure integer(c_int) function potlibc_branch_kind(gap, width) bind(c)
+      import c_double, c_int
+      real(c_double), value :: gap, width
+    end function
     pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
+    end function
+    integer(c_int) function potlibc_plane_kind(a, b, bond, strength, slope) &
+      bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: a(3), b(3), bond(3)
+      real(c_double), value :: strength, slope
+    end function
+    integer(c_int) function potlibc_torsion_kind(first, axis, last, strength) &
+      bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: first(3), axis(3), last(3)
+      real(c_double), value :: strength
+    end function
+    subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
+    end subroutine
+    pure integer(c_int) function potlibc_equally_near(first, second) bind(c)
+      import c_double, c_int
+      real(c_double), value :: first, second
+    end function
+    pure integer(c_int) function potlibc_choice_kind(step, slope) bind(c)
+      import c_double, c_int
+      real(c_double), value :: step, slope
     end function
   end interface
   interface asin
@@ -594,6 +629,9 @@ contains
     z = unary_d(x, value, 0.5_c_double/value, -0.25_c_double/value**3)
     z%a = x%a/(2.0_c_double*value)
     z%b = x%b/(2.0_c_double*value)
+    ! The cube of a very small root is zero.
+    if (value < smallest_power_base) &
+      z%ab = (0.5_c_double*x%ab-z%a*z%b)/value
   end function
 
   elemental function exp_d(x) result(z)
@@ -776,6 +814,26 @@ contains
     end if
   end function
 
+  ! The value where a surface changes from one branch to another. It has the
+  ! derivatives of both, if they agree within the width.
+  elemental function between_branches_ddr(chosen, other, width) result(z)
+    type(dual2), intent(in) :: chosen, other
+    real(c_double), intent(in) :: width
+    type(dual2) :: z
+    integer(c_int) :: kind
+    z = chosen
+    kind = potlibc_branch_kind(max(abs(chosen%re-other%re), &
+      abs(chosen%a-other%a), abs(chosen%b-other%b), &
+      abs(chosen%ab-other%ab)), width)
+    if (kind == 0_c_int) return
+    z = constant_d(chosen%re)
+    if (kind == 2_c_int) then
+      z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      z%b = z%a
+      z%ab = z%a
+    end if
+  end function
+
   ! The angle whose cosine is -abs(cosine). It also turns at 90 degrees.
   elemental function tilt_at_kink_ddd(cosine, rest, f) result(z)
     type(dual2), intent(in) :: cosine, rest, f
@@ -833,6 +891,49 @@ contains
     end if
   end function
 
+  ! The normal (cx, cy, cz) of three atoms and its length, from the vectors a and
+  ! b between them. f and h are the strengths of the terms that use it, and slope
+  ! is a derivative of theirs. With the atoms in line there is no normal, see
+  ! src/kink.c. Where the energy jumps, the call ends, or sets jump to 1.
+  subroutine plane_at_line_d(cx, cy, cz, norm, a1, a2, a3, b1, b2, b3, &
+    bond1, bond2, bond3, f, h, slope, jump)
+    type(dual2), intent(inout) :: cx, cy, cz, norm
+    type(dual2), intent(in) :: a1, a2, a3, b1, b2, b3, bond1, bond2, bond3
+    type(dual2), intent(in) :: f, h
+    type(dual2), intent(in), optional :: slope
+    integer, intent(out), optional :: jump
+    real(c_double) :: change
+    integer(c_int) :: kind
+    change = max(abs(f%a), abs(f%b), abs(f%ab), abs(h%a), abs(h%b), abs(h%ab))
+    if (present(slope)) change = max(change, abs(slope%re))
+    if (present(jump)) jump = 0
+    kind = potlibc_plane_kind([a1%re, a2%re, a3%re], [b1%re, b2%re, b3%re], &
+      [bond1%re, bond2%re, bond3%re], max(abs(f%re), abs(h%re)), change)
+    if (kind == 0_c_int) return
+    if (kind == 3_c_int) then
+      if (.not. present(jump)) call potlibc_discontinuous()
+      jump = 1
+    end if
+    cx = constant_d(0.0_c_double)
+    cy = cx
+    cz = cx
+    norm = constant_d(1.0_c_double)
+    if (kind == 2_c_int) then
+      cx%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+      cx%b = cx%a
+      cx%ab = cx%a
+    end if
+  end subroutine
+
+  ! True if the torsion has no value and its term no strength.
+  logical function no_torsion_d(first, axis, last, strength)
+    type(dual2), intent(in) :: first(3), axis(3), last(3), strength
+    integer(c_int) :: kind
+    kind = potlibc_torsion_kind(first%re, axis%re, last%re, strength%re)
+    if (kind == 3_c_int) call potlibc_discontinuous()
+    no_torsion_d = kind /= 0_c_int
+  end function
+
   ! (pi - angle)**2, which is smooth at 180 degrees and has a kink at 0. The
   ! series holds close to 180 degrees, where the angle itself has no
   ! derivative.
@@ -872,6 +973,34 @@ contains
         z%ab = z%a
       end if
     end if
+  end function
+
+  ! Whether two distances are the same up to rounding.
+  elemental logical function equally_near(first, second)
+    type(dual2), intent(in) :: first, second
+    equally_near = potlibc_equally_near(first%re, second%re) /= 0_c_int
+  end function
+
+  ! A source uses only the nearest of several atoms, and `term` and `other` are
+  ! its terms for two that are equally near. `unit` is the size of their energy
+  ! unit in hartree. The energy jumps if the terms differ.
+  elemental logical function jumps_at_tie(term, other, unit)
+    type(dual2), intent(in) :: term, other
+    real(c_double), intent(in) :: unit
+    jumps_at_tie = potlibc_choice_kind( &
+        (term%re-other%re)*unit, 0.0_c_double) == 3_c_int
+  end function
+
+  ! The term where the energy does not jump. It has a kink unless it is flat.
+  elemental function term_at_tie(term, slope, unit) result(z)
+    type(dual2), intent(in) :: term, slope
+    real(c_double), intent(in) :: unit
+    type(dual2) :: z
+    z = term
+    if (potlibc_choice_kind(0.0_c_double, slope%re*unit) /= 2_c_int) return
+    z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
+    z%b = z%a
+    z%ab = z%a
   end function
 
   elemental function asin_d(x) result(z)

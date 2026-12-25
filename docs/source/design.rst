@@ -96,7 +96,10 @@ snapshot, so an interrupted evaluation leaves nothing behind.
 
 The same path reports a geometry at which a deposited energy jumps. The
 generator adds a call to ``potlibc_discontinuous`` there, and the public
-function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`.
+function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. For a plane of three
+atoms in line and for a torsion without a value, the generator adds
+``plane_at_line`` and ``no_torsion``, and ``src/kink.c`` decides whether the
+energy jumps.
 
 Shared libraries and COMMON blocks
 ----------------------------------

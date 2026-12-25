@@ -29,6 +29,14 @@ static const double direction[15] = {
     0.3, -0.1, 0.2, 0.1, 0.4, -0.3, -0.2, 0.1, 0.5, 0.2, -0.4, 0.1, 0.3, 0.2, -0.1,
 };
 
+/* CH4 with carbon at z = 0; one hydrogen points up. */
+static const double methane[15] = {
+    25.89063, 25.82544, 2.06512,
+    24.21066, 26.80046, -0.69384,
+    27.58478, 26.79587, -0.68426,
+    25.89579, 23.8749, -0.68809,
+    25.89579, 25.82436, 0.0,
+};
 /* Energies of the deposited methane.f, compiled with -finit-local-zero. */
 static const double level_below = 1.714651954752;
 static const double level_above = 1.714577687595;
@@ -49,6 +57,26 @@ static void shift(const double *from, double z, double *to)
 {
     memcpy(to, from, 15 * sizeof(*to));
     for (int atom = 0; atom < 5; ++atom) to[3 * atom + 2] += z;
+}
+
+/* Move methane from 21 to 15 bohr above the nickel, with one bond stretched.
+ * Its atoms come into the range of the nickel between 20 and 16 bohr. */
+static void check_approach(potlibc_handle *handle, double stretch)
+{
+    double x[15], energy, last = 0.0;
+
+    for (int step = 0; step <= 12; ++step) {
+        shift(methane, 21.0 - 0.5 * step, x);
+        for (int axis = 0; axis < 3; ++axis)
+            x[3 + axis] += (stretch - 1.0) *
+                           (methane[3 + axis] - methane[12 + axis]);
+        check(potlibc_evaluate(handle, 1, x, &energy, NULL) == POTLIBC_SUCCESS,
+              "energy above the metal");
+        /* 0.01 kcal/mol */
+        check(step == 0 || fabs(energy - last) < 1.6e-5,
+              "the energy has a step far above the metal");
+        last = energy;
+    }
 }
 
 int main(void)
@@ -100,8 +128,11 @@ int main(void)
     }
     check(potlibc_evaluate(handle, 1, x, &energy, force) == POTLIBC_SUCCESS &&
               fabs(energy) < 5.0e-5, "compact CH4 away from the metal");
+
+    check_approach(handle, 1.0);
+    check_approach(handle, 1.5);
     potlibc_destroy(handle);
 
-    puts("nich4: the jump at z = 0 and the energy in the metal");
+    puts("nich4: the jump at z = 0, and the energy in the metal and far above it");
     return 0;
 }
