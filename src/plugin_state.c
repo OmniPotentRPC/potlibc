@@ -16,7 +16,7 @@ struct state_region {
     size_t size;
 };
 
-typedef void (*stop_handler_fn)(void *);
+typedef void (*stop_handler_fn)(void *, bool discontinuous);
 
 /*
  * The host sets the handler before it initializes the plugin, so the state
@@ -140,12 +140,27 @@ void potlibc_state_on_stop(stop_handler_fn handler, void *data)
     stop_data = data;
 }
 
-static _Noreturn void stop_surface(void)
+static _Noreturn void leave_surface(bool discontinuous)
 {
     if (stop_handler != NULL) {
-        stop_handler(stop_data);
+        stop_handler(stop_data, discontinuous);
     }
     abort();
+}
+
+static _Noreturn void stop_surface(void)
+{
+    leave_surface(false);
+}
+
+/*
+ * The generator adds CALL POTLIBC_DISCONTINUOUS() to a deposited source where
+ * its energy has two different limits.
+ */
+_Noreturn void potlibc_discontinuous_(void);
+_Noreturn void potlibc_discontinuous_(void)
+{
+    leave_surface(true);
 }
 
 /*

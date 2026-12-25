@@ -31,6 +31,10 @@ All notable changes to potlibc are documented here. The format follows
   covers every surface, both at creation and in each evaluation.
 - `POTLIBC_ERROR_NO_CURVATURE` is appended to the status enum. A Hessian-vector
   product returns it where a three-atom surface has a kink on a line.
+- `POTLIBC_ERROR_DISCONTINUOUS` is appended to the status enum. It says that the
+  energy of the surface jumps at the geometry, so that no value is right.
+  `nich4` returns it with carbon at z = 0, where it had returned
+  `POTLIBC_ERROR_NONFINITE_RESULT`.
 
 ### Fixed
 
@@ -216,6 +220,9 @@ All notable changes to potlibc are documented here. The format follows
   and `nah26-der`. 26 surfaces have no curvature when the first atom is exactly
   halfway between the others, and had returned a number there. They now return
   `POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are unchanged.
+- `nich4` returns the energy of the deposited code when a hydrogen is close to
+  the nickel atoms. The source leaves arrays unset there, so the energy depended
+  on earlier memory contents and could be wrong by thousands of hartree.
 
 ## [0.2.2] - 2026-11-22
 

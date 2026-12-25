@@ -81,6 +81,10 @@ back to the public function that called the surface, which returns
 :c:enumerator:`POTLIBC_ERROR_SURFACE_STOPPED`. The next call restores the
 snapshot, so an interrupted evaluation leaves nothing behind.
 
+The same path reports a geometry at which a deposited energy jumps. The
+generator adds a call to ``potlibc_discontinuous`` there, and the public
+function returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`.
+
 Shared libraries and COMMON blocks
 ----------------------------------
 

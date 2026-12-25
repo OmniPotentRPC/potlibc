@@ -90,7 +90,9 @@ explicitly.
 A `STOP` in a deposited source would end the process. Each plugin defines the
 gfortran runtime functions that `STOP` and `CALL EXIT` compile to, and they
 jump back to the public function that called the surface, which returns
-`POTLIBC_ERROR_SURFACE_STOPPED`.
+`POTLIBC_ERROR_SURFACE_STOPPED`. The generator adds a call that takes the same
+path where a deposited energy jumps, which returns
+`POTLIBC_ERROR_DISCONTINUOUS`.
 
 Evaluation takes no global lock, and the design does not consume glibc ELF
 namespaces. Creation takes one, because deposited sources read parameters

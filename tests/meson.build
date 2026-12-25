@@ -111,6 +111,15 @@ stop_test = executable(
 )
 test('STOP in a deposited source', stop_test, env: test_env)
 
+nickel_methane_test = executable(
+  'test-nickel-methane',
+  'test_nickel_methane.c',
+  include_directories: potlibc_inc,
+  link_with: potlibc,
+  dependencies: libm,
+)
+test('methane on nickel', nickel_methane_test, env: test_env)
+
 unset_memory_test = executable(
   'test-unset-memory',
   'test_unset_memory.c',

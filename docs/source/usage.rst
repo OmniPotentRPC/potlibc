@@ -154,6 +154,11 @@ returns
 :c:enumerator:`POTLIBC_ERROR_NO_CURVATURE`. Energies and forces are still
 available. See :doc:`accuracy`.
 
+The energy of ``nich4`` jumps when carbon crosses z = 0. With carbon at z = 0
+no energy is right, and the call returns
+:c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
+molecule along z gives the energy on that side. The handle stays usable.
+
 Ownership and concurrency
 -------------------------
 

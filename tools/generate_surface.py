@@ -1147,6 +1147,40 @@ def _drop_inverse_cosines(text: str, surface_id: str) -> str:
     return text
 
 
+def _repair_nickel_methane(text: str) -> str:
+    """Report the jump of ``nich4`` and set the densities that it never sets.
+
+    ``SURF2`` averages over the ways to pick partners A and B from the four
+    hydrogens and a surface point, and ``OOPB`` bends the other three points
+    against carbon. The surface point lies at z = 0 below or above carbon, so
+    its angle changes from t to pi - t when carbon crosses z = 0. At z = 0 the
+    angle does not exist and the energy jumps.
+
+    ``SUREAM`` leaves ``F2`` and ``F3`` unset for a hydrogen in a density of
+    0.5 or more. ``niheam7``, by the same authors, starts them at zero.
+    """
+    for pattern, replacement in (
+        (
+            r"^( +)HRHOD\(J\) = 0\.0 *\n(?=33 )",
+            r"\g<0>\1F2(J) = 0.0\n\1F2P(J) = 0.0\n\1F3(J) = 0.0\n\1F3P(J) = 0.0\n",
+        ),
+        (
+            r"^ +V = V - VE\(KD\)\*F\(KD\) *\n +ENDIF *\n(?=310 )",
+            r"\g<0>"
+            "C      The surface point is A or B in combinations 4, 8, 12 and 16\n"
+            "C      to 20. OOPB uses it in all others. IFLAG9 is 1 when SURF\n"
+            "C      leaves out the energy of SURF2.\n"
+            "       IF (INCL(KD) .EQ. 1 .AND. KD .LT. 16 .AND.\n"
+            "     +   MOD(KD,4) .NE. 0 .AND. IFLAG9 .NE. 1 .AND.\n"
+            "     +   COORD(15) .EQ. 0.0D0) CALL POTLIBC_DISCONTINUOUS()\n",
+        ),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.I | re.M)
+        if found != 1:
+            raise ValueError(f"nich4 has {found} matches for {pattern!r}")
+    return text
+
+
 def _drop_unused_ethane_angles(text: str) -> str:
     """Drop angles that a C2H6X surface computes outside its arrays.
 
@@ -1198,6 +1232,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:
         original = _drop_inverse_cosines(original, plan.record["id"])
+    if plan.record["id"] == "nich4":
+        original = _repair_nickel_methane(original)
     if plan.record["id"].startswith("c2h6"):
         original = _drop_unused_ethane_angles(original)
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
@@ -1561,7 +1597,7 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     identifiers = source_ids | utility_ids
     external_names = {
         "to", "dsyev", "dgemm", "dgemv", "dgesv", "dgetrf", "dgetri",
-        "exit", "stop",
+        "exit", "stop", "potlibc_discontinuous",
     }
     identifiers = {
         identifier for identifier in identifiers
