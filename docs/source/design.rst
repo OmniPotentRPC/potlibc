@@ -45,7 +45,9 @@ these whether the energy has a kink. If it does, the derivative lanes become NaN
 so every result that depends on them is refused and the energy is not. The host
 passes each plugin the address of a flag through ``potlibc_kink_energy_only``.
 The flag is set while a caller asks only for the energy, and the lanes are then
-zero.
+zero. ``tilt_at_kink`` does the same for an angle that turns at 90 degrees, where
+a bond lies in a plane. Without a kink there it keeps the lanes, because the
+square of the angle still has a curvature.
 
 Third-order jets on CBE
 -----------------------

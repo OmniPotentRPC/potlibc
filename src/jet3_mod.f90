@@ -93,6 +93,12 @@ module jet3_mod
   interface plane_at_line
     module procedure plane_at_line_j
   end interface
+  interface tilt_at_kink
+    module procedure tilt_at_kink_jjj
+  end interface
+  interface slope_at_fold
+    module procedure slope_at_fold_jjjj
+  end interface
   interface
     pure integer(c_int) function potlibc_kink_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
@@ -106,6 +112,10 @@ module jet3_mod
     end function
     subroutine potlibc_discontinuous() bind(c, name="potlibc_discontinuous_")
     end subroutine
+    pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
+      import c_double, c_int
+      real(c_double), value :: cosine, rest, factor
+    end function
   end interface
   interface atan
     module procedure jet3_atan
@@ -584,6 +594,37 @@ contains
       c%d1 = ieee_value(0d0, ieee_quiet_nan)
       c%d2 = c%d1
       c%d3 = c%d1
+    end if
+  end function
+
+  impure elemental function tilt_at_kink_jjj(cosine, rest, f) result(c)
+    type(jet3), intent(in) :: cosine, rest, f
+    type(jet3) :: c
+    integer(c_int) :: kind
+    kind = potlibc_fold_kind(cosine%re, rest%re, f%re)
+    if (kind == 0_c_int) then
+      ! ABS makes a zero of a NaN, which three atoms in line leave here.
+      if (cosine%re > 0d0) then
+        c = angle_or_kink(-cosine, rest%re, f%re)
+      else
+        c = angle_or_kink(cosine, rest%re, f%re)
+      end if
+      return
+    end if
+    c = jet3_acos(cosine)
+    if (kind == 2_c_int) then
+      c%d1 = ieee_value(0d0, ieee_quiet_nan)
+      c%d2 = c%d1
+      c%d3 = c%d1
+    end if
+  end function
+
+  elemental function slope_at_fold_jjjj(slope, cosine, rest, f) result(c)
+    type(jet3), intent(in) :: slope, cosine, rest, f
+    type(jet3) :: c
+    c = slope_or_kink(slope, cosine%re, rest%re, f%re)
+    if (potlibc_fold_kind(cosine%re, rest%re, f%re) == 2_c_int) then
+      c = jet3(ieee_value(0d0, ieee_quiet_nan), 0d0, 0d0, 0d0)
     end if
   end function
 

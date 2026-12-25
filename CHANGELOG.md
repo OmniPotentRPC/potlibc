@@ -378,6 +378,13 @@ All notable changes to potlibc are documented here. The format follows
   this changes the energy by up to 4 kcal/mol for shapes less than 20 kcal/mol
   above CH4 + H, and by up to 14 for shapes less than 100 above. The force on
   carbon still jumps there, and is refused exactly in the plane.
+- 35 surfaces of methane, ammonia, silane and germane reactions refuse the forces
+  and Hessian-vector products where the central atom lies exactly in the plane of
+  three hydrogens and the force jumps, as in a flat CH3 near another molecule.
+  The call returns `POTLIBC_ERROR_NONFINITE_RESULT`. Before, 30 of them returned
+  the force of one side, although the two sides differ by up to 0.2 hartree/bohr.
+  The energy is still returned. A free flat CH3 whose bonds do not have their
+  rest length can be refused too. The accuracy page lists the surfaces.
 
 ## [0.2.2] - 2026-11-22
 

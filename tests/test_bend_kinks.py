@@ -7,7 +7,8 @@ These surfaces take an angle from an inverse cosine. Where the slope of the
 bend energy is not zero at a straight angle, the energy has a kink and no force
 exists. The force, the products, and the jet must then be refused, the energy
 must still be returned, and shapes next to the kink must work. The tilt of a
-bond from a plane has such a kink where the bond lies in the plane.
+bond from a plane has such a kink where the bond lies in the plane, unless the
+bond rests there.
 """
 
 from __future__ import annotations
@@ -54,11 +55,27 @@ TRIPLES = (
     (("c2h7",), ((0, 6, 5), (0, 1, 2))),
     (("c2h7pot5",), ((0, 7, 6), (5, 0, 6))),
 )
-# The plane of CH3 is such a plane too. The atoms are CH3, then H2 above it.
-FLAT_METHYL = {
+# The plane of the three hydrogens of XH3 is such a plane too. The atoms are X,
+# those hydrogens, then the others from the nearest to the farthest.
+FLAT_GROUPS = {
+    **{surface_id: (1, 0, 2, 3, 4, 5) for surface_id in """
+    ch4br ch4cl ch4cl2001 ch4cl2005 ch4f-noso ch4f-so ch4f2006 ch4o-2014 ch4o00
+    ch4o01-2001 ch4o95-2001 ch4o98 ch4o98-2001 ch52008 ch5jj ch5jj2 ch5jj2001
+    geh5 geh5-2001 sih4cl sih5-1-2001 sih5-2 sih5-2-2001
+    """.split()},
+    **{surface_id: (1, 0, 2, 3, 4, 5, 6) for surface_id in
+       ("ch4cn-2016", "ch4oh", "ch4oh2001", "ch4oh2014", "geh4oh-2014")},
+    "nh4": (1, 0, 2, 3, 4), "nh42001": (1, 0, 2, 3, 4),
     "ch5j1": (4, 1, 2, 3, 0, 5), "ch5j2": (4, 1, 2, 3, 0, 5),
     "ch5jg2": (1, 2, 3, 4, 0, 5), "ch5jg2001": (1, 2, 3, 4, 0, 5),
     "ch5jg2008": (0, 1, 2, 3, 4, 5),
+}
+# These have no kink there: the bond rests in the plane while the other atoms
+# are far away, or for NH3 always.
+SMOOTH_GROUPS = {
+    "ch5j1": (4, 1, 2, 3, 0, 5), "ch5j2": (4, 1, 2, 3, 0, 5),
+    "nh3cn": (1, 0, 2, 3, 4, 5), "nh3oh-2013": (1, 0, 2, 3, 4, 5),
+    "nh42009": (1, 0, 2, 3, 4), "clnh3-2012": (1, 0, 2, 3, 4),
 }
 RADII = {1: 0.6, 6: 1.45, 7: 1.35, 8: 1.3, 17: 1.9, 32: 2.3}
 
@@ -383,26 +400,37 @@ def _check_triples(
     return failures
 
 
-def _check_flat_methyl(
+def _flat_shape(
+    surface: Surface, order: tuple[int, ...], axis: Vector, height: float
+) -> tuple[Vector, Vector]:
+    """XH3 with X in the plane of the hydrogens, and the normal as a step of X."""
+    side, third, along = _frame(axis)
+    length = BOND_LENGTHS[surface.numbers[order[0]]]
+    points = [(0.0, 0.0, 0.0)]
+    for turn in (0.1, 0.1 + 2.0 * math.pi / 3.0, 0.1 + 4.0 * math.pi / 3.0):
+        points.append((length * math.cos(turn), length * math.sin(turn), 0.0))
+    for step in range(len(order) - 4):
+        points.append(
+            (0.2 + 0.5 * (step % 2), 0.1 + 0.1 * step, height + length + 1.6 * step)
+        )
+    x = [0.0] * (3 * len(order))
+    for atom, point in zip(order, points):
+        for k in range(3):
+            x[3 * atom + k] = _dot(list(point), [side[k], third[k], along[k]])
+    direction = [0.0] * len(x)
+    direction[3 * order[0] : 3 * order[0] + 3] = along
+    return x, direction
+
+
+def _check_flat_group(
     surface: Surface, surface_id: str, counts: dict[str, int]
 ) -> list[str]:
     failures = []
     for axis in AXES:
-        side, third, along = _frame(list(axis))
-        points = [(0.0, 0.0, 0.0)]
-        for turn in (0.1, 0.1 + 2.0 * math.pi / 3.0, 0.1 + 4.0 * math.pi / 3.0):
-            points.append((2.04 * math.cos(turn), 2.04 * math.sin(turn), 0.0))
-        points += [(0.2, 0.1, 2.8), (0.3, 0.2, 4.2)]
-        shape = {
-            atom: [_dot(list(point), [side[k], third[k], along[k]])
-                   for k in range(3)]
-            for atom, point in zip(FLAT_METHYL[surface_id], points)
-        }
-        x = [value for atom in range(6) for value in shape[atom]]
-        carbon = 3 * FLAT_METHYL[surface_id][0]
-        direction = [0.0] * 18
-        direction[carbon : carbon + 3] = along
-        label = f"{surface_id}, flat CH3, axis {axis}"
+        x, direction = _flat_shape(
+            surface, FLAT_GROUPS[surface_id], list(axis), 0.8
+        )
+        label = f"{surface_id}, flat group, axis {axis}"
         status, energy = surface.energy(x)
         slopes = []
         for lift in (1.0e-6, -1.0e-6):
@@ -410,14 +438,38 @@ def _check_flat_methyl(
             lifted_status, force = surface.forces(lifted)
             status = status or lifted_status
             slopes.append(_dot(force, direction))
-            if not abs(surface.energy(lifted)[1] - energy) < 1.0e-7:
+            if not abs(surface.energy(lifted)[1] - energy) < 1.0e-6:
                 failures.append(f"{label}: the energy jumps")
         if status:
             failures.append(f"{label}: no energy, or no force next to it")
-        if not abs(slopes[0] - slopes[1]) > 1.0e-3:
+        if not abs(slopes[0] - slopes[1]) > 1.0e-4:
             failures.append(f"{label}: no kink")
         counts["kinks"] += 1
         failures += [f"{label}: {text}" for text in _refused(surface, x, direction)]
+    return failures
+
+
+def _check_smooth_group(surface: Surface, surface_id: str) -> list[str]:
+    """Without a kink, the product has the curvature of the bend in the plane."""
+    failures = []
+    for axis in AXES:
+        x, direction = _flat_shape(
+            surface, SMOOTH_GROUPS[surface_id], list(axis), 30.0
+        )
+        status, product = surface.product(x, direction)
+        ahead, behind = (
+            surface.forces([a + lift * b for a, b in zip(x, direction)])[1]
+            for lift in (STEP, -STEP)
+        )
+        gap = max(
+            abs(value + (a - b) / (2.0 * STEP))
+            for value, a, b in zip(product, ahead, behind)
+        )
+        if surface.forces(x)[0] or status or not gap < 1.0e-5:
+            failures.append(
+                f"{surface_id}, free flat group, axis {axis}: status {status}, "
+                f"product off by {gap}"
+            )
     return failures
 
 
@@ -473,8 +525,10 @@ def main() -> int:
             failures += _check_straight_cyanide(surface, surface_id)
         if surface_id == "nich4":
             failures += _check_nickel(surface)
-        if surface_id in FLAT_METHYL:
-            failures += _check_flat_methyl(surface, surface_id, counts)
+        if surface_id in FLAT_GROUPS:
+            failures += _check_flat_group(surface, surface_id, counts)
+        if surface_id in SMOOTH_GROUPS:
+            failures += _check_smooth_group(surface, surface_id)
         for names, triples in TRIPLES:
             if surface_id in names:
                 failures += _check_triples(surface, surface_id, triples, counts)

@@ -95,6 +95,9 @@ module dual2_mod
   interface slope_at_kink
     module procedure slope_at_kink_dddddd, slope_at_kink_ddddrr
   end interface
+  interface slope_at_fold
+    module procedure slope_at_fold_dddd
+  end interface
   interface straight_bend
     module procedure straight_bend_ddrr
   end interface
@@ -848,10 +851,17 @@ contains
     integer(c_int) :: kind
     kind = potlibc_fold_kind(cosine%re, rest%re, f)
     if (kind == 0_c_int) then
-      z = angle_or_kink(-abs(cosine), rest%re, f)
+      ! ABS makes a zero of a NaN, which three atoms in line leave here.
+      if (cosine%re > 0.0_c_double) then
+        z = angle_or_kink(-cosine, rest%re, f)
+      else
+        z = angle_or_kink(cosine, rest%re, f)
+      end if
       return
     end if
-    z = constant_d(acos(-abs(cosine%re)))
+    ! Without a kink the energy goes with the square of the cosine, which has a
+    ! curvature. ABS would drop it at zero.
+    z = acos_d(cosine)
     if (kind == 2_c_int) then
       z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
       z%b = z%a
@@ -874,6 +884,16 @@ contains
     real(c_double), intent(in) :: g, h
     type(dual2) :: z
     z = slope_or_kink(slope, cosine%re, rest%re, f%re*g*h)
+  end function
+
+  ! The same for tilt_at_kink.
+  elemental function slope_at_fold_dddd(slope, cosine, rest, f) result(z)
+    type(dual2), intent(in) :: slope, cosine, rest, f
+    type(dual2) :: z
+    z = slope_or_kink(slope, cosine%re, rest%re, f%re)
+    if (potlibc_fold_kind(cosine%re, rest%re, f%re) == 2_c_int) then
+      z = constant_d(ieee_value(0.0_c_double, ieee_quiet_nan))
+    end if
   end function
 
   elemental function slope_or_kink(slope, cosine, rest, factor) result(z)

@@ -1,7 +1,8 @@
 ! SPDX-FileCopyrightText: 2026 Rohit Goswami
 ! SPDX-License-Identifier: BSD-3-Clause
 program test_dual2
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_is_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_is_nan, &
+    ieee_quiet_nan, ieee_value
   use dual2_mod
   implicit none
 
@@ -81,8 +82,17 @@ program test_dual2
   z = tilt_at_kink(x, y, 1d0)
   if (abs(z%re - acos(0d0)) > 1d-13 .or. .not. ieee_is_nan(z%b)) &
     error stop "bond in a plane"
-  z = tilt_at_kink(x, y, 0d0)
-  if (z%a /= 0d0 .or. z%ab /= 0d0) error stop "plane without strength"
+  z = slope_at_fold(x, x, y, y)
+  if (.not. ieee_is_nan(z%re)) error stop "slope of a bond in a plane"
+  ! At rest in the plane there is no kink, and the square has a curvature.
+  y = dual2(acos(0d0), 0d0, 0d0, 0d0)
+  x%re = 0d0
+  z = tilt_at_kink(x, y, dual2(1d0, 0d0, 0d0, 0d0)) - y
+  z = z*z
+  call expect(z, 0d0, 0d0, 0d0, 2d0*x%a*x%b, "bond at rest in a plane")
+  z = tilt_at_kink(dual2(ieee_value(0d0, ieee_quiet_nan), 0d0, 0d0, 0d0), &
+                   y, y)
+  if (.not. ieee_is_nan(z%re)) error stop "plane of three points in line"
   x%re = 0.5d0
   y = acos(-x)
   z = tilt_at_kink(x, y, 1d0)

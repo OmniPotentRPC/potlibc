@@ -81,13 +81,15 @@ int potlibc_kink_kind(double cosine, double rest, double factor)
                          ((cosine > 0.0 ? 0.0 : acos(-1.0)) - rest));
 }
 
-/* The same for the angle whose cosine is -fabs(`cosine`), at 90 degrees. */
+/* The same for the angle whose cosine is -fabs(`cosine`), at 90 degrees. FLAT
+ * asks for the derivatives of one side there, which are those of both. */
 int potlibc_fold_kind(double cosine, double rest, double factor)
 {
     if (!(fabs(cosine) <= FOLD_WIDTH)) {
         return NO_KINK;
     }
-    return kind_of_slope(factor * (acos(0.0) - rest));
+    double slope = factor * (acos(0.0) - rest);
+    return fabs(slope) <= SAME_BRANCH ? FLAT : kind_of_slope(slope);
 }
 
 static double length(const double v[3])
