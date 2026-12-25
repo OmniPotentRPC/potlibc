@@ -294,6 +294,29 @@ All notable changes to potlibc are documented here. The format follows
   the square of a distance that is zero at such a shape had lost its curvature.
   `phsh-aprp` also lost the turn of the S-H bond in some orientations of the flat
   molecule.
+- The 30 surfaces whose files give a 2x2 diabatic matrix return their ground
+  state, the lowest eigenvalue of that matrix. They had returned its first
+  element U11, which describes the reactants. These are the LiFH, NaFH, NaH2,
+  `mch-*` and `mxh-*` surfaces, `yrh-der`, `brh2so`, `brh2so2001` and `brh2secd`.
+  Energies change most at the products: by up to 0.23 hartree for LiFH, 0.21 for
+  NaFH and the models, and 0.09 for NaH2. The reaction energy of
+  Li + HF -> LiF + H is now 0.006 hartree instead of 0.235 for `lifhj`. The BrH2
+  surfaces are now zero at Br + H2, as their sources state, and were 0.0056
+  hartree there. Forces and Hessian-vector products follow. Where the two states
+  meet, as in NaH2 with both hydrogens at the same distance from Na, the call
+  returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+- A Hessian-vector product is no longer NaN when a source takes the square root
+  of a value below 1e-200, as the coupling of the `nah2-7` surfaces does.
+- `nich4` has no energy steps where methane enters or leaves the range of the
+  nickel. The energy of free CH4 rose by 9.9 kcal/mol with carbon 18.7 bohr
+  above the surface and fell again at 16.7 bohr. The deposited code has these
+  steps: it puts an atom with zero electron density 200 bohr from the surface,
+  and one with a tiny density 20 bohr. potlibc uses 20 bohr for both.
+- `soc-fh2o-nn` returns `POTLIBC_ERROR_DISCONTINUOUS` where its spin-orbit term
+  has no torsion, as with a straight H-O-H. It returned success, though a small
+  bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
+  Where F is equally far from both hydrogens it keeps the deposited energy, but
+  refuses a force that differs between the two sides.
 - 40 surfaces of methane, ammonia, silane and germane reactions return
   `POTLIBC_ERROR_DISCONTINUOUS` where three hydrogens are exactly in line and
   the central atom is beside that line. Their out-of-plane bend uses the plane of

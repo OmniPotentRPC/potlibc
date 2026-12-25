@@ -159,6 +159,10 @@ def main() -> int:
         hydrogens = [geometry[3 * atom:3 * atom + 3] for atom in range(4)]
         orders = [sum(order, []) + geometry[12:]
                   for order in itertools.permutations(hydrogens)]
+        # nich4 is slow. All 24 orders run at the along-surface saddle point,
+        # and two orders of opposite hand at the other geometries.
+        if number != 4:
+            orders = orders[:2]
         for order, energy in enumerate(_energies(api, "nich4", orders)):
             expect(f"nich4 geom{number} with hydrogen order {order}",
                    energy * KCAL_PER_HARTREE, reference, NICKEL_METHANE_BOUND)

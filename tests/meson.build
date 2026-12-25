@@ -224,6 +224,13 @@ test(
 )
 
 test(
+  'ground states of surfaces with two states',
+  python,
+  args: [files('test_two_states.py')],
+  env: test_env,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],

@@ -155,8 +155,8 @@ returns
 available. See :doc:`accuracy`.
 
 The energy of ``h3pluskbnn`` and ``h3pluskbnnd`` has a kink at very small
-equilateral shapes, where the two lowest states meet. No force exists there, and
-the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
+equilateral shapes, where the two lowest states meet. The NaH2 and ``mch-*``
+surfaces have such points as well. No force exists there, and the call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. See
 :doc:`accuracy`.
 
 Where a bend angle is exactly 180 degrees, the energy of many surfaces of
@@ -177,6 +177,11 @@ hydrogens are exactly in line, and those of ``c2h7`` and ``c2h7pot5`` where a
 hydrogen is exactly in line with both carbons, or two hydrogens with a point on
 the C-C bond. They return the same error, for the energy too. The refused shapes are as wide as the rounding of the
 coordinates. See :doc:`accuracy`.
+
+``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
+other shapes with three points in line. A small bend gives an energy. Where F is
+equally far from both hydrogens and an O-H bond is long, it returns the energy
+but no force. See :doc:`accuracy`.
 
 Ownership and concurrency
 -------------------------

@@ -7,7 +7,8 @@
  * degrees. A bend energy whose slope is not zero there has a kink: its force
  * points in opposite directions on the two sides, so no force exists at it.
  * An angle taken from the size of a cosine has the same turning point at 90
- * degrees.
+ * degrees. A surface that treats the nearest atom in its own way can have a
+ * kink where two atoms are equally near.
  *
  * Three atoms in line also have no plane, and a torsion about a bond has no
  * value when an atom lies on that bond's line. Where the energy depends on such
@@ -129,4 +130,14 @@ int potlibc_torsion_kind(const double first[3], const double axis[3],
         return NO_KINK;
     }
     return fabs(strength) <= JUMP_SIZE ? FLAT : JUMP;
+}
+
+/* Two branches of a surface meet here, and their energies or derivatives differ
+ * by `gap`. */
+int potlibc_branch_kind(double gap, double width)
+{
+    if (fabs(gap) <= width) {
+        return NO_KINK;
+    }
+    return energy_only != NULL && *energy_only ? FLAT : KINK;
 }

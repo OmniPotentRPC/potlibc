@@ -31,9 +31,9 @@ curvature with the extrapolated slope of the analytic gradient, corrects it when
 it differs, and reports `POTLIBC_ERROR_NO_CURVATURE` when the surface has a kink
 at the halfway point. Away from the line the check costs a few comparisons.
 
-Some deposits give the elements of a diabatic matrix and no state. For the four
-H3+ surfaces, `DIABATIC_STATES` in `tools/generate_surface.py` names the size of
-the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
+Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
+and the 30 surfaces with two states, `DIABATIC_STATES` in
+`tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
 matrix with the first and second derivatives of each element. The energy routine
 passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
 eigenvalue analytically. States within 1e-11 hartree of the lowest one meet it.
