@@ -36174,7 +36174,8 @@
         "formula": "",
         "coordinates": "",
         "reference": "",
-        "dois": []
+        "dois": [],
+        "note": "With H-Cl-H-H on a line and the centers of the H-H and H-Cl molecules close to each other, the long-range term of the deposited code makes the energy change in steps of up to 0.035 hartree."
       },
       "atom_count": {
         "kind": "fixed",

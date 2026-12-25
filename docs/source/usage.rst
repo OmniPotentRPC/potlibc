@@ -172,6 +172,12 @@ no energy is right, and the call returns
 :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. A small shift of the whole
 molecule along z gives the energy on that side. The handle stays usable.
 
+The energies of many surfaces of methane and similar molecules jump where three
+hydrogens are exactly in line, and those of ``c2h7`` and ``c2h7pot5`` where a
+hydrogen is exactly in line with both carbons, or two hydrogens with a point on
+the C-C bond. They return the same error, for the energy too. The refused shapes are as wide as the rounding of the
+coordinates. See :doc:`accuracy`.
+
 ``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
 other shapes with three points in line. A small bend gives an energy. Where F is
 equally far from both hydrogens and an O-H bond is long, it returns the energy

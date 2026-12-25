@@ -317,6 +317,19 @@ All notable changes to potlibc are documented here. The format follows
   bend changes the energy by up to 0.21 kcal/mol, depending on the direction.
   Where F is equally far from both hydrogens it keeps the deposited energy, but
   refuses a force that differs between the two sides.
+- 40 surfaces of methane, ammonia, silane and germane reactions return
+  `POTLIBC_ERROR_DISCONTINUOUS` where three hydrogens are exactly in line and
+  the central atom is beside that line. Their out-of-plane bend uses the plane of
+  the three hydrogens, which does not exist there, and the energy has another
+  limit from each side. Before, rounding decided the energy, and forces of more
+  than 1e15 hartree/bohr came back as a success. With the central atom on the same
+  line the energy has a limit, and it is returned. `ch52008`, `nich4`, `ch5j1`
+  and `ch5j2` are among these surfaces.
+- `c2h7` and `c2h7pot5` return the same error where a hydrogen is exactly in line
+  with both carbons, because the torsion about the C-C bond has no value there.
+  They also do with two hydrogens of the reacting methyl group (atoms 6 to 8)
+  exactly in line with a point on the C-C bond, which takes the place of the
+  third hydrogen in the out-of-plane bend.
 
 ## [0.2.2] - 2026-11-22
 

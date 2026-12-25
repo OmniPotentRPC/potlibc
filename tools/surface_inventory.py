@@ -346,6 +346,11 @@ SURFACE_NOTES = {
         "tiny. potlibc replaces these six constants, R(MAPB2(KC,1)) to "
         "R(MAPB2(KC,5)) = 200.0, by 20.0, which removes the steps."
     ),
+    "H3Cl/H3Cl-package-mass-independent/pes-H3Cl.f": (
+        "With H-Cl-H-H on a line and the centers of the H-H and H-Cl molecules "
+        "close to each other, the long-range term of the deposited code makes "
+        "the energy change in steps of up to 0.035 hartree."
+    ),
 }
 
 ATOMIC_NUMBERS = {

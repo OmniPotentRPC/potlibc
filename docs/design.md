@@ -46,6 +46,10 @@ A bend term takes its angle from an inverse cosine, which has no derivative at
 decides from the rest angle and the strength of the term whether the energy has
 a kink there. At a kink the derivative lanes are NaN, so the call returns
 `POTLIBC_ERROR_NONFINITE_RESULT`, unless the caller asks only for the energy.
+Where a term needs the plane of three atoms in line, or a torsion about a bond
+with an atom on its line, the energy itself jumps. The generator adds
+`plane_at_line` or `no_torsion` there, and every call returns
+`POTLIBC_ERROR_DISCONTINUOUS`.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one
