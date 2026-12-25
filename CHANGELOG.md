@@ -233,7 +233,7 @@ All notable changes to potlibc are documented here. The format follows
   degrees and the energy has a kink. The call returns
   `POTLIBC_ERROR_NONFINITE_RESULT`, whose message now says that no finite energy
   or derivative exists at the geometry. Before, it returned a force of one side,
-  or products of up to 3.6e5, or an error, depending on the orientation. A call
+  or products of up to 2e6, or an error, depending on the orientation. A call
   without forces returns the energy. The angles are H-X-H, and O-H-H, H-O-H,
   H-C-C and similar ones where the surface has a bend for them. `c2h7` and
   `c2h7pot5` have the same kink where a carbon lies in the plane of the other
