@@ -58,10 +58,68 @@ A product on a line takes two to three times as long as elsewhere, and five to
 seven times with the middle atom exactly halfway. Other shapes cost the same as
 without the check.
 
+Bend angles of 180 degrees
+--------------------------
+
+Many surfaces of methane and similar molecules have an energy such as
+``k*(angle - rest)**2`` for each bend. Its slope is not zero at 180 degrees,
+where the angle turns around. The energy has a kink there, the forces of the two
+sides point in opposite directions, and no force exists. The kinks are 0.2 to
+0.4 hartree/rad where the bonds are short, and 2.4 for ``nich4``.
+
+At such a shape a call that asks for a force, a directional derivative, a
+product or a jet returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. A call
+of :c:func:`potlibc_evaluate` without forces returns the energy. This covers 51
+surfaces: ``ch4*`` and ``ch5*`` with such a bend, ``c2h6*``, ``c2h7``,
+``c2h7pot5``, ``clnh3-2012``, ``geh4oh-2014``, ``geh5*``, ``nh3*``, ``nh4*``,
+``sih4cl``, ``sih5*`` and ``nich4``.
+
+Rounding can leave the cosine of three atoms in line up to three units in the
+last place from 1, so the refused shapes are those within four units. That is
+an angle of 4e-8 rad. A path that passes closer to a kink than that is rare, and
+forces and products next to it are available.
+
+The angles are H-X-H for all of these surfaces, and O-H-H, H-O-H, H-H-X or H-C-C
+where the surface has a bend for them. ``c2h7`` and ``c2h7pot5`` also take the
+size of the tilt between a C-H or C-C bond and the normal of a plane through
+three neighbours of the carbon. That has a kink at 90 degrees, where the carbon
+lies in the plane, for example with H-H-C in line. The refused shapes there are
+those within 1.4e-14 rad.
+
+A bend that has no strength at the shape, because an atom is far away or a
+switch is zero, makes no kink, and nothing is refused. Neither is a straight
+H-C-N in ``ch4cn-2016`` and ``nh3cn``, where 180 degrees is the rest angle and
+the energy is smooth.
+
+``nich4`` has the same kink in another angle, which is taken between a bond of
+carbon and the plane of three points. One of these is a surface point at z = 0
+straight below or above carbon. With two hydrogens at z = 0 the bond to it can be
+normal to the plane. ``nich4`` maps the distances to the surface point, so the
+cosine of an angle there can also lie beyond 1. The source holds the angle at 0
+or 180 degrees in that whole region. The energy is smooth there, and the forces
+are returned.
+
+Other branches
+--------------
+
 Outside these geometries, an HVP at a branch or clipping boundary is the
 derivative of the branch that the source selects. It is not a claim that a
 classical Hessian exists there. This includes surfaces with more than three
 atoms.
+
+Flat molecules
+--------------
+
+The ``phsch3`` surfaces and ``phsh-aprp`` have the square of the distance of a
+ring atom or substituent from the plane of its neighbours. Their sources take the
+distance from an absolute value, which has no derivative at a flat shape,
+although the square has one. potlibc computes the square directly, so that the
+Hessian-vector product keeps its curvature.
+
+``phsh-aprp`` has rest distances of up to 5e-5 angstrom instead of zero, so its
+forces jump slightly at a flat ring. At the fully flat molecule, the second
+derivative between the turn of the S-H bond and the folding of the ring does not
+exist. That element of the product, about 5e-4 hartree/bohr**2, has no meaning.
 
 Ground state of a diabatic matrix
 ---------------------------------
@@ -71,9 +129,21 @@ The deposited files of ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno`` and
 lowest eigenvalue of that matrix, with analytic first and second derivatives.
 This is the ground state, and exchanging two hydrogens does not change it.
 
+30 surfaces have a 2x2 matrix: those of LiFH, NaFH and NaH2, ``mch-*``,
+``mxh-*``, ``yrh-der``, ``brh2so``, ``brh2so2001`` and ``brh2secd``. potlibc
+returns the lowest eigenvalue here too. The first element U11 describes the
+reactants. At the products of the LiFH, NaFH and NaH2 surfaces it lies 0.08 to
+0.23 hartree above the ground state. The matrix of the BrH2 surfaces holds the
+spin-orbit coupling. The files of ``lifhd``, ``nah26-der`` and the ``nah2-7``
+surfaces also give the ground state, and it agrees with potlibc.
+
 Where the two lowest states meet, the energy has a kink and no gradient, and
 every call returns :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The KBNN
 surfaces have such a kink at equilateral shapes with a side below 0.676 bohr.
+The NaH2 surfaces have one at some shapes with both hydrogens at the same
+distance from Na, and the ``mch-*`` surfaces along a line of bent shapes. States
+within 1e-11 hartree count as equal, so a crossing with a smaller coupling gives
+the same status.
 Next to it the forces are right, and the curvature grows as the inverse of the
 distance from the kink.
 
@@ -120,8 +190,8 @@ four geometries: bent shapes, separated fragments and, for three atoms, one long
 distance. The energies agree to a relative 1e-6, and the force along one
 direction agrees with a difference of the energy. ``h3bkmp3`` needs 1e-5, because
 its source writes constants in single precision. The test lists the deposits that
-had to be corrected first. The deposits of the four H3+ surfaces give a matrix,
-and its lowest eigenvalue is the reference.
+had to be corrected first. Where the deposit gives a diabatic matrix, its lowest
+eigenvalue is the reference.
 
 Three more tests look at the energy itself. One evaluates every catalog surface
 at several geometries and fails when the energy is zero or never changes. One
@@ -136,6 +206,11 @@ One requires the forces to go over smoothly where a torsion is 0, 90 or 180
 degrees, as in planar and staggered molecules. The other fills the free memory
 with two different patterns before each call and requires every catalog surface
 to return the same bits.
+
+A further test puts pairs of hydrogens in line with the atom between them on the
+51 surfaces with a kink there, and does the same for the other angles on 10 of
+them. It requires the energy at the kink, no derivative there, and all
+derivatives next to it.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
@@ -256,6 +331,10 @@ steps, and its forces follow the slope. Energies with all atoms in range of the
 nickel do not change. One step stays as deposited: at a density of 1e-6 the
 distance goes from 20.07 to 20 bohr, which changes the energy by 0.003 kcal/mol
 when a bond of CH4 is stretched to twice its length.
+
+One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
+H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
+about 1e-8 hartree.
 
 Surfaces where equal atoms have different roles
 ------------------------------------------------
