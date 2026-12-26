@@ -333,6 +333,11 @@ contains
     x = dual2(value, 0.0_c_double, 0.0_c_double, 0.0_c_double)
   end function
 
+  elemental logical function is_constant(x)
+    type(dual2), intent(in) :: x
+    is_constant = x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0
+  end function
+
   elemental function unary_d(x, value, first, second) result(y)
     type(dual2), intent(in) :: x
     real(c_double), intent(in) :: value, first, second
@@ -626,7 +631,7 @@ contains
   elemental function pow_dd(x, y) result(z)
     type(dual2), intent(in) :: x, y
     type(dual2) :: z
-    if (y%a == 0d0 .and. y%b == 0d0 .and. y%ab == 0d0) then
+    if (is_constant(y)) then
       z = pow_dr(x, y%re)
     else
       z = exp_d(mul_dd(y, log_d(x)))
@@ -671,10 +676,13 @@ contains
     type(dual2) :: z
     real(c_double) :: value
     value = exp(x%re)
-    if (x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0) then
+    if (is_constant(x)) then
       z = constant_d(value)
     else
       z = unary_d(x, value, value, value)
+      ! An infinite value has no slope in a direction that leaves x alone.
+      if (x%a == 0d0) z%a = 0d0
+      if (x%b == 0d0) z%b = 0d0
     end if
   end function
 
@@ -793,7 +801,7 @@ contains
   elemental logical function no_slope(x, cosine)
     type(dual2), intent(in) :: x
     real(c_double), intent(in) :: cosine
-    no_slope = x%a == 0d0 .and. x%b == 0d0 .and. x%ab == 0d0
+    no_slope = is_constant(x)
     if (.not. no_slope .and. abs(cosine) == 1.0_c_double) &
       no_slope = potlibc_only_energy() /= 0_c_int
   end function
@@ -811,6 +819,8 @@ contains
     z = unary_d(x, acos(cosine), -1.0_c_double/den, -cosine/den**3)
     z%a = -x%a/den
     z%b = -x%b/den
+    if (x%a == 0d0) z%a = 0d0
+    if (x%b == 0d0) z%b = 0d0
   end function
 
   ! The angle of a cosine in a bend term with the slope f*g*h*(angle-rest).
@@ -1257,6 +1267,8 @@ contains
     z = unary_d(x, asin(cosine), 1.0_c_double/den, cosine/den**3)
     z%a = x%a/den
     z%b = x%b/den
+    if (x%a == 0d0) z%a = 0d0
+    if (x%b == 0d0) z%b = 0d0
   end function
 
   elemental function atan_d(x) result(z)

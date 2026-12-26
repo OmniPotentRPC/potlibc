@@ -7,10 +7,13 @@ Accuracy and thread safety
 What the HVP computes
 ---------------------
 
-Generated mixed dual values carry a coordinate seed, a direction seed, and
-their mixed term. Forces read the coordinate derivative; HVPs read the mixed
-derivative. The implementation therefore computes the derivative of the
-analytic gradient in one pass. It never forms a finite-difference Hessian.
+An HVP is the derivative of the analytic gradient along the direction, carried
+through the source in forward mode. It never forms a finite-difference Hessian.
+Where the deposited gradient of a surface is the derivative of its energy, that
+gradient is differentiated in one pass. For the other surfaces, mixed dual values
+carry a coordinate, the direction and their mixed term through the energy, and
+each pass gives one component of the product. ``data/gradients.json`` records the
+choice for each surface and the shapes that it rests on.
 
 Branches are selected from primal values. At nonsmooth points, ``abs(0)`` and
 ``sqrt(0)`` use a zero subgradient, clipping ties preserve a constant bound,
@@ -303,7 +306,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 431 of 431 tests. This includes 387 of 387
+The complete Meson run passed 435 of 435 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with

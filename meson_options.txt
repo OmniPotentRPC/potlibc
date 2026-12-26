@@ -7,3 +7,12 @@ option(
   value: true,
   description: 'Build and test the C examples',
 )
+
+option(
+  'derivatives',
+  type: 'combo',
+  choices: ['recorded', 'deposited', 'lanes'],
+  value: 'recorded',
+  description: 'Take each gradient from its source where data/gradients.json '
+    + 'records it as exact, wherever the source has one, or nowhere',
+)

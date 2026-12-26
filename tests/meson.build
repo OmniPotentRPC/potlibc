@@ -369,6 +369,37 @@ test(
   timeout: 600,
 )
 
+test(
+  'first-order arithmetic',
+  python,
+  args: [files('test_first_order_arithmetic.py')],
+  timeout: 120,
+)
+
+test(
+  'deposited gradients',
+  python,
+  args: [files('test_deposited_gradients.py')],
+  env: test_env,
+  is_parallel: false,
+  timeout: 600,
+)
+
+test(
+  'separate copies of a surface',
+  python,
+  args: [files('test_surface_copies.py')],
+  env: test_env,
+)
+
+test(
+  'no output from the surfaces',
+  python,
+  args: [files('test_no_output.py')],
+  env: test_env,
+  timeout: 300,
+)
+
 if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thread')
   tsan_test = executable(
     'test-threads-tsan',

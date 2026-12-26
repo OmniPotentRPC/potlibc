@@ -23,10 +23,21 @@ the stable public ABI in ``potlibc.h``.
 Dual propagation
 ----------------
 
-Each transformed scalar carries primal, coordinate, direction, and mixed
-lanes. The coordinate lane supplies analytic gradients, while the mixed lane
-supplies the directional derivative of that gradient. This computes
-:math:`H(x)v` with storage linear in the coordinate count.
+Each transformed scalar carries its value and one or more slopes. A surface
+whose deposited gradient equals the derivative of its energy evaluates in one
+pass, and the slope of that gradient along a direction is :math:`H(x)v`. For
+every other surface, one pass carries the slopes along the three coordinates of
+an atom, and a second copy of the surface with coordinate, direction and mixed
+slopes computes :math:`H(x)v`, one component in each pass. Storage is linear in
+the coordinate count in both cases.
+
+``data/gradients.json`` records which kind each surface uses and how far its
+deposited gradient is from the derivative of the energy.
+``tools/audit_gradients.py`` makes that record from two builds, one with
+``-Dderivatives=deposited`` and one with ``-Dderivatives=lanes``. The library also
+compares each deposited gradient with the slope of the energy along one generic
+direction, which the same pass carries, and falls back to the derivatives of the
+energy where they differ.
 
 Three-atom surfaces need one more step. Their sources often branch where the
 atoms lie on a line, and the mixed lane then lacks the curvature of the skipped
@@ -77,10 +88,11 @@ State isolation
 On handle creation, ``libpotlibc`` copies the selected plugin into an
 anonymous file and loads that unique image. Initialization runs once.
 Generated adapters other than CBE (``ch52008``) then snapshot writable ELF
-segments, and each coordinate or direction seed restores that snapshot
-before invoking transformed surface code. CBE keeps the deposited analytic
-``pot`` path and does not restore a snapshot. Its isolation is still the
-private plugin image.
+segments, and each pass restores that snapshot before invoking transformed
+surface code. A pass leaves out the storage of the copy of the surface that
+it does not enter, and a segment of 4 MB or more is mapped instead of
+copied. CBE keeps the deposited analytic ``pot`` path and does not restore a
+snapshot. Its isolation is still the private plugin image.
 
 Five surfaces read their parameter file in the first evaluation instead of
 during initialization. Their adapters evaluate once before the snapshot, so a

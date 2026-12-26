@@ -15,12 +15,42 @@ adapter into the Meson build directory for each of the 387 surface roots.
 The source transform normalizes legacy fixed-form declarations, repairs
 deposited declarations that modern gfortran rejects, embeds parameter files
 into per-plugin initialization, and generates the adapter selected by the
-declared interface family or callable signature. Mixed forward-dual values
-carry a coordinate seed, a direction seed, and their mixed term. Forces read
-the coordinate derivative and HVPs read the mixed derivative, so no full
-Hessian is generated or stored. CBE retains the deposited analytic force path
-for bit parity and differentiates that analytic gradient in the direction
-seed for its HVP.
+declared interface family or callable signature. No full Hessian is generated
+or stored.
+
+`tools/evaluation.py` writes one of two kinds of evaluation:
+
+- *Deposited gradient.* The source computes the gradient beside the energy, on a
+  type that carries one direction. One pass gives the energy and the forces, and
+  the slope of that gradient along the direction is the Hessian product. The pass
+  for the forces also carries the slope of the energy along one direction with a
+  part along every coordinate. Where the gradient does not give that slope to
+  1e-8, or is not finite, for example because it divides by the sine of a
+  straight angle, the forces come from the energy, one pass for each coordinate.
+- *Lanes.* The plugin holds the surface twice. The first copy carries the slopes
+  of the energy along the three coordinates of an atom in one pass, so the forces
+  take one pass for each atom. The second copy carries a coordinate, the
+  direction and their mixed term, and gives one component of a Hessian product
+  in each pass. A suffix on the program units and COMMON blocks of the second
+  copy keeps the two apart.
+
+A deposited gradient is used only where it is the derivative of the energy,
+which many are not. `tools/audit_gradients.py` compares a build with
+`-Dderivatives=deposited`, which returns every finite gradient as the source
+computes it, with a build that differentiates each energy. It does so at
+ordinary, bound, distant, straight and flat shapes, and compares the forces with
+the slope of the energy at 20,000 random shapes. `data/gradients.json` holds the
+decision and the largest differences for each surface, and the default build
+reads it. Three families of sources round the unit of their gradient, so it is
+off by a constant factor of 2.1e-6, 4e-9 or 1.6e-9. The generator replaces that
+unit with the ratio of the energy and length units of the source. CBE retains
+the deposited analytic force path for bit parity.
+
+`src/dual2_mod.f90` is the only source of the derivative rules.
+`tools/arithmetic.py` derives the types with one and three directions from it.
+The generated files contain a copy of the arithmetic, because gfortran inlines it
+only within a file, and only with `-fno-semantic-interposition` under `-fPIC`.
+Inlining and the smaller type are what make a pass fast.
 
 Many three-atom sources branch where the atoms lie on a line: they skip an angle
 term, clip a cosine, or take the square root of zero. The mixed term follows the
@@ -114,10 +144,15 @@ as libgfortran and libc remain in the base namespace. Closing a handle unloads
 only its private plugin image.
 
 After initialization and metadata selection, every generated adapter other
-than CBE (`ch52008`) snapshots its writable ELF data segments. Each
-coordinate or direction seed restores that snapshot before entering the
-transformed surface. CBE keeps the deposited analytic `pot` path and does
-not restore a snapshot. Its isolation is still the private plugin image.
+than CBE (`ch52008`) snapshots its writable ELF data segments. Each pass
+restores that snapshot before entering the transformed surface. In a plugin with
+two copies of its surface, `src/surface_copies.ld` tells the linker to gather the
+static storage of each copy, and a pass leaves out the storage of the copy that
+it does not enter. A segment of 4 MB or more is not copied: its snapshot is a
+file mapped in its place, and a restore drops the pages that the pass wrote.
+`ch4t8` holds 130 MB of work arrays and writes few of them. CBE keeps the
+deposited analytic `pot` path and does not restore a snapshot. Its isolation is
+still the private plugin image.
 The snapshot preserves initialized parameter tables while preventing work
 arrays, COMMON blocks, and SAVE variables mutated by one seed from
 contaminating another seed. Formatted parameter records are read into the
