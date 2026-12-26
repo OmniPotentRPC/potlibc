@@ -188,10 +188,11 @@ The rules are:
 - Where all agree, the energy and the forces are returned. This is the case where
   the term of the torsion has no strength, for example.
 
-``phsh-aprp`` and the ``phsch3`` surfaces have one more jump, which needs no atoms
-in line. The coupling of their electronic states takes the six torsions of the
-carbon ring as numbers. Where one is 180 degrees, it is also -180 degrees, and the
-energy differs by up to 6e-3 hartree at strongly bent rings. Four neighboring
+``phoh-aprp``, ``phsh-aprp`` and the ``phsch3`` surfaces have one more jump, which
+needs no atoms in line. The coupling of their electronic states takes the six
+torsions of the carbon ring as numbers. Where one is 180 degrees, it is also -180
+degrees, and the energy differs by up to 6e-3 hartree at strongly bent rings. For
+``phoh-aprp`` it was up to 2e-2 hartree with a stretched O-H bond. Four neighboring
 carbons then lie in one plane, with the outer two on opposite sides of the middle
 bond. potlibc compares the energies for each choice of the signs and applies the
 same rules as above. The torsions of an ordinary ring are near zero, and a flat
@@ -317,7 +318,10 @@ The release test suite reports:
 
 The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
-absolute error is exactly zero for each quantity.
+absolute error is exactly zero for each quantity. The references are the values of
+the deposited kernel. Those of the forces and products are multiplied by
+1 + 2.06e-6, because the source rounds the unit of its gradient to 0.0201723, where
+its energy and length units give 0.0201723416.
 
 The complete Meson run passed 436 of 436 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
@@ -385,9 +389,9 @@ The test of ``soc-fh2o-nn`` requires the error where its energy jumps, and the
 energies of the original Fortran next to it and where F is equally far from both
 hydrogens of a symmetric water molecule.
 
-One more test turns one or two torsions of the ring of thiophenol and thioanisole
-to 180 degrees on nine surfaces. It requires the error in each orientation, and an
-energy and forces for the flat molecules.
+One more test turns one or two torsions of the ring of phenol, thiophenol and
+thioanisole to 180 degrees on ten surfaces. It requires the error in each
+orientation, and an energy and forces for the flat molecules.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.

@@ -78,7 +78,9 @@ sets :c:macro:`POTLIBC_CAP_GRADIENT_JET`; :c:func:`potlibc_gradient_jet` calls
 the stored pointer. No other catalog surface links ``jet3_mod``. The jet kernel
 and the standalone CBE surface are compiled at ``-O3`` with
 ``-ffp-contract=off`` and checked bit-for-bit against committed references,
-including the reported operation count and scale. Contraction is disabled so
+including the reported operation count and scale. The references are those of the
+standalone kernel times the factor 1 + 2.06e-6, with which the adapter corrects the
+rounded unit of the deposited gradient. Contraction is disabled so
 the compiler does not form fused multiply-add instructions on FMA targets,
 preserving bitwise reproducibility against the reference rounding.
 

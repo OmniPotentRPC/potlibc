@@ -5,8 +5,9 @@
  *
  * Generated from the first-order-to-third-order forward-mode kernel of the
  * spectral-instanton ac071977 reference build (libcbe.so cbe_eval, cbe_hvp and
- * cbe_jet), reproduced bit for bit by potlibc's ch52008 surface at the saddle point and at a displaced geometry. Every value is
- * the exact IEEE-754 double the kernel returns. gradient is dE/dx (the force
+ * cbe_jet) at the saddle point and at a displaced geometry. Every value is the
+ * exact IEEE-754 double the kernel returns. potlibc's ch52008 surface returns the
+ * same energy, and the other values times ch52008_unit. gradient is dE/dx (the force
  * is its negative); hvp, cubic and quartic are the first three derivatives
  * with respect to t of the gradient along the stated direction. */
 /* saddle */

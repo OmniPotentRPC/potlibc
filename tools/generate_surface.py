@@ -1956,6 +1956,18 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
             "     $   (/k,j,l/),u)) si=1.0d0\n",
             1,
         )
+        # The coupling of the states takes the torsions of the ring as numbers.
+        replace(
+            r"^(?=C Test\nC +do i=1,nqtc *$)",
+            "      do i=1,ntot\n"
+            "        if (torsion_at_half_turn(qtc(i),(/\n"
+            "     $     X(itot(1,i)),Y(itot(1,i)),Z(itot(1,i)),\n"
+            "     $     X(itot(2,i)),Y(itot(2,i)),Z(itot(2,i)),\n"
+            "     $     X(itot(3,i)),Y(itot(3,i)),Z(itot(3,i)),\n"
+            "     $     X(itot(4,i)),Y(itot(4,i)),Z(itot(4,i))/))) continue\n"
+            "      enddo\n",
+            1,
+        )
     elif surface_id == "h2o2":
         replace(
             r"^( +)THOOH = ACOS\(N/D\).*$",
@@ -3653,6 +3665,14 @@ end subroutine potlibc_generated_energy
 
 def _cbe_adapter() -> str:
     return """\
+! The source rounds the unit of its gradient, the ratio of its energy and length
+! units, to 0.0201723. The kernel keeps that number, and so the bits of the
+! reference kernel. What the adapter returns is multiplied by the rest.
+module potlibc_cbe_unit
+  implicit none
+  double precision, parameter :: unit=0.03812d0*0.52918d0/0.0201723d0
+end module potlibc_cbe_unit
+
 subroutine potlib_plugin_initialize() bind(c)
   implicit none
   call prepot()
@@ -3694,6 +3714,7 @@ integer(c_int) function potlib_plugin_metadata(natoms,derivatives,atomic_numbers
 end function potlib_plugin_metadata
 
 subroutine potlib_plugin_evaluate(n,x,energy,force) bind(c)
+  use potlibc_cbe_unit, only: unit
   use iso_c_binding, only: c_double,c_int
   implicit none
   integer(c_int), value :: n
@@ -3719,7 +3740,7 @@ subroutine potlib_plugin_evaluate(n,x,energy,force) bind(c)
     do atom=1,natoms
       do axis=1,3
         k=(sample-1)*3*natoms+3*(atom-1)+axis
-        force(k)=-dgscart(atom,axis)
+        force(k)=-dgscart(atom,axis)*unit
       end do
     end do
   end do
@@ -3754,6 +3775,7 @@ end subroutine potlib_plugin_energy_directional
 
 subroutine potlib_plugin_hvp(n,x,direction,product) bind(c)
   use dual2_mod
+  use potlibc_cbe_unit, only: unit
   use iso_c_binding, only: c_double,c_int
   implicit none
   integer(c_int), value :: n
@@ -3778,7 +3800,7 @@ subroutine potlib_plugin_hvp(n,x,direction,product) bind(c)
     do atom=1,natoms
       do axis=1,3
         k=(sample-1)*3*natoms+3*(atom-1)+axis
-        product(k)=dgscart(atom,axis)%b
+        product(k)=dgscart(atom,axis)%b*unit
       end do
     end do
   end do
@@ -3786,6 +3808,7 @@ end subroutine potlib_plugin_hvp
 
 subroutine potlib_plugin_gradient_jet(n,order,x,direction,jet,operations,scale) bind(c)
   use jet3_mod
+  use potlibc_cbe_unit, only: unit
   use iso_c_binding, only: c_double,c_int,c_int64_t
   implicit none
   integer(c_int), value :: n,order
@@ -3813,16 +3836,16 @@ subroutine potlib_plugin_gradient_jet(n,order,x,direction,jet,operations,scale) 
     call jpot()
     do atom=1,natoms
       do axis=1,3
-        scale=max(scale,abs(dgscart(atom,axis)%re))
+        scale=max(scale,abs(dgscart(atom,axis)%re*unit))
         do level=1,order
           k=((level-1)*n+(sample-1))*3*natoms+3*(atom-1)+axis
           select case (level)
           case (1)
-            jet(k)=dgscart(atom,axis)%d1
+            jet(k)=dgscart(atom,axis)%d1*unit
           case (2)
-            jet(k)=dgscart(atom,axis)%d2
+            jet(k)=dgscart(atom,axis)%d2*unit
           case default
-            jet(k)=dgscart(atom,axis)%d3
+            jet(k)=dgscart(atom,axis)%d3*unit
           end select
           scale=max(scale,abs(jet(k)))
         end do
