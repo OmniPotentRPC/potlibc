@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">potlibc</title>
+  <desc id="desc">Evaluate the 387 potential energy surface versions in the PotLib 2023 deposit through a stable C interface. Load a surface and compute an energy.</desc>
+  <rect width="1200" height="630" fill="#132137"/>
+  <path d="M712 0h488v630H712z" fill="#ffb981"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#faf7ed">
+    <text x="62" y="90" fill="#ffb981" font-size="22" font-weight="bold" letter-spacing="4">OMNIPOTENTRPC</text>
+    <text x="56" y="285" font-weight="bold" font-size="96" letter-spacing="-3">potlibc</text>
+    <text x="61" y="407" font-size="35">Potential energy surfaces</text>
+    <text x="61" y="455" font-size="35">from C</text>
+    <path d="M62 533h585" stroke="#6b7889"/>
+    <text x="62" y="579" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#ffb981">potlibc.rgoswami.me</text>
+  </g>
+  <g transform="translate(780 140)">
+    <path d="M8 98 q35 307 114 198 t202 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15 88 q35 307 114 198 t197 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 78 q35 307 114 198 t192 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 68 q35 307 114 198 t187 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 58 q35 307 114 198 t182 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 48 q35 307 114 198 t177 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 38 q35 307 114 198 t172 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57 28 q35 307 114 198 t167 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 18 q35 307 114 198 t162 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M71 8 q35 307 114 198 t157 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 -2 q35 307 114 198 t152 -100" fill="none" stroke-width="3" stroke="#132137" stroke-linecap="round" stroke-linejoin="round"/>
+
+  </g>
+</svg>
