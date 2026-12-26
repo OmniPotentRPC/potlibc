@@ -39,7 +39,8 @@ EXPRESSIONS = (
     "slope_at_kink(y,x,y,x,1d0,1d0)", "tilt_at_kink(x,y,1d0)",
     "slope_at_fold(y,x,y,x)", "tilt_at_kink(x,y,x)",
     "straight_bend(x,y,1d0,1d0)", "term_at_tie(x,y,1d0)", "normal(x,y)",
-    "between_branches(x,y,1d-9)", "limit(x,y)", "torsion(x,y)",
+    "between_branches(x,y,1d0,1d-9)", "limit(x,y)", "torsion(x,y)",
+    "half_turn(x,y)",
     "lowest_eigenvalue(reshape([x,y,y,2d0-x],[2,2]),{seeds})",
 )
 
@@ -77,6 +78,17 @@ type(dual2) function torsion(x,y)
   torsion=5d0
   if (torsion_at_line(torsion,atoms,[1,2,3,4])) torsion=2d0*torsion
 end function
+type(dual2) function half_turn(x,y)
+  type(dual2), intent(in) :: x,y
+  type(dual2) :: atoms(12)
+  atoms=0d0
+  atoms(2)=1d0
+  atoms(7)=1d0
+  atoms(10)=1d0
+  atoms(11)=-1d0
+  half_turn=x*y
+  if (.not.torsion_at_half_turn(half_turn,atoms)) half_turn=0d0
+end function
 """
 # The plugin supplies this procedure.
 _JUMP = """\
@@ -85,7 +97,7 @@ end subroutine
 """
 
 # These look for a kink in all directions of a pass at once.
-SHARED = {"normal(x,y)", "between_branches(x,y,1d-9)", "limit(x,y)"}
+SHARED = {"normal(x,y)", "between_branches(x,y,1d0,1d-9)", "limit(x,y)"}
 
 
 def _program(

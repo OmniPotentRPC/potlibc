@@ -16,14 +16,17 @@ module dual2_mod
   real(c_double), parameter, private :: smallest_power_base = 1d-100
   real(c_double), parameter, private :: largest_power_base = 1d150
 
-  ! `line_met` tells that the source needed a plane, torsion or axis that atoms
-  ! in line do not have. `line_way` is the way off the line that stood in for it.
-  logical :: line_met = .false.
-  integer :: line_way = 0
+  ! `line_ways` is above 1 if the source needed a plane, torsion or axis that atoms
+  ! in line do not have. It is the number of ways off the line to compare, and
+  ! `line_way` is the one that stood in for the missing direction.
+  integer :: line_ways = 1, line_way = 0
   ! The sine of an angle from an inverse cosine loses digits close to a line. It
   ! has ten of them at this angle, in rad. Below it the next routines take the
   ! sine from the cross product, which keeps all.
   real(c_double), parameter :: near_line = 1d-3
+  ! `half_turns` counts the torsions of exactly 180 degrees that the source uses as
+  ! a number. Bit k-1 of `turn_signs` tells whether the k-th one is -180 instead.
+  integer :: half_turns = 0, turn_signs = 0
   private :: way_off_line, cross_r, cross_d, sine_r, rounded_cosine, near_line, no_slope
 
   interface assignment(=)
@@ -112,7 +115,7 @@ module dual2_mod
     module procedure straight_bend_ddrr
   end interface
   interface between_branches
-    module procedure between_branches_ddr
+    module procedure between_branches_ddrr
   end interface
   interface tilt_at_kink
     module procedure tilt_at_kink_ddd, tilt_at_kink_ddr
@@ -128,9 +131,14 @@ module dual2_mod
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
-    pure integer(c_int) function potlibc_branch_kind(gap, width) bind(c)
+    pure integer(c_int) function potlibc_branch_kind(step, hartree, gap, width) &
+      bind(c)
       import c_double, c_int
-      real(c_double), value :: gap, width
+      real(c_double), value :: step, hartree, gap, width
+    end function
+    pure integer(c_int) function potlibc_half_turn(first, axis, last) bind(c)
+      import c_double, c_int
+      real(c_double), intent(in) :: first(3), axis(3), last(3)
     end function
     pure integer(c_int) function potlibc_fold_kind(cosine, rest, factor) bind(c)
       import c_double, c_int
@@ -869,18 +877,20 @@ contains
     end if
   end function
 
-  ! The value where a surface changes from one branch to another. It has the
+  ! The value where a surface changes from one branch to another. The energy jumps
+  ! if theirs differ. `hartree` is one hartree in their unit. The value has the
   ! derivatives of both, if they agree within the width.
-  elemental function between_branches_ddr(chosen, other, width) result(z)
+  function between_branches_ddrr(chosen, other, hartree, width) result(z)
     type(dual2), intent(in) :: chosen, other
-    real(c_double), intent(in) :: width
+    real(c_double), intent(in) :: hartree, width
     type(dual2) :: z
     integer(c_int) :: kind
     z = chosen
-    kind = potlibc_branch_kind(max(abs(chosen%re-other%re), &
-      abs(chosen%a-other%a), abs(chosen%b-other%b), &
+    kind = potlibc_branch_kind(chosen%re-other%re, hartree, &
+      max(abs(chosen%a-other%a), abs(chosen%b-other%b), &
       abs(chosen%ab-other%ab)), width)
     if (kind == 0_c_int) return
+    if (kind == 3_c_int) call potlibc_discontinuous()
     z = constant_d(chosen%re)
     if (kind == 2_c_int) then
       z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
@@ -1008,9 +1018,9 @@ contains
 
   ! Three atoms in line have no normal, and a torsion about them has no value.
   ! The next routines then give the limit for atoms that approach the line along
-  ! `way_off_line`. An adapter evaluates the source for each of four ways and
-  ! passes the results to `same_limit`. Ways 0 and 1 are opposite, as are 2 and 3,
-  ! so a step along any plane through the line is found.
+  ! `way_off_line`. An adapter evaluates the source for each of `line_ways` ways
+  ! and passes the results to `same_limit`. Ways 0 and 1 are opposite, as are 2 and
+  ! 3, so a step along any plane through the line is found.
   pure function way_off_line(atom) result(step)
     integer, intent(in) :: atom
     real(c_double) :: step(3)
@@ -1053,7 +1063,7 @@ contains
       normal = normal/sqrt(dot_product(normal, normal))
       return
     end if
-    line_met = .true.
+    line_ways = max(line_ways, 4)
     middle = way_off_line(atoms(2))
     n = cross_r(a, way_off_line(atoms(3))-middle) + &
       cross_r(way_off_line(atoms(1))-middle, b)
@@ -1079,6 +1089,23 @@ contains
       sqrt(dot_product(axis, axis)), dot_product(u, v))
   end function
 
+  ! Return true if a torsion of four atoms, whose coordinates are in `x`, is exactly
+  ! 180 degrees, and choose the sign of `angle`, which is that torsion. An adapter
+  ! evaluates the source for each choice of all signs, see `same_limit`.
+  logical function torsion_at_half_turn(angle, x)
+    type(dual2), intent(inout) :: angle
+    type(dual2), intent(in) :: x(12)
+    torsion_at_half_turn = potlibc_half_turn(x(4:6)%re-x(1:3)%re, &
+      x(7:9)%re-x(4:6)%re, x(10:12)%re-x(7:9)%re) /= 0_c_int
+    if (.not. torsion_at_half_turn) return
+    if (btest(turn_signs, half_turns)) then
+      angle%re = -acos(-1.0_c_double)
+    else
+      angle%re = acos(-1.0_c_double)
+    end if
+    half_turns = half_turns+1
+  end function
+
   ! Set `part` to the direction of the part of `bond` that is perpendicular to
   ! `axis`, and return true, if there is none. `atoms` holds the numbers of the
   ! atoms of the bond.
@@ -1089,7 +1116,7 @@ contains
     real(c_double) :: step(3)
     no_perpendicular_part = potlibc_in_line(bond%re, axis%re) /= 0_c_int
     if (.not. no_perpendicular_part) return
-    line_met = .true.
+    line_ways = max(line_ways, 4)
     step = way_off_line(atoms(2))-way_off_line(atoms(1))
     step = step-axis%re*dot_product(axis%re, step)/dot_product(axis%re, axis%re)
     part = constant_d(step/norm2(step))
@@ -1097,10 +1124,16 @@ contains
 
   ! Set `axis` to the direction with the same angle to all three bonds of the
   ! first atom in `x`, and return true, if two bonds have the same direction.
+  ! With another atom far away the energy can jump in a few degrees around the
+  ! line only. So these ways are at equal angles from the plane of the third bond.
+  ! It takes an odd number, because opposite ways give the same energy. The first
+  ! angle is not zero, because the two sides of that plane do too.
   logical function trisector_at_line(axis, x)
     type(dual2), intent(inout) :: axis(3)
     type(dual2), intent(in) :: x(12)
-    real(c_double) :: u(3, 3), turn(3, 3), length, n(3)
+    integer, parameter :: ways = 17
+    real(c_double), parameter :: pi = acos(-1.0_c_double)
+    real(c_double) :: u(3, 3), turn(3, 3), length, n(3), side(3)
     integer :: i, j, k
     trisector_at_line = .false.
     do i = 1, 3
@@ -1116,20 +1149,28 @@ contains
       if (dot_product(u(:, i), u(:, j)) < 0.0_c_double) cycle
       trisector_at_line = potlibc_in_line(u(:, i), u(:, j)) /= 0_c_int
       if (.not. trisector_at_line) cycle
-      line_met = .true.
+      line_ways = ways
       if (dot_product(u(:, i), u(:, k)) > 0.0_c_double .and. &
           potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) then
         n = cross_r(turn(:, j)-turn(:, i), turn(:, k)-turn(:, i))
       else
-        n = cross_r(turn(:, j)-turn(:, i), u(:, k)-u(:, i))
+        side = u(:, k)-u(:, i)*dot_product(u(:, i), u(:, k))
+        ! With all atoms in line every plane is the same.
+        if (potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) side = turn(:, j)-turn(:, i)
+        side = side/norm2(side)
+        associate (angle => (2*line_way+0.25_c_double)*pi/ways)
+          n = cross_r(cos(angle)*side+sin(angle)*cross_r(u(:, i), side), &
+            u(:, k)-u(:, i))
+        end associate
       end if
       axis = constant_d(n/norm2(n))
       return
     end do
   end function
 
-  ! Compare the results of two ways off the line. The energy jumps if they
-  ! differ. If only the derivatives differ, `value` keeps the energy.
+  ! Compare the results of two ways off the line, or of two signs of a torsion of
+  ! 180 degrees. The energy jumps if they differ. If only the derivatives differ,
+  ! `value` keeps the energy.
   subroutine same_limit(value, other)
     type(dual2), intent(inout) :: value
     type(dual2), intent(in) :: other

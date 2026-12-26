@@ -16,6 +16,9 @@
  * a plane or torsion it has a different limit from each side. Some sources are
  * evaluated for several ways off the line to find that out.
  *
+ * A torsion of 180 degrees is also one of -180. A source that uses the number
+ * itself, and not a cosine or a sine of it, can have another energy for each.
+ *
  * A surface that picks an atom by its distance has one branch for each choice.
  * Where two choices tie, the branches meet in a jump, in a kink, or smoothly.
  */
@@ -109,14 +112,23 @@ static double length(const double v[3])
     return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
+static double dot(const double a[3], const double b[3])
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static void cross(const double a[3], const double b[3], double product[3])
+{
+    product[0] = a[1] * b[2] - a[2] * b[1];
+    product[1] = a[2] * b[0] - a[0] * b[2];
+    product[2] = a[0] * b[1] - a[1] * b[0];
+}
+
 static bool in_line(const double a[3], const double b[3])
 {
-    const double cross[3] = {
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    };
-    return length(cross) <= FOLD_WIDTH * length(a) * length(b);
+    double normal[3];
+    cross(a, b, normal);
+    return length(normal) <= FOLD_WIDTH * length(a) * length(b);
 }
 
 /*
@@ -191,10 +203,14 @@ int potlibc_meeting_kind(double step, double turn_a, double turn_b)
     return potlibc_only_energy() ? FLAT : KINK;
 }
 
-/* Two branches of a surface meet here, and their energies or derivatives differ
- * by `gap`. */
-int potlibc_branch_kind(double gap, double width)
+/* Two branches of a surface meet here. Their energies differ by `step` in the
+ * unit `hartree`, and their derivatives by up to `gap`. The branches count as one
+ * where that is within `width`. */
+int potlibc_branch_kind(double step, double hartree, double gap, double width)
 {
+    if (fabs(step) > SAME_ENERGY * hartree) {
+        return JUMP;
+    }
     if (fabs(gap) <= width) {
         return NO_KINK;
     }
@@ -208,10 +224,28 @@ int potlibc_in_line(const double a[3], const double b[3])
     return in_line(a, b);
 }
 
+/* Whether four atoms with the bonds `first`, `axis` and `last` lie in one plane,
+ * with the outer two on opposite sides of the axis. Their torsion is 180 and -180
+ * degrees. */
+int potlibc_half_turn(const double first[3], const double axis[3],
+                      const double last[3])
+{
+    double one[3], other[3];
+    if (in_line(first, axis) || in_line(last, axis)) {
+        return false;
+    }
+    cross(first, axis, one);
+    cross(axis, last, other);
+    return dot(one, other) < 0.0 &&
+           fabs(dot(one, last)) <=
+               FOLD_WIDTH * length(first) * length(axis) * length(last);
+}
+
 /*
- * For a shape whose source needs a plane or torsion that is not there. It was
- * evaluated for two ways off the line. `step` is the difference of the energies
- * in hartree, `change` the largest difference of a derivative of size `size`.
+ * For a shape whose source needs a plane or torsion that is not there, or has
+ * two values. It was evaluated for two ways off the line or out of the plane.
+ * `step` is the difference of the energies in hartree, `change` the largest
+ * difference of a derivative of size `size`.
  */
 int potlibc_limit_kind(double step, double change, double size)
 {

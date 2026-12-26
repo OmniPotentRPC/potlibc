@@ -8,9 +8,10 @@ geometries are the ones where an inverse cosine has no derivative.
 
 The correction takes a torsion. Where that is undefined the energy jumps, and
 the call must say so. The correction also has one form for each hydrogen that F
-can be closer to. Where F is equally far from both, the energy must be the
-deposited one, and the force must be refused if the two forms give different
-ones.
+can be closer to. Where F is equally far from both and the two forms give
+different energies, every call must be refused too. Where they give one energy it
+must be the deposited one, and the force must be refused if the two forms give
+different ones.
 """
 
 from __future__ import annotations
@@ -108,6 +109,22 @@ EQUAL = {
         [1.1032, 0.8619, 0.0, -1.1032, 0.8619, 0.0, 0.0, 2.3, 1.0] + OXYGEN,
         90.91272175033974, False,
     ),
+}
+# F is equally far from both hydrogens, but the O-H bonds differ. In the first two
+# shapes all atoms lie in a plane.
+HALF, HEIGHT = 0.5, math.sqrt(0.75)
+UNEQUAL = {
+    "flat trans": [
+        0.0, 0.0, 0.0, 1.2125 * (1.0 + HALF), 1.2125 * HEIGHT, 0.0, 1.2125, 0.0, 0.0,
+        1.2125 * (1.0 + HALF) + 1.2625, 1.2125 * HEIGHT, 0.0,
+    ],
+    "flat cis": [
+        0.0, 0.0, 0.0, 1.2125 * (1.0 + HALF), 1.2125 * HEIGHT, 0.0, 1.2125, 0.0, 0.0,
+        1.2125 * (1.0 + HALF) - 1.2625 * HALF, (1.2125 + 1.2625) * HEIGHT, 0.0,
+    ],
+    "not flat": [
+        1.1, 0.7, 0.0, 1.1, -0.7, 0.0, 1.7, 0.0, 0.9, 0.0, 0.25, 0.0,
+    ],
 }
 ROTATIONS = (
     ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
@@ -245,6 +262,18 @@ def _check_equal_distances(corrected: Surface, compare) -> None:
             gradient, _ = _derivative_errors(corrected, _bohr(geometry))
             compare(f"gradient, F equally far, {label}", gradient, 0.0,
                     DERIVATIVE_TOLERANCE)
+    for label, geometry in UNEQUAL.items():
+        x = _bohr(geometry)
+        sides = [
+            corrected.energy(x[:6] + [x[6], x[7] + shift] + x[8:])
+            for shift in (1.0e-10, -1.0e-10)
+        ]
+        if abs(sides[0] - sides[1]) < 1.0e-8:
+            raise SystemExit(f"no energy step at {label}: {sides}")
+        for turn, rotation in enumerate(ROTATIONS):
+            for status in corrected.statuses(_turned(x, rotation, 0.7 * turn)):
+                compare(f"status, F equally far, {label}, turn {turn}", status,
+                        DISCONTINUOUS, 0.5)
 
 
 def _derivative_errors(surface: Surface, x: list[float]) -> tuple[float, float]:

@@ -1096,8 +1096,9 @@ _SOC_REPAIRS = {
         xt2(:,3)=xn(:,3)
         xt2(:,4)=xn(:,4)
         call soc_term(xt,xt2,socrg)
-C       1e-8 hartree or hartree/bohr is 6.3e-6 in the units here.
-        vgsoc=between_branches(vgsoc,vg+socrg/349.75d0,6.3d-6)
+C       The unit here is kcal/mol. 1e-8 hartree/bohr is 6.3e-6 of it.
+        vgsoc=between_branches(min(100.0d0,vgsoc),
+     $   min(100.0d0,vg+socrg/349.75d0),627.5d0,6.3d-6)
       endif
       vgsoc=min(100.0d0,vgsoc)
       return
@@ -1841,7 +1842,7 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
 
     ``normal_at_line``, ``torsion_at_line``, ``no_perpendicular_part`` and
     ``trisector_at_line`` do nothing at other shapes. In line they set the result
-    for one way off the line. The adapter compares four ways, see
+    for one way off the line. The adapter compares several ways, see
     ``_line_limit_bridge``. This finds out whether the energy depends on the
     missing plane, however the source uses it.
     """
@@ -1872,6 +1873,14 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
             "  if (torsion_at_line(evalTO, &\n"
             "    (/x(:,i),x(:,j),x(:,k),x(:,l)/), (/i,j,k,l/))) continue\n"
             r"\g<0>",
+            1,
+        )
+        # The coupling of the states takes the torsions of the ring in degrees.
+        replace(
+            r"^ +qr\(iterm\) = evalTO\(x, ii, jj, kk, ll\) *$",
+            r"\g<0>\n"
+            "        if (torsion_at_half_turn(qr(iterm), &\n"
+            "          (/x(:,ii),x(:,jj),x(:,kk),x(:,ll)/))) continue",
             1,
         )
         replace(
@@ -3606,7 +3615,7 @@ end function slope_at_fold
 
 
 def _line_limit_bridge(plan: SurfacePlan) -> str:
-    """Compare the limits from four sides where atoms in line lack a plane."""
+    """Compare the limits from several sides where atoms in line lack a plane."""
     bridge = _energy_bridge(plan)
     if plan.record["id"] not in _LINE_LIMITS:
         return bridge
@@ -3623,16 +3632,18 @@ subroutine potlibc_generated_energy(coords,value,natoms)
   type(dual2), intent(in) :: coords(natoms,3)
   type(dual2), intent(out) :: value
   type(dual2) :: other
-  integer :: way
+  integer :: way,ways,choice
   interface
     subroutine potlibc_state_restore() bind(c)
     end subroutine potlibc_state_restore
   end interface
   call potlibc_source_energy(coords,value,natoms)
-  if (.not.line_met) return
-  do way=1,3
+  ways=line_ways
+  do choice=1,ways*2**half_turns-1
+    way=mod(choice,ways)
     call potlibc_state_restore()
     line_way=way
+    turn_signs=choice/ways
     call potlibc_source_energy(coords,other,natoms)
     call same_limit(value,other)
   end do
@@ -4041,11 +4052,13 @@ def _gradient_kind(plan: SurfacePlan, derivatives: str) -> str:
 
 def _deposited_bridge(plan: SurfacePlan) -> str | None:
     if plan.record["id"] in {
-        *DIABATIC_STATES, "ch5j1", "ch5j2", *_LOWEST_STATE, *_LINE_LIMITS
+        *DIABATIC_STATES, "ch5j1", "ch5j2", "soc-fh2o-nn", *_LOWEST_STATE,
+        *_LINE_LIMITS,
     }:
         # The source has the gradients of the matrix elements, or of one choice
-        # of the incoming hydrogen, but not those of the energy. _LOWEST_STATE has
-        # no vectors, and _LINE_LIMITS needs the energies of several ways off a line.
+        # of a hydrogen, but not those of the energy. _LOWEST_STATE has no vectors,
+        # and _LINE_LIMITS needs the energies of several ways off a line or for both
+        # signs of a torsion.
         return None
     return gradient_bridge(
         plan,

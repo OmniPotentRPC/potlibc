@@ -241,9 +241,15 @@ halfway between the hydrogens. The refused shapes are as wide as the rounding of
 the coordinates. See :doc:`accuracy`.
 
 ``soc-fh2o-nn`` returns the same status where H-O-H is straight, and at a few
-other shapes with three points in line. A small bend gives an energy. Where F is
-equally far from both hydrogens and an O-H bond is long, it returns the energy
-but no force. See :doc:`accuracy`.
+other shapes with three points in line. A small bend gives an energy. It also does
+where F is equally far from both hydrogens and the O-H bonds differ. With equal
+O-H bonds it returns the energy, but no force if the bonds are long. See
+:doc:`accuracy`.
+
+``phsh-aprp`` and the ``phsch3`` surfaces return the same status where a torsion of
+the carbon ring is exactly 180 degrees and the energy jumps. This happens only in a
+strongly bent ring. A shift of one carbon by 1e-9 bohr out of the plane gives the
+energy on that side.
 
 Ownership and concurrency
 -------------------------

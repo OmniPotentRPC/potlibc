@@ -99,9 +99,12 @@ with an atom on its line, the energy itself jumps. The generator adds
 `POTLIBC_ERROR_DISCONTINUOUS`. Where a source uses the plane or torsion in many
 terms, the generator adds `normal_at_line`, `torsion_at_line`,
 `no_perpendicular_part` or `trisector_at_line` instead. They give the limit for
-one way off the line. The adapter evaluates the source for four ways and compares
-the results: energies that differ give that status, derivatives that differ become
-NaN, and equal results are the limit.
+one way off the line. The adapter evaluates the source for four ways, or 17 with
+`trisector_at_line`, and compares the results: energies that differ give that
+status, derivatives that differ become NaN, and equal results are the limit.
+`torsion_at_half_turn` does the same for the two signs of a torsion of 180 degrees,
+where a source takes the torsion as a number. With several such torsions the adapter
+evaluates every combination of signs.
 
 The CBE surface adds a third generated variant on third-order jets
 (`src/jet3_mod.f90`): a value and its first three derivatives along one

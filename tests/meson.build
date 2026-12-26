@@ -377,6 +377,14 @@ test(
 )
 
 test(
+  'ring torsions of 180 degrees',
+  python,
+  args: [files('test_half_turns.py')],
+  env: test_env,
+  timeout: 600,
+)
+
+test(
   'first-order arithmetic',
   python,
   args: [files('test_first_order_arithmetic.py')],

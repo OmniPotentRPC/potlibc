@@ -174,7 +174,10 @@ exactly in line with that point.
 exactly in line. ``nh3code1`` and ``nh3code2`` use the axis that has the same angle
 to the three N-H bonds. There is no single one where two hydrogens are in line with
 nitrogen, on the same side of it. For these surfaces, potlibc compares the limits
-from four sides:
+from four sides, and from 17 for ``nh3code1`` and ``nh3code2``. With one atom about
+14 bohr away, the energy of these two can differ in a few degrees around the line
+only. Of 1280 random straight shapes, one jump was still missed, by 1e-10 hartree.
+The rules are:
 
 - Where the energies differ by more than 1e-11 hartree, every call returns
   :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. The limits were up to 0.3 hartree
@@ -184,6 +187,15 @@ from four sides:
   :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
 - Where all agree, the energy and the forces are returned. This is the case where
   the term of the torsion has no strength, for example.
+
+``phsh-aprp`` and the ``phsch3`` surfaces have one more jump, which needs no atoms
+in line. The coupling of their electronic states takes the six torsions of the
+carbon ring as numbers. Where one is 180 degrees, it is also -180 degrees, and the
+energy differs by up to 6e-3 hartree at strongly bent rings. Four neighboring
+carbons then lie in one plane, with the outer two on opposite sides of the middle
+bond. potlibc compares the energies for each choice of the signs and applies the
+same rules as above. The torsions of an ordinary ring are near zero, and a flat
+molecule keeps its energy and forces.
 
 ``nah25f``, ``nah25f2001``, ``nah25g`` and ``nah25g2001`` use the angle between the
 H-H bond and the line from its center to sodium. With sodium at that center there
@@ -307,7 +319,7 @@ The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
 absolute error is exactly zero for each quantity.
 
-The complete Meson run passed 430 of 430 tests. This includes 387 of 387
+The complete Meson run passed 436 of 436 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with
@@ -371,7 +383,11 @@ they agree.
 
 The test of ``soc-fh2o-nn`` requires the error where its energy jumps, and the
 energies of the original Fortran next to it and where F is equally far from both
-hydrogens.
+hydrogens of a symmetric water molecule.
+
+One more test turns one or two torsions of the ring of thiophenol and thioanisole
+to 180 degrees on nine surfaces. It requires the error in each orientation, and an
+energy and forces for the flat molecules.
 
 Another test covers ``nich4``: the error where its energy jumps, and the
 energies of the original Fortran on both sides and with hydrogen in the metal.
@@ -600,10 +616,12 @@ is a straight H-O-H with one O-H bond of 2 Angstrom.
 The term also has one form for each hydrogen that F can be closer to. Where F is
 equally far from both, the energy can change by up to 0.023 kcal/mol from one
 side to the other when an O-H bond is long. Below 45 kcal/mol the step was at
-most 0.0007 kcal/mol. potlibc returns the deposited energy at these shapes. It
-returns forces and products where both forms agree to 1e-8 hartree and
-hartree/bohr, which holds for ordinary shapes of water with O-H bonds up to
-about 1.25 Angstrom. Otherwise it returns
+most 0.0007 kcal/mol. Where the energies of both sides differ by more than 1e-11
+hartree, potlibc returns :c:enumerator:`POTLIBC_ERROR_DISCONTINUOUS`. They agree
+where both O-H bonds have the same length, because the two sides are then mirror
+images. There potlibc returns the energy. It also returns forces and products if
+those of both forms agree to 1e-8 hartree/bohr, which holds for O-H bonds up to
+about 1.25 Angstrom. Otherwise a call for them returns
 :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`.
 
 Surfaces where equal atoms have different roles
