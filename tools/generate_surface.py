@@ -2120,6 +2120,18 @@ def _always_interchange_bonds(text: str) -> str:
     return text
 
 
+# potlibc takes the lowest state of these sources from ``lowest_eigenvalue``, which
+# leaves the vectors unset. Only the gradient of the source uses them.
+_LOWEST_STATE = {"brh2dim3c", "brh2dim3c2001", "clh2dim3c", "clh2dima", "clh2dims"}
+# A motion out of the plane changes no distance to first order, so the size of the
+# seeds also comes from the second derivatives of the distances.
+_DISTANCE_SEEDS = (
+    "     3   MAX(MAXVAL(ABS(R(1:3)%A)),\n"
+    "     4   MAXVAL(R(1:3)%RE)*MAXVAL(ABS(R(1:3)%AB))),\n"
+    "     5   MAX(1.D0,MAXVAL(ABS(R(1:3)%B))))"
+)
+
+
 def _keep_small_bends(text: str) -> str:
     """Keep the bend terms of a DIM-3C source close to the line.
 
@@ -2128,10 +2140,7 @@ def _keep_small_bends(text: str) -> str:
     order of the two hydrogens near it, and has another curvature inside. The
     elements vanish with the sines, so only the root of zero needs a guard. The
     derivatives of the EISPACK iteration lose their digits near the line, those
-    of ``lowest_eigenvalue`` do not. That routine leaves the vectors unset, which
-    only the energy derivatives of the source use, and the plugin reads none.
-    A motion out of the plane changes no distance to first order, so the size of
-    the seeds also comes from the second derivatives of the distances.
+    of ``lowest_eigenvalue`` do not.
     """
     def replace(pattern: str, replacement: str, count: int) -> None:
         nonlocal text
@@ -2154,11 +2163,48 @@ def _keep_small_bends(text: str) -> str:
         "      IERR = 0\n"
         "      E(1) = lowest_eigenvalue(RESHAPE((/H(1),H(2),H(4),H(7),\n"
         "     1   H(2),H(3),H(5),H(8), H(4),H(5),H(6),H(9),\n"
-        "     2   H(7),H(8),H(9),H(10)/),(/4,4/)),\n"
-        "     3   MAX(MAXVAL(ABS(R(1:3)%A)),\n"
-        "     4   MAXVAL(R(1:3)%RE)*MAXVAL(ABS(R(1:3)%AB))),\n"
-        "     5   MAX(1.D0,MAXVAL(ABS(R(1:3)%B))))", 1,
+        "     2   H(7),H(8),H(9),H(10)/),(/4,4/)),\n" + _DISTANCE_SEEDS, 1,
     )
+    return text
+
+
+def _keep_small_attractions(text: str) -> str:
+    """Keep the digits of the H-Cl states of ``clh2dima`` at large distances.
+
+    Their coupling is the root of ``(H(1,1)-E1)*(E2-H(1,1))``. Both ``H(1,1)`` and
+    ``E1`` are Morse curves, written as ``D*(1-EX)**2-D``. Near 35 bohr the
+    result is smaller than the rounding of ``D``, so the root had no digits and its
+    slope was far too large. The same formulas without the differences keep them.
+    """
+    for pattern, replacement in (
+        (r"^( +)E1=DX\*OMEX\*OMEX-DX *$", r"\1E1=DX*EX*(EX-TWO)"),
+        (r"^( +)H\(1,1\)=D0\*OMEX\*OMEX-D0 *$", r"\1H(1,1)=D0*EX*(EX-TWO)"),
+        (
+            r"^( +)FAC1=E12\*H\(1,1\)-E1\*E2-H\(1,1\)\*H\(1,1\) *$",
+            r"\1FAC1=(H(1,1)-E1)*(E2-H(1,1))",
+        ),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.M)
+        if found != 1:
+            raise ValueError(f"clh2dima has {found} matches for {pattern!r}")
+    return text
+
+
+def _use_lapack_states(text: str) -> str:
+    """Take the lowest state of a six-state ClH2 source from LAPACK.
+
+    Its own ``EIGN`` turns the matrix with angles that come from elements near
+    1e-15 when one atom is far away. The derivatives of these angles are large and
+    have to cancel, so the slope of the energy lost up to all its digits there.
+    ``lowest_eigenvalue`` takes the slopes from the state itself.
+    """
+    text, found = re.subn(
+        r"^ +CALL EIGN\(NDIM,TH,VEC,EN,W,NDIM\) *$",
+        "      EN(1) = lowest_eigenvalue(TH,\n" + _DISTANCE_SEEDS,
+        text, flags=re.M,
+    )
+    if found != 1:
+        raise ValueError("ClH2 source has another call of EIGN")
     return text
 
 
@@ -2166,6 +2212,10 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["id"] in {"brh2dim3c", "brh2dim3c2001", "clh2dim3c"}:
         original = _keep_small_bends(original)
+    if plan.record["id"] in {"clh2dima", "clh2dims"}:
+        original = _use_lapack_states(original)
+    if plan.record["id"] == "clh2dima":
+        original = _keep_small_attractions(original)
     if plan.record["id"] in {"ch5j1", "ch5j2"}:
         original = _set_quintic_end(original)
         original = _trade_incoming_hydrogen(original)
@@ -3920,11 +3970,13 @@ def _gradient_kind(plan: SurfacePlan, derivatives: str) -> str:
 
 def _deposited_bridge(plan: SurfacePlan) -> str | None:
     if plan.record["id"] in {
-        *DIABATIC_STATES, "ch5j1", "ch5j2", "soc-fh2o-nn", *_LINE_LIMITS
+        *DIABATIC_STATES, "ch5j1", "ch5j2", "soc-fh2o-nn", *_LOWEST_STATE,
+        *_LINE_LIMITS,
     }:
         # The source has the gradients of the matrix elements, or of one choice
-        # of a hydrogen, but not those of the energy. The last group needs the
-        # energies of several ways off a line or for both signs of a torsion.
+        # of a hydrogen, but not those of the energy. _LOWEST_STATE has no vectors,
+        # and _LINE_LIMITS needs the energies of several ways off a line or for both
+        # signs of a torsion.
         return None
     return gradient_bridge(
         plan,
