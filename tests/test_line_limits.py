@@ -39,6 +39,14 @@ CASES = (
     ("phoh-aprp", ((0, 6, 12), (0, 1, 7), (1, 0, 6), (1, 2, 3), (7, 0, 9), (8, 5, 12))),
     ("nh3code1 nh3code2", ((0, 1, 2), (0, 3, 1), (1, 2, 3), (1, 0, 2))),
 )
+# Nitrogen, here at the origin, far from three hydrogens and in line with two. The
+# energy can differ in a few degrees around the line only.
+FAR_NITROGEN = (
+    ("nh3code2", (-14.0, 0.0), (-4.0452, 0.0), (-15.1703, 1.0007)),
+    ("nh3code1", (-13.9458, 1.2309), (-16.2939, 0.0), (-12.9356, 0.0)),
+    ("nh3code1", (-14.0, 0.0), (-17.6917, 0.0), (-12.8855, 1.1374)),
+)
+ORIENTATIONS = 12
 
 
 def _shape(numbers: list[int], triple: tuple[int, ...], draw: random.Random) -> Shape:
@@ -112,13 +120,33 @@ def _check(
     return failures, kind
 
 
+def _check_far_nitrogen(api: ctypes.CDLL) -> list[str]:
+    """Each orientation of these shapes must be refused."""
+    failures = []
+    for index, (surface_id, *hydrogens) in enumerate(FAR_NITROGEN):
+        surface = Surface(api, surface_id)
+        draw = random.Random(index)
+        points = {0: [0.0, 0.0, 0.0]}
+        points.update({k: [*xy, 0.0] for k, xy in enumerate(hydrogens, 1)})
+        refused = sum(
+            surface.energy(_turned(points, draw if turn else None))[0] == DISCONTINUOUS
+            for turn in range(ORIENTATIONS)
+        )
+        surface.close()
+        if refused < ORIENTATIONS:
+            failures.append(
+                f"{surface_id}, far shape {index}: refused in {refused} of "
+                f"{ORIENTATIONS} orientations")
+    return failures
+
+
 def main() -> int:
     api = _load_api()
     vector = [ctypes.c_void_p, ctypes.c_size_t, Pointer, Pointer, Pointer]
     api.potlibc_energy_directional_derivative.argtypes = vector
     api.potlibc_hessian_vector_product.argtypes = vector
     totals = {"jumps": 0, "limits": 0, "unclear": 0}
-    failures = []
+    failures = _check_far_nitrogen(api)
     for names, triples in CASES:
         for surface_id in names.split():
             surface = Surface(api, surface_id)
