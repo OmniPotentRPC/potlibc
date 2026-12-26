@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #include "potlibc.h"
+#include "ch52008_unit.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -20,7 +21,8 @@ static const double direction[18] = {
     0.03, -0.02, 0.01, 0.04, -0.06, 0.08, -0.12, 0.16, -0.18,
 };
 static const double expected_energy = 0x1.885b2451b0c60p-6;
-static const double expected_force[18] = {
+/* The force and the product are those of the reference kernel. */
+static const double reference_force[18] = {
     -0x1.8316b6e1e082bp-12, 0x1.1201ad10d0427p-10,
     0x1.2df60c85d1378p-11, 0x1.28b85073adbadp-9,
     -0x1.04481763e2e94p-8, -0x1.4069c0e61ceccp-9,
@@ -31,7 +33,7 @@ static const double expected_force[18] = {
     0x1.a0e04b091d913p-19, 0x1.9bb3feac645efp-12,
     -0x1.8f9e358890dfcp-14, 0x1.4e114dfa1455fp-16,
 };
-static const double expected_hvp[18] = {
+static const double reference_hvp[18] = {
     -0x1.7ddbef4065ddcp-11, 0x1.997d00896570cp-6,
     0x1.95c8d5837a79cp-9, 0x1.1e7f15301e18dp-4,
     -0x1.9c2884f59d46fp-4, 0x1.67ba3cb02433dp-5,
@@ -162,20 +164,22 @@ int main(void)
         return 5;
     }
     for (size_t i = 0; i < 18; ++i) {
-        force_error = fmax(force_error, fabs(force[i] - expected_force[i]));
-        if (!check(force[i], expected_force[i])) {
+        const double expected = reference_force[i] * ch52008_unit;
+        force_error = fmax(force_error, fabs(force[i] - expected));
+        if (!check(force[i], expected)) {
             fprintf(stderr, "CBE force[%zu] got %a expected %a\n", i,
-                    force[i], expected_force[i]);
+                    force[i], expected);
             return 6;
         }
     }
     if (potlibc_hessian_vector_product(handle, 1, x, direction, product) !=
         POTLIBC_SUCCESS) return 7;
     for (size_t i = 0; i < 18; ++i) {
-        hvp_error = fmax(hvp_error, fabs(product[i] - expected_hvp[i]));
-        if (!check(product[i], expected_hvp[i])) {
+        const double expected = reference_hvp[i] * ch52008_unit;
+        hvp_error = fmax(hvp_error, fabs(product[i] - expected));
+        if (!check(product[i], expected)) {
             fprintf(stderr, "CBE HVP[%zu] got %a expected %a\n", i,
-                    product[i], expected_hvp[i]);
+                    product[i], expected);
             return 8;
         }
     }

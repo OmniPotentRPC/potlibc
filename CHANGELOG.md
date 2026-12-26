@@ -222,6 +222,10 @@ All notable changes to potlibc are documented here. The format follows
   publish H Ni Ni Ni, the atoms that their archives let move. They are
   fixed-size surfaces now: `potlibc_create` accepts them, and
   `potlibc_create_sized` returns `POTLIBC_ERROR_ATOM_COUNT_UNEXPECTED`.
+- The forces, Hessian-vector products and jets of `ch52008` are larger by a factor
+  of 1 + 2.06e-6, and the forces now equal the slope of the energy. The source rounds
+  the unit of its gradient. The energy is unchanged. The other surfaces with such a
+  rounded unit already used the exact one.
 - `ch5jg2`, `ch5jg2x` and `ch5jj2` return the energies of their 2001 editions.
   They had converted their constants to internal units twice.
 - Handles that are created or evaluated in parallel no longer read each other's

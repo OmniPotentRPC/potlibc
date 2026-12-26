@@ -4,9 +4,10 @@
 """Check each gradient that potlibc takes from its source.
 
 ``data/gradients.json`` lists the surfaces whose deposited gradient replaces the
-derivative of the energy. At ordinary, bound, distant, straight and flat shapes
-the forces have to equal the slope of the energy along every coordinate. Each
-surface runs in its own process, so one that crashes fails alone.
+derivative of the energy, except ch52008, which always takes its own. At ordinary,
+bound, distant, straight and flat shapes the forces have to equal the slope of the
+energy along every coordinate. Each surface runs in its own process, so one that
+crashes fails alone.
 """
 
 from __future__ import annotations
@@ -68,7 +69,9 @@ def main() -> int:
     if len(sys.argv) > 1:
         return _check(sys.argv[1])
     record = json.loads(RECORD.read_text())["surfaces"]
-    surfaces = [name for name, entry in record.items() if entry["gradient"] == "deposited"]
+    surfaces = ["ch52008"] + [
+        name for name, entry in record.items() if entry["gradient"] == "deposited"
+    ]
 
     def run(surface_id: str) -> int:
         process = subprocess.run(

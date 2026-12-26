@@ -44,7 +44,9 @@ decision and the largest differences for each surface, and the default build
 reads it. Three families of sources round the unit of their gradient, so it is
 off by a constant factor of 2.1e-6, 4e-9 or 1.6e-9. The generator replaces that
 unit with the ratio of the energy and length units of the source. CBE retains
-the deposited analytic force path for bit parity.
+the deposited analytic force path, whose unit is rounded by the first of these
+factors. Its adapter multiplies the forces, the Hessian-vector products and the
+jet by the exact unit over the rounded one.
 
 `src/dual2_mod.f90` is the only source of the derivative rules.
 `tools/arithmetic.py` derives the types with one and three directions from it.
@@ -105,7 +107,8 @@ counted like any other jet operation. The adapter exports the optional symbol
 `POTLIBC_CAP_GRADIENT_JET`. Only `ch52008` carries it, so no other plugin links
 the jet module. The jet is compiled with the surface at `-O3` and
 `-ffp-contract=off`, and reproduces the standalone CBE kernel bit for bit,
-including its operation count. Contraction is off because the compiler default
+including its operation count. The adapter then corrects the unit of the
+gradient. Contraction is off because the compiler default
 `-ffp-contract=fast` forms fused multiply-adds on an FMA target, and those
 operations do not match the reference rounding.
 
