@@ -305,7 +305,10 @@ The release test suite reports:
 
 The CBE regression compares one energy, all 18 force components, and all 18
 HVP components bit-for-bit with committed hexadecimal references. Its maximum
-absolute error is exactly zero for each quantity.
+absolute error is exactly zero for each quantity. The references are the values of
+the deposited kernel. Those of the forces and products are multiplied by
+1 + 2.06e-6, because the source rounds the unit of its gradient to 0.0201723, where
+its energy and length units give 0.0201723416.
 
 The complete Meson run passed 430 of 430 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:

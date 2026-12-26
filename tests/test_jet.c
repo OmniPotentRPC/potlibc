@@ -3,14 +3,16 @@
 
 /* Bit goldens, report and argument checks of potlibc_gradient_jet on the CH5
  * surface. The goldens are the values of the standalone CBE jet kernel of the
- * spectral-instanton reference build: the jet orders, the operation count and
- * the scale of the roundoff report are all reproduced exactly. */
+ * spectral-instanton reference build, times the factor that corrects its unit:
+ * the jet orders, the operation count and the scale of the roundoff report are
+ * all reproduced exactly. */
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "potlibc.h"
 #include "ch52008_jet_oracle.h"
+#include "ch52008_unit.h"
 
 #define N 18
 
@@ -26,13 +28,28 @@ static int same_bits(const double *actual, const double *expected, size_t n)
     return memcmp(actual, expected, n * sizeof(double)) == 0;
 }
 
+static void correct_unit(const double *reference, double *corrected)
+{
+    for (size_t i = 0; i < N; i++) {
+        corrected[i] = reference[i] * ch52008_unit;
+    }
+}
+
 static int check_jet_at(potlibc_handle *handle, const double *x,
                         const double *direction, double energy,
-                        const double *gradient, const double *hvp,
-                        const double *cubic, const double *quartic,
-                        long operations, double scale, long hvp_operations,
-                        double hvp_scale)
+                        const double *reference_gradient,
+                        const double *reference_hvp,
+                        const double *reference_cubic,
+                        const double *reference_quartic, long operations,
+                        double reference_scale, long hvp_operations,
+                        double reference_hvp_scale)
 {
+    const double scale = reference_scale * ch52008_unit;
+    const double hvp_scale = reference_hvp_scale * ch52008_unit;
+    double gradient[N];
+    double hvp[N];
+    double cubic[N];
+    double quartic[N];
     double e;
     double force[N];
     double jet[3 * 2 * N];
@@ -42,6 +59,10 @@ static int check_jet_at(potlibc_handle *handle, const double *x,
     potlibc_jet_report report = {0, 0.0};
     size_t i;
 
+    correct_unit(reference_gradient, gradient);
+    correct_unit(reference_hvp, hvp);
+    correct_unit(reference_cubic, cubic);
+    correct_unit(reference_quartic, quartic);
     if (potlibc_evaluate(handle, 1, x, &e, force) != POTLIBC_SUCCESS ||
         memcmp(&e, &energy, sizeof e) != 0) {
         return 1;
