@@ -2144,22 +2144,6 @@ def _keep_small_bends(text: str) -> str:
     return text
 
 
-def _keep_oxygen_matrix(text: str, states: int) -> str:
-    """Let the plugin read the diabatic matrix that an O3 source diagonalizes."""
-    for pattern, replacement in (
-        (
-            r"^( +)real\*8 :: dpem\(ns,ns\), dvdu\(ns,\d+\) *$",
-            rf"\g<0>\n\1real*8 :: matrix({states},{states})\n"
-            r"\1common /dpemcm/ matrix",
-        ),
-        (r"^( +)! diagonalize dpem *$", r"\1matrix = dpem"),
-    ):
-        text, found = re.subn(pattern, replacement, text, flags=re.M)
-        if found != 1:
-            raise ValueError(f"O3 source has {found} matches for {pattern!r}")
-    return text
-
-
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["id"] in {"brh2dim3c", "brh2dim3c2001", "clh2dim3c"}:
@@ -2674,6 +2658,22 @@ def _distance_call(plan: SurfacePlan, nsurf: str = "1") -> str:
     return "\n".join(declarations)
 
 
+def _keep_oxygen_matrix(text: str, states: int) -> str:
+    """Let the plugin read the diabatic matrix that an O3 source diagonalizes."""
+    for pattern, replacement in (
+        (
+            r"^( +)real\*8 :: dpem\(ns,ns\), dvdu\(ns,\d+\) *$",
+            rf"\g<0>\n\1real*8 :: matrix({states},{states})\n"
+            r"\1common /dpemcm/ matrix",
+        ),
+        (r"^( +)! diagonalize dpem *$", r"\1matrix = dpem"),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.M)
+        if found != 1:
+            raise ValueError(f"O3 source has {found} matches for {pattern!r}")
+    return text
+
+
 # The matrix of a source that also diagonalizes it, by the interface of the source.
 # An O3 source has its matrix in eV. The factor is its own for the energies.
 _MATRIX_OF_SOURCE = {
@@ -2701,35 +2701,38 @@ _MATRIX_OF_SOURCE = {
   matrix=kept*0.0367502d0
 """,
 }
-# Each element has to have one limit where atoms are in line, like the energy in
-# _line_limit_bridge.
-_DIABATS_AT_LINE = """
-subroutine potlibc_generated_diabats(coords,matrix,natoms)
-  use dual2_mod
-  implicit none
-  integer, intent(in) :: natoms
-  type(dual2), intent(in) :: coords(natoms,3)
-  type(dual2), intent(out) :: matrix({states},{states})
-  type(dual2) :: other({states},{states})
-  integer :: way,row,column
-  interface
-    subroutine potlibc_state_restore() bind(c)
-    end subroutine potlibc_state_restore
-  end interface
-  call potlibc_source_diabats(coords,matrix,natoms)
-  if (.not.line_met) return
-  do way=1,3
-    call potlibc_state_restore()
-    line_way=way
-    call potlibc_source_diabats(coords,other,natoms)
+
+
+def _diabats_at_line(plan: SurfacePlan, states: int) -> str:
+    """Compare the limits of each element where atoms in line lack a plane.
+
+    The elements need the same shapes as the energy, so this is the routine of
+    ``_line_limit_bridge`` for a matrix.
+    """
+    bridge = _line_limit_bridge(plan)
+    text = bridge[bridge.index("\nsubroutine potlibc_generated_energy(") :]
+    size = f"({states},{states})"
+    for old, new in (
+        ("potlibc_generated_energy", "potlibc_generated_diabats"),
+        ("potlibc_source_energy", "potlibc_source_diabats"),
+        (" :: value\n", f" :: matrix{size}\n"),
+        (" :: other\n", f" :: other{size}\n  integer :: row,column\n"),
+        ("(coords,value,natoms)", "(coords,matrix,natoms)"),
+        (
+            "    call same_limit(value,other)\n",
+            f"""\
     do column=1,{states}
       do row=1,{states}
         call same_limit(matrix(row,column),other(row,column))
       end do
     end do
-  end do
-end subroutine potlibc_generated_diabats
-"""
+""",
+        ),
+    ):
+        if old not in text:
+            raise ValueError(f"the routine for atoms in line lacks {old!r}")
+        text = text.replace(old, new)
+    return text
 
 
 def _state_coordinates(plan: SurfacePlan) -> str:
@@ -2765,7 +2768,7 @@ subroutine {name}(coords,matrix,natoms)
         )
         return f"""\
 {heading}{body}end subroutine {name}
-""" + (_DIABATS_AT_LINE.format(states=states) if checked else "")
+""" + (_diabats_at_line(plan, states) if checked else "")
     return f"""\
 {heading}  integer :: row,column,nsurf
   interface
