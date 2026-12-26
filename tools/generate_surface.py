@@ -2123,12 +2123,12 @@ def _repair_spline_slope(text: str, surface_id: str) -> str:
     """Keep the slope of an OH2 spline until the call that returns it.
 
     The spline function computes ``DERIV`` with the value, and its next call returns
-    it. Without ``SAVE`` it was undefined there: the gradient was right without
-    optimization and wrong at ``-O2``. A handle has the static storage of its plugin
-    to itself, so the saved value is not shared.
+    it, but the source does not save it, so an optimized build loses it between the
+    calls. A handle has the static storage of its plugin to itself, so the saved
+    value is not shared.
 
-    ``PREM22`` of ``oh2m3a`` also left ``NSURF`` out of a common block, so its ``NDER``
-    was the zero of ``NSURF`` and it computed no derivative of the collinear energy.
+    ``PREM22`` of ``oh2m3a`` leaves ``NSURF`` out of ``/PT2CM/``, so it reads the zero
+    of ``NSURF`` as ``NDER`` and computes no derivative of the collinear energy.
     """
     text, found = re.subn(
         r"^      N = NN *$", r"      SAVE DERIV\n\g<0>", text, flags=re.M
