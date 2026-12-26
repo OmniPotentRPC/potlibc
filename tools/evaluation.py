@@ -262,6 +262,85 @@ end subroutine potlib_plugin_hvp
     )
 
 
+def diabatic_routines(gradient: str, states: int) -> str:
+    """Return the diabatic energies, their couplings and the gradients of both.
+
+    The couplings are the upper triangle of the matrix by rows. A gradient that the
+    caller leaves out is a null pointer in C.
+    """
+    if not states:
+        return ""
+    lanes = direction_names(1 if gradient == DEPOSITED else LANE_COUNT)
+    seeds = {
+        name: f"merge(1.0d0,0.0d0,3*(atom-1)+axis==target+{lane})"
+        for lane, name in enumerate(lanes)
+    }
+    slopes = "".join(
+        f"          if (target+{lane}<=size) "
+        f"{{0}}(k+{lane})=matrix(row,column)%{name}\n"
+        for lane, name in enumerate(lanes)
+    )
+    energy, coupling = map(slopes.format, ("state_gradient", "coupling_gradient"))
+    return f"""
+integer(c_int) function potlib_plugin_diabatic_state_count() bind(c)
+  use iso_c_binding, only: c_int
+  implicit none
+  potlib_plugin_diabatic_state_count={states}
+end function potlib_plugin_diabatic_state_count
+
+subroutine potlib_plugin_diabatic_states(n,x,states,coupling, &
+    state_gradient,coupling_gradient) bind(c)
+  use {FIRST_ORDER}
+  use iso_c_binding, only: c_double,c_int
+  use potlibc_generated_state, only: selected_atoms
+  implicit none
+  integer(c_int), value :: n
+  real(c_double), intent(in) :: x(*)
+  real(c_double), intent(out) :: states(*),coupling(*)
+  real(c_double), intent(out), optional :: state_gradient(*)
+  real(c_double), intent(out), optional :: coupling_gradient(*)
+  type(dual2), allocatable :: coords(:,:)
+  type(dual2) :: matrix({states},{states})
+  integer :: sample,atom,axis,k,target,row,column,pair,size
+  integer(c_int) :: natoms
+  interface
+    subroutine potlibc_state_restore_copy(copy) bind(c)
+      import c_int
+      integer(c_int), value :: copy
+    end subroutine potlibc_state_restore_copy
+  end interface
+  natoms=selected_atoms
+  size=3*natoms
+  allocate(coords(natoms,3))
+  do sample=1,n
+    do target=1,size,{len(lanes)}
+""" + _load({"re": "x(k)", **seeds}, "      ") + f"""\
+      call potlibc_state_restore_copy(0_c_int)
+      call potlibc_generated_diabats(coords,matrix,natoms)
+      pair=(sample-1)*{states * (states - 1) // 2}
+      do row=1,{states}
+        column=row
+        k=(sample-1)*{states}+row
+        states(k)=matrix(row,row)%re
+        k=(k-1)*size+target
+        if (present(state_gradient)) then
+{energy}\
+        end if
+        do column=row+1,{states}
+          pair=pair+1
+          coupling(pair)=matrix(row,column)%re
+          if (.not.present(coupling_gradient)) cycle
+          k=(pair-1)*size+target
+{coupling}\
+        end do
+      end do
+      if (.not.(present(state_gradient).or.present(coupling_gradient))) exit
+    end do
+  end do
+end subroutine potlib_plugin_diabatic_states
+"""
+
+
 def evaluation_routines(gradient: str, *, checked: bool) -> str:
     if gradient == DEPOSITED:
         return deposited_routines(FIRST_ORDER, checked=checked)

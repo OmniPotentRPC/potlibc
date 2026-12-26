@@ -90,6 +90,7 @@ def render(catalog: dict[str, Any]) -> str:
                 f":Atoms: {atom_count(surface['atom_count'])}",
                 f":Charge: {charge(surface['electronic_state'])}",
                 f":Spin multiplicity: {multiplicity(surface['electronic_state'])}",
+                f":Diabatic states: {surface['diabatic_states'] or 'none'}",
                 f":Reference geometry: {geometry(surface['reference_geometry'])}",
                 f":Interface: ``{surface['interface_family']}``",
                 f":Coordinates: {rst(documentation['coordinates']) or missing('Coordinates field')}",

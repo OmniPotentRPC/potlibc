@@ -34,10 +34,11 @@ the coordinate count in both cases.
 ``data/gradients.json`` records which kind each surface uses and how far its
 deposited gradient is from the derivative of the energy.
 ``tools/audit_gradients.py`` makes that record from two builds, one with
-``-Dderivatives=deposited`` and one with ``-Dderivatives=lanes``. The library also
-compares each deposited gradient with the slope of the energy along one generic
-direction, which the same pass carries, and falls back to the derivatives of the
-energy where they differ.
+``-Dderivatives=deposited`` and one with ``-Dderivatives=lanes``. Both need
+``--buildtype=release``, because a source that reads an unset variable can pass
+without optimization. The library also compares each deposited gradient with the
+slope of the energy along one generic direction, which the same pass carries, and
+falls back to the derivatives of the energy where they differ.
 
 Three-atom surfaces need one more step. Their sources often branch where the
 atoms lie on a line, and the mixed lane then lacks the curvature of the skipped
@@ -83,6 +84,19 @@ standalone kernel times the factor 1 + 2.06e-6, with which the adapter corrects 
 rounded unit of the deposited gradient. Contraction is disabled so
 the compiler does not form fused multiply-add instructions on FMA targets,
 preserving bitwise reproducibility against the reference rounding.
+
+Diabatic states
+---------------
+
+A plugin whose source gives a diabatic matrix exports
+``potlib_plugin_diabatic_state_count`` and ``potlib_plugin_diabatic_states``.
+``create_handle()`` resolves both or neither, sets
+:c:macro:`POTLIBC_CAP_DIABATIC_STATES` when they are present, and refuses a
+plugin with only one of them or with fewer than two states. The plugin runs
+``potlibc_generated_diabats`` once for each three coordinates, as the energy
+does for forces, so :c:func:`potlibc_evaluate_diabatic_states` returns the
+elements and their gradients without an eigenvalue, and they keep their
+gradients where states meet.
 
 State isolation
 ---------------

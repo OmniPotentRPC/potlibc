@@ -4,7 +4,8 @@
 name: Build and deploy documentation
 
 on:
-  pull_request: {}
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches:
       - main
@@ -17,13 +18,17 @@ permissions:
 
 # GitHub cancels a waiting run when another one joins its group, so only the
 # deployments from main share a group. A new push to a pull request stops
-# the run of its older commit; a deployment is never stopped.
+# the run of its older commit; a deployment is never stopped. Closing or
+# merging a pull request starts a run that skips every job, so it only stops
+# the unfinished one. github.ref is then the target branch, so the group uses
+# the number.
 concurrency:
   group: ${{ github.event.pull_request && format('docs-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
+    if: github.event.action != 'closed'
     name: Build documentation and examples
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -25,6 +25,14 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_get_reference_geometry()` gives the reference geometry of a surface
   with its description and its place in the deposit, or says that there is none.
   `data/surfaces.json` holds the same charges, spins and geometries.
+- `potlibc_evaluate_diabatic_states()` gives the diabatic energies of a surface,
+  the couplings between the states and the gradients of both, for the 50 surfaces
+  whose source has such a matrix. Before, potlibc gave only its lowest eigenvalue.
+  `potlibc_get_diabatic_state_count()` gives the number of states: two for 33
+  surfaces, such as those of NaFH, NaH2 and NH3, three for 14, and 6 or 14 for
+  the three O3 surfaces with several states. `POTLIBC_CAP_DIABATIC_STATES` marks
+  them, and `data/surfaces.json` and the catalog give the number of states. No
+  existing call or struct changes.
 - The catalog and the accuracy guide say where equal atoms have different roles,
   so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
   `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,
@@ -57,18 +65,24 @@ All notable changes to potlibc are documented here. The format follows
 - Energies and forces are faster for every surface but `ch52008`, which already
   used its deposited gradient. Half of the 387 surfaces are at least 5 times as
   fast, 385 are more than twice as fast, and 80 more than 10 times. `ch4oh2014`
-  goes from 2.0 ms to 0.02 ms, and `ch4t8` is 240 times as fast. 199 surfaces
+  goes from 2.0 ms to 0.02 ms, and `ch4t8` is 240 times as fast. 207 surfaces
   take the forces from the gradient in their source, in one pass. The others
   carry the three coordinates of an atom in one pass, where they took one pass
   for each coordinate. The ABI is the same.
-- Hessian-vector products of the 199 surfaces are at least 4 times as fast, and
+- Hessian-vector products of the 207 surfaces are at least 4 times as fast, and
   half of them 8 times. The other surfaces gain less, 1.4 times in the middle.
 - `data/gradients.json` records for each surface with a gradient in its source
   whether that gradient is the derivative of the energy, and has a derivative of
-  its own, at every tested shape. 44 of 243 fail, and potlibc does not use them.
-  `tools/audit_gradients.py` makes the record. At each call, potlibc also compares
-  the gradient with the slope of the energy along one direction, and
+  its own, at every tested shape. 36 of 243 fail, and potlibc does not use them.
+  `tools/audit_gradients.py` makes the record from two release builds, and refuses
+  to write it from a build without optimization. At each call, potlibc also
+  compares the gradient with the slope of the energy along one direction, and
   differentiates the energy where they differ.
+- `oh2m2ap`, `oh2m2adp`, `oh2m3n`, `oh2m3a` and their 2001 editions take the
+  forces from the gradient in their source. An optimized build had computed that
+  gradient wrongly, because the source reads the slope of a spline without saving
+  it, and `oh2m3a` also left out part of it. potlibc did not use it, so no result
+  was wrong. The build now repairs both.
 
 ### Fixed
 

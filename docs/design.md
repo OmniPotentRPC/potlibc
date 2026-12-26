@@ -41,12 +41,20 @@ computes it, with a build that differentiates each energy. It does so at
 ordinary, bound, distant, straight and flat shapes, and compares the forces with
 the slope of the energy at 20,000 random shapes. `data/gradients.json` holds the
 decision and the largest differences for each surface, and the default build
-reads it. Three families of sources round the unit of their gradient, so it is
+reads it. Both builds need `--buildtype=release`: a source that reads an unset
+variable can pass without optimization and fail with it.
+
+Three families of sources round the unit of their gradient, so it is
 off by a constant factor of 2.1e-6, 4e-9 or 1.6e-9. The generator replaces that
 unit with the ratio of the energy and length units of the source. CBE retains
 the deposited analytic force path, whose unit is rounded by the first of these
 factors. Its adapter multiplies the forces, the Hessian-vector products and the
 jet by the exact unit over the rounded one.
+
+Eight OH2 sources return the slope of a spline from the call after the one that
+computes it, without saving it. The generator adds the missing `SAVE`. Each
+handle has the static data of its plugin to itself, so handles on different
+threads do not share that slope.
 
 `src/dual2_mod.f90` is the only source of the derivative rules.
 `tools/arithmetic.py` derives the types with one and three directions from it.
@@ -71,13 +79,24 @@ Only a product that fails is replaced, or refused at a kink.
 
 Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
 and the 30 surfaces with two states, `DIABATIC_STATES` in
-`tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
-matrix with the first and second derivatives of each element. The energy routine
+`tools/surface_facts.py` names the size of the matrix. The plugin then has
+`potlibc_generated_diabats`, which fills the matrix with the first and second
+derivatives of each element. The energy routine
 passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
 eigenvalue analytically. States within 1e-13 hartree of the lowest one meet it.
 The eigenvalue then has a derivative only if all of these states change alike,
 as they do where all atoms are far apart. Otherwise the derivative is NaN, and
 the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+
+16 sources compute the eigenvalues themselves, and `DIAGONALIZING_SOURCES` names
+them. Their energy stays that of the source, and `potlibc_generated_diabats` takes
+the matrix from the arguments of the source routine. The O3 sources keep it in a
+local array, so the generator adds a common block that shares it.
+
+`potlib_plugin_diabatic_states` runs `potlibc_generated_diabats` once for each
+three coordinates, as the energy path does for forces, and returns the elements
+with their gradients. The host calls it from `potlibc_evaluate_diabatic_states()`.
+No eigenvalue is involved, so the elements have gradients where states meet.
 
 A bend term takes its angle from an inverse cosine, which has no derivative at
 180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`

@@ -105,7 +105,10 @@ typedef enum potlibc_capability {
     POTLIBC_CAP_HVP = UINT32_C(1) << 2,
     /** Directional derivatives of the gradient through third order with a
      *  roundoff report are available (potlibc_gradient_jet). */
-    POTLIBC_CAP_GRADIENT_JET = UINT32_C(1) << 3
+    POTLIBC_CAP_GRADIENT_JET = UINT32_C(1) << 3,
+    /** The energies of the diabatic states, their couplings and the gradients
+     *  of both are available (potlibc_evaluate_diabatic_states). */
+    POTLIBC_CAP_DIABATIC_STATES = UINT32_C(1) << 4
 } potlibc_capability;
 
 /** Highest derivative order of potlibc_gradient_jet. */
@@ -453,6 +456,48 @@ POTLIBC_API potlibc_status potlibc_hessian_vector_product(
 POTLIBC_API potlibc_status potlibc_gradient_jet(
     potlibc_handle *handle, size_t count, size_t order, const double *x,
     const double *direction, double *jet, potlibc_jet_report *report);
+
+/**
+ * Give the number of diabatic states of a surface.
+ *
+ * @param handle Live surface handle.
+ * @param states Receives the number of states, or zero when the deposited
+ * source has no diabatic matrix.
+ * @return POTLIBC_SUCCESS or POTLIBC_ERROR_NULL_POINTER.
+ */
+POTLIBC_API potlibc_status potlibc_get_diabatic_state_count(
+    const potlibc_handle *handle, size_t *states);
+
+/**
+ * Evaluate the diabatic energies and the couplings between the states.
+ *
+ * They are the elements of the matrix in the deposited source: the energies are
+ * its diagonal, and the couplings are the elements above it. With N states from
+ * potlibc_get_diabatic_state_count() there are P = N (N - 1) / 2 couplings, by
+ * rows: 12, 13, ..., 1N, 23, and so on. The states keep the order of the source.
+ * For all surfaces with states, the energy of potlibc_evaluate() is the lowest
+ * eigenvalue of this matrix.
+ *
+ * @param handle Live surface handle.
+ * @param count Number of geometries; must be greater than zero.
+ * @param x Row-major coordinates with shape [count][3 * atom_count], in Bohr.
+ * @param states Output with shape [count][N], in Hartree.
+ * @param coupling Output with shape [count][P], in Hartree. The sign is that of
+ * the source.
+ * @param states_gradient Optional output with shape [count][N][3 * atom_count],
+ * containing the gradient of each diabatic energy in Hartree/Bohr. This is the
+ * derivative itself and not a force, which has the opposite sign.
+ * @param coupling_gradient Optional output with shape
+ * [count][P][3 * atom_count], containing the gradient of each coupling in
+ * Hartree/Bohr.
+ * @return POTLIBC_SUCCESS, POTLIBC_ERROR_UNSUPPORTED when the surface has no
+ * diabatic matrix, or another diagnostic status.
+ *
+ * The operation is available when POTLIBC_CAP_DIABATIC_STATES is set.
+ */
+POTLIBC_API potlibc_status potlibc_evaluate_diabatic_states(
+    potlibc_handle *handle, size_t count, const double *x, double *states,
+    double *coupling, double *states_gradient, double *coupling_gradient);
 
 /**
  * Return a static English description of a status value.

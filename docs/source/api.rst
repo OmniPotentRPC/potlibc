@@ -93,5 +93,11 @@ Functions
 .. doxygenfunction:: potlibc_gradient_jet
    :project: potlibc
 
+.. doxygenfunction:: potlibc_get_diabatic_state_count
+   :project: potlibc
+
+.. doxygenfunction:: potlibc_evaluate_diabatic_states
+   :project: potlibc
+
 .. doxygenfunction:: potlibc_status_string
    :project: potlibc
