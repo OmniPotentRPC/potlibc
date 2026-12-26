@@ -35,6 +35,13 @@
  *   void potlib_plugin_gradient_jet(int count, int order, const double *x,
  *       const double *direction, double *jet[order][count][3 * atom_count],
  *       int64_t *operations, double *scale);
+ * Optional, both or none:
+ *   int potlib_plugin_diabatic_state_count(void);  (N, at least 2)
+ *   void potlib_plugin_diabatic_states(int count, const double *x,
+ *       double *states[count][N], double *coupling[count][N * (N - 1) / 2],
+ *       double *states_gradient[count][N][3 * atom_count],
+ *       double *coupling_gradient[count][N * (N - 1) / 2][3 * atom_count]);
+ *   Each gradient may be NULL.
  * Metadata returns zero on success and nonzero when atom_count is invalid.
  * Optional: const potlibc_atom potlib_plugin_pseudo_atoms[atom_count]; the
  * entries of atoms that are elements have no label.
@@ -59,6 +66,9 @@ typedef void (*directional_fn)(int, const double *, const double *, double *);
 typedef void (*hvp_fn)(int, const double *, const double *, double *);
 typedef void (*gradient_jet_fn)(int, int, const double *, const double *,
                                 double *, int64_t *, double *);
+typedef int (*state_count_fn)(void);
+typedef void (*diabatic_states_fn)(int, const double *, double *, double *,
+                                   double *, double *);
 typedef void (*release_fn)(void);
 typedef void (*on_stop_fn)(void (*)(void *, bool), void *);
 typedef void (*energy_only_fn)(const int *);
@@ -79,6 +89,8 @@ struct potlibc_handle {
     directional_fn directional;
     hvp_fn hvp;
     gradient_jet_fn gradient_jet;
+    diabatic_states_fn diabatic_states;
+    size_t state_count;
     release_fn release;
     int energy_only;
     jmp_buf stop_target;
@@ -115,6 +127,24 @@ static void read_deposit_facts(potlibc_handle *handle)
                3 * handle->atom_count * sizeof(*handle->reference_geometry));
         handle->geometry.coordinates = handle->reference_geometry;
     }
+}
+
+static bool read_diabatic_states(potlibc_handle *handle)
+{
+    const state_count_fn count = (state_count_fn)dlsym(
+        handle->image, "potlib_plugin_diabatic_state_count");
+    int states;
+    handle->diabatic_states = (diabatic_states_fn)dlsym(
+        handle->image, "potlib_plugin_diabatic_states");
+    if (count == NULL || handle->diabatic_states == NULL) {
+        return count == NULL && handle->diabatic_states == NULL;
+    }
+    states = count();
+    if (states < 2) {
+        return false;
+    }
+    handle->state_count = (size_t)states;
+    return true;
 }
 
 static bool valid_id(const char *id)
@@ -355,7 +385,7 @@ static potlibc_status create_handle(const char *surface_id,
         (energy_only_fn)dlsym(handle->image, "potlibc_kink_energy_only");
     if (initialize == NULL || get_atom_count == NULL || metadata == NULL ||
         on_stop == NULL || set_energy_only == NULL ||
-        handle->evaluate == NULL) {
+        handle->evaluate == NULL || !read_diabatic_states(handle)) {
         potlibc_destroy(handle);
         return POTLIBC_ERROR_PLUGIN_ABI;
     }
@@ -432,6 +462,9 @@ static potlibc_status create_handle(const char *surface_id,
     }
     if (handle->gradient_jet != NULL) {
         handle->capabilities |= POTLIBC_CAP_GRADIENT_JET;
+    }
+    if (handle->diabatic_states != NULL) {
+        handle->capabilities |= POTLIBC_CAP_DIABATIC_STATES;
     }
     *result = handle;
     return POTLIBC_SUCCESS;
@@ -761,6 +794,58 @@ potlibc_status potlibc_gradient_jet(
     }
     if (report != NULL) {
         *report = result;
+    }
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_get_diabatic_state_count(const potlibc_handle *handle,
+                                                size_t *states)
+{
+    if (handle == NULL || states == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    *states = handle->state_count;
+    return POTLIBC_SUCCESS;
+}
+
+potlibc_status potlibc_evaluate_diabatic_states(
+    potlibc_handle *handle, size_t count, const double *x, double *states,
+    double *coupling, double *states_gradient, double *coupling_gradient)
+{
+    size_t coordinates;
+    size_t pairs;
+    potlibc_status status;
+    if (handle == NULL || x == NULL || states == NULL || coupling == NULL) {
+        return POTLIBC_ERROR_NULL_POINTER;
+    }
+    if (handle->diabatic_states == NULL) {
+        return POTLIBC_ERROR_UNSUPPORTED;
+    }
+    status = checked_size(handle, count, &coordinates);
+    if (status != POTLIBC_SUCCESS) {
+        return status;
+    }
+    pairs = handle->state_count * (handle->state_count - 1) / 2;
+    /* A plugin counts the elements of its output with a Fortran integer. */
+    if (coordinates >
+        (size_t)INT_MAX / (handle->state_count * handle->state_count)) {
+        return POTLIBC_ERROR_COUNT_RANGE;
+    }
+    if (!finite_values(coordinates, x)) {
+        return POTLIBC_ERROR_NONFINITE_INPUT;
+    }
+    if (setjmp(handle->stop_target) != 0) {
+        return handle->stop_status;
+    }
+    handle->diabatic_states((int)count, x, states, coupling, states_gradient,
+                            coupling_gradient);
+    if (!finite_values(count * handle->state_count, states) ||
+        !finite_values(count * pairs, coupling) ||
+        (states_gradient != NULL &&
+         !finite_values(coordinates * handle->state_count, states_gradient)) ||
+        (coupling_gradient != NULL &&
+         !finite_values(coordinates * pairs, coupling_gradient))) {
+        return POTLIBC_ERROR_NONFINITE_RESULT;
     }
     return POTLIBC_SUCCESS;
 }

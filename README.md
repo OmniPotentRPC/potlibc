@@ -51,6 +51,11 @@ report holds the jet operation count and the largest magnitude among the
 gradient and the returned orders. Their product with `DBL_EPSILON` is an
 operation-count estimate of the roundoff, not a rigorous bound. Other surfaces
 return `POTLIBC_ERROR_UNSUPPORTED` for it.
+50 surfaces come from a matrix of diabatic energies and couplings.
+`potlibc_get_diabatic_state_count()` gives the number of states, and
+`potlibc_evaluate_diabatic_states()` gives the energy of each state, the couplings
+between them and the gradients of both. 33 surfaces have two states, 14 have
+three, and three O3 surfaces have 6 or 14.
 The all-surface consistency test uses
 `potlibc_energy_directional_derivative()` as the dual oracle for each
 analytic force, and a Richardson-extrapolated centered difference of that

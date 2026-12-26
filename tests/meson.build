@@ -231,6 +231,14 @@ test(
 )
 
 test(
+  'diabatic states and couplings',
+  python,
+  args: [files('test_diabatic_states.py')],
+  env: test_env,
+  timeout: 120,
+)
+
+test(
   'FH2O surfaces',
   python,
   args: [files('test_fh2o.py')],

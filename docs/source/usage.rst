@@ -106,6 +106,53 @@ does not allocate or expose a dense Hessian.
    :language: c
    :linenos:
 
+Diabatic states
+---------------
+
+50 surfaces come from a matrix of diabatic energies and couplings, and their
+energy is its lowest eigenvalue. :c:func:`potlibc_get_diabatic_state_count` gives
+the number of states, which is zero for the other surfaces, and
+:c:func:`potlibc_evaluate_diabatic_states` gives the elements of the matrix and
+their gradients:
+
+.. code-block:: c
+
+   size_t states;
+   potlibc_get_diabatic_state_count(surface, &states); /* 2 for nafh2d */
+
+   double energies[2], coupling[1];
+   double energy_gradients[2][9], coupling_gradient[1][9];
+   potlibc_evaluate_diabatic_states(surface, 1, x, energies, coupling,
+                                    energy_gradients[0], coupling_gradient[0]);
+
+With ``N`` states there are ``N (N - 1) / 2`` couplings, in the order 12, 13, ...,
+1N, 23, and so on. Both gradients are derivatives and not forces, and each may be
+``NULL``. The order of the states and the sign of the couplings are those of the
+source. The catalog lists the number of states of each surface. These surfaces
+have them:
+
+.. list-table::
+   :header-rows: 1
+
+   * - States
+     - Surfaces
+   * - 2
+     - ``nafh1v``, ``nafh1v2001``, ``nafh2d``, ``nafh2v``, ``lifhd``, ``lifhj``,
+       ``lifhjs``, ``nah25f``, ``nah25f2001``, ``nah25g``, ``nah25g2001``,
+       ``nah26-der``, the six ``nah2-7`` surfaces, ``brh2so``, ``brh2so2001``,
+       ``brh2secd``, the five ``mch-*``, the three ``mxh-*``, ``yrh-der``,
+       ``ch3nh2``, ``nh3code1`` and ``nh3code2``
+   * - 3
+     - ``h3pluskbnn``, ``h3pluskbnnd``, ``h3plusuno``, ``h3plusunod``,
+       ``phoh-aprp``, ``phsh-aprp`` and the eight ``phsch3-*``
+   * - 6
+     - ``o3-6-5ap-2023``
+   * - 14
+     - ``o3-14-3ap-2022`` and ``o3-14-3ap-2023``
+
+``h3dmbe`` and ``h3dmbe2001`` also describe an excited state. Their source gives
+its adiabatic energy and no diabatic matrix, so they have no states here.
+
 Gradient jets
 -------------
 

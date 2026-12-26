@@ -3,6 +3,7 @@
  */
 #include "potlibc.h"
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -141,6 +142,63 @@ static int check_geometries(potlibc_handle *cbe)
     return 0;
 }
 
+static int check_diabatic_states(potlibc_handle *cbe)
+{
+    static const double shape[9] = {0.0, 0.0, 0.0, 3.19, 0.0, 0.0, 3.04, 1.9, 0.0};
+    potlibc_handle *handle;
+    potlibc_metadata metadata;
+    size_t count = 9;
+    double states[2], coupling[1], slope[18], coupling_slope[9], energy;
+    if (potlibc_get_diabatic_state_count(NULL, &count) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_diabatic_state_count(cbe, NULL) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_get_diabatic_state_count(cbe, &count) != POTLIBC_SUCCESS ||
+        count != 0 || potlibc_get_metadata(cbe, &metadata) != POTLIBC_SUCCESS ||
+        (metadata.capabilities & POTLIBC_CAP_DIABATIC_STATES) != 0 ||
+        potlibc_evaluate_diabatic_states(cbe, 1, x, states, coupling, NULL,
+                                         NULL) != POTLIBC_ERROR_UNSUPPORTED)
+        return 1;
+    if (potlibc_create("nafh2d", &handle) != POTLIBC_SUCCESS) return 1;
+    if (potlibc_get_diabatic_state_count(handle, &count) != POTLIBC_SUCCESS ||
+        count != 2 ||
+        potlibc_get_metadata(handle, &metadata) != POTLIBC_SUCCESS ||
+        (metadata.capabilities & POTLIBC_CAP_DIABATIC_STATES) == 0)
+        return 1;
+    if (potlibc_evaluate_diabatic_states(handle, 1, shape, NULL, coupling,
+                                         NULL, NULL) !=
+            POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_evaluate_diabatic_states(handle, 1, shape, states, NULL, NULL,
+                                         NULL) != POTLIBC_ERROR_NULL_POINTER ||
+        potlibc_evaluate_diabatic_states(handle, 0, shape, states, coupling,
+                                         NULL, NULL) !=
+            POTLIBC_ERROR_INVALID_COUNT ||
+        potlibc_evaluate_diabatic_states(handle, INT_MAX, shape, states,
+                                         coupling, NULL, NULL) !=
+            POTLIBC_ERROR_COUNT_RANGE ||
+        potlibc_evaluate_diabatic_states(
+            handle, 1, (double[9]){NAN}, states, coupling, NULL, NULL) !=
+            POTLIBC_ERROR_NONFINITE_INPUT)
+        return 1;
+    if (potlibc_evaluate_diabatic_states(handle, 1, shape, states, coupling,
+                                         slope, coupling_slope) !=
+            POTLIBC_SUCCESS ||
+        potlibc_evaluate(handle, 1, shape, &energy, NULL) != POTLIBC_SUCCESS)
+        return 1;
+    if (fabs(states[0] - 0.07133055764822) > 1e-12 ||
+        fabs(coupling[0] - 0.03520979426618) > 1e-12 ||
+        fabs(states[1] - 0.07099259391866) > 1e-12 ||
+        fabs(0.5 * (states[0] + states[1]) -
+             hypot(0.5 * (states[0] - states[1]), coupling[0]) - energy) > 1e-14)
+        return 1;
+    for (size_t i = 0; i < 9; ++i)
+        if (!isfinite(slope[i]) || !isfinite(slope[9 + i]) ||
+            !isfinite(coupling_slope[i]))
+            return 1;
+    potlibc_destroy(handle);
+    return 0;
+}
+
 int main(void)
 {
     potlibc_handle *handle;
@@ -191,6 +249,11 @@ int main(void)
         fprintf(stderr,
                 "potlibc_get_reference_geometry gives a wrong geometry\n");
         return 11;
+    }
+    if (check_diabatic_states(handle)) {
+        fprintf(stderr,
+                "potlibc_evaluate_diabatic_states gives a wrong matrix\n");
+        return 12;
     }
     printf("CBE energy=%a energy_abs_error=%a force_max_abs_error=%a "
            "hvp_max_abs_error=%a\n",

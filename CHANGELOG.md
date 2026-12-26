@@ -25,6 +25,14 @@ All notable changes to potlibc are documented here. The format follows
 - `potlibc_get_reference_geometry()` gives the reference geometry of a surface
   with its description and its place in the deposit, or says that there is none.
   `data/surfaces.json` holds the same charges, spins and geometries.
+- `potlibc_evaluate_diabatic_states()` gives the diabatic energies of a surface,
+  the couplings between the states and the gradients of both, for the 50 surfaces
+  whose source has such a matrix. Before, potlibc gave only its lowest eigenvalue.
+  `potlibc_get_diabatic_state_count()` gives the number of states: two for 33
+  surfaces, such as those of NaFH, NaH2 and NH3, three for 14, and 6 or 14 for
+  the three O3 surfaces with several states. `POTLIBC_CAP_DIABATIC_STATES` marks
+  them, and `data/surfaces.json` and the catalog give the number of states. No
+  existing call or struct changes.
 - The catalog and the accuracy guide say where equal atoms have different roles,
   so that their order changes the energy: `ch5jg2001x`, `ch5jg2x`, `ch5jgx`,
   `ch5jg2008x`, `ch5j1`, `ch5j2`, `nh4`, `nh42001`, `nh42009`, `nh3oh-2013`,

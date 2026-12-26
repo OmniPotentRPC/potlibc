@@ -170,6 +170,49 @@ class Internal:
         return f'{self.file}: "{self.quote}"'
 
 
+# Surfaces whose source gives the elements of a diabatic matrix, and the number of
+# states. NSURF counts the elements of the upper triangle by columns. potlibc
+# computes the ground state, the lowest eigenvalue.
+DIABATIC_STATES = {
+    "h3pluskbnn": 3,
+    "h3pluskbnnd": 3,
+    "h3plusuno": 3,
+    "h3plusunod": 3,
+    **dict.fromkeys(
+        (
+            "brh2secd", "brh2so", "brh2so2001", "lifhd", "lifhj", "lifhjs",
+            "mch-sb", "mch-sl", "mch-tl", "mch-wb", "mch-wl", "mxh-sbd",
+            "mxh-sld", "mxh-wld", "nafh1v", "nafh1v2001", "nafh2d", "nafh2v",
+            "nah2-7l", "nah2-7l2001", "nah2-7ld", "nah2-7s", "nah2-7s2001",
+            "nah2-7sd", "nah25f", "nah25f2001", "nah25g", "nah25g2001",
+            "nah26-der", "yrh-der",
+        ),
+        2,
+    ),
+}
+# Surfaces whose source computes such a matrix and its eigenvalues.
+DIAGONALIZING_SOURCES = {
+    **dict.fromkeys(("ch3nh2", "nh3code1", "nh3code2"), 2),
+    **dict.fromkeys(
+        (
+            "phoh-aprp", "phsh-aprp", "phsch3-aprp", "phsch3-ia", "phsch3-ii",
+            "phsch3-iii", "phsch3-s-1-8", "phsch3-s-2-0", "phsch3-s-2-2",
+            "phsch3-s-2-5",
+        ),
+        3,
+    ),
+    "o3-6-5ap-2023": 6,
+    "o3-14-3ap-2022": 14,
+    "o3-14-3ap-2023": 14,
+}
+
+
+def diabatic_states(record: dict[str, Any]) -> int:
+    """Give the number of diabatic states in the source, or zero."""
+    surface = record["id"]
+    return {**DIABATIC_STATES, **DIAGONALIZING_SOURCES}.get(surface, 0)
+
+
 def _read(vendor: Path, file: str, member: str | None = None) -> str:
     path = vendor / file
     if member is None:

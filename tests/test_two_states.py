@@ -119,11 +119,10 @@ CROSSINGS = [
 
 
 def _failures(
-    api, handle, surface_id: str, x: list[float], lowest: float,
-    elements: list[float],
+    api, handle, x: list[float], lowest: float, elements: list[float],
 ) -> list[str]:
     failures = []
-    found = _elements(surface_id, x, states=2)
+    found = _elements(api, handle, x, states=2)
     if max(abs(a - b) for a, b in zip(found, elements)) > 1.0e-12:
         failures.append(f"the matrix is {found}, not {elements}")
     status, energy, force = _evaluate(api, handle, x)
@@ -175,9 +174,7 @@ def main() -> int:
             handle = _open(api, surface_id)
             failures += [
                 f"{surface_id}: {failure}"
-                for failure in _failures(
-                    api, handle, surface_id, x, lowest, elements
-                )
+                for failure in _failures(api, handle, x, lowest, elements)
             ]
             # The coupling of some surfaces falls below 1e-100 hartree.
             for side in range(3, 31):

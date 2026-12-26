@@ -14,12 +14,7 @@ from __future__ import annotations
 
 import ctypes
 import itertools
-import json
 import math
-import os
-import subprocess
-import sys
-from pathlib import Path
 
 from test_atom_order import _load_api
 
@@ -78,39 +73,31 @@ def _slope(function, x: list[float], direction: list[float]) -> float:
     return (8 * (value[0] - value[1]) - (value[2] - value[3])) / (12 * step)
 
 
-def _print_elements(surface_id: str, x: list[float], states: int) -> None:
-    """Print the upper triangle of a plugin's matrix by columns.
-
-    It goes to stderr because some deposits write to stdout.
-    """
-    plugin = ctypes.CDLL(
-        str(next(Path(os.environ["POTLIBC_PLUGIN_DIR"]).glob(
-            f"libpotlibc-{surface_id}.*[!p]")))
+def _elements(api, handle, x: list[float], states: int = 3) -> list[float]:
+    """Return the upper triangle of the diabatic matrix by columns."""
+    pointer = ctypes.POINTER(ctypes.c_double)
+    api.potlibc_evaluate_diabatic_states.argtypes = [
+        ctypes.c_void_p, ctypes.c_size_t, *[pointer] * 5
+    ]
+    energies = (ctypes.c_double * states)()
+    couplings = (ctypes.c_double * (states * (states - 1) // 2))()
+    status = api.potlibc_evaluate_diabatic_states(
+        handle, 1, (ctypes.c_double * 9)(*x), energies, couplings, None, None
     )
-    # Each number has a value and three derivatives, in the order of Fortran.
-    coordinates = (ctypes.c_double * 36)()
-    for atom, axis in itertools.product(range(3), range(3)):
-        coordinates[4 * (atom + 3 * axis)] = x[3 * atom + axis]
-    matrix, atoms = (ctypes.c_double * (4 * states**2))(), ctypes.c_int(3)
-    plugin.potlib_plugin_initialize()
-    plugin.potlibc_generated_diabats_(coordinates, matrix, ctypes.byref(atoms))
-    print(json.dumps([
-        matrix[4 * (row + states * column)]
+    if status:
+        raise SystemExit(f"the matrix has status {status}")
+    pairs = list(itertools.combinations(range(states), 2))
+    return [
+        energies[row] if row == column else couplings[pairs.index((row, column))]
         for column in range(states) for row in range(column + 1)
-    ]), file=sys.stderr)
-
-
-def _elements(surface_id: str, x: list[float], states: int = 3) -> list[float]:
-    # The library loads its own copy of a plugin, so this one has its process.
-    command = [sys.executable, __file__, surface_id, json.dumps(x), str(states)]
-    return json.loads(subprocess.run(command, check=True, capture_output=True).stderr)
+    ]
 
 
 def _failures(api, handle, surface_id: str) -> list[str]:
     failures = []
     for shape, lowest, elements in REFERENCES[surface_id]:
         flat = [value for atom in shape for value in atom]
-        found = _elements(surface_id, flat)
+        found = _elements(api, handle, flat)
         if max(abs(a - b) for a, b in zip(found, elements)) > 1.0e-13:
             failures.append(f"the matrix is {found}, not {elements}")
         for order in itertools.permutations(range(3)):
@@ -161,9 +148,6 @@ def _crossing_failures(api, handle, surface_id: str) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) == 4:
-        _print_elements(sys.argv[1], json.loads(sys.argv[2]), int(sys.argv[3]))
-        return 0
     api = _load_api()
     api.potlibc_hessian_vector_product.argtypes = [
         ctypes.c_void_p, ctypes.c_size_t, *[ctypes.POINTER(ctypes.c_double)] * 3

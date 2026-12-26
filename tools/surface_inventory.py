@@ -18,7 +18,11 @@ from typing import Any
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from surface_facts import electronic_state, reference_geometry  # noqa: E402
+from surface_facts import (  # noqa: E402
+    diabatic_states,
+    electronic_state,
+    reference_geometry,
+)
 
 FORTRAN_SUFFIXES = {".f", ".F", ".f90", ".F90"}
 EXPECTED_FILE_COUNT = 403
@@ -1541,6 +1545,7 @@ def inventory(vendor: Path) -> dict[str, Any]:
     for record in records.values():
         if record["_surface"]:
             record["electronic_state"] = electronic_state(record, vendor)
+            record["diabatic_states"] = diabatic_states(record)
             record["reference_geometry"] = reference_geometry(record, vendor)
 
     build_dependencies(records)
