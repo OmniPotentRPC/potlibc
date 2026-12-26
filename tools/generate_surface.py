@@ -1965,6 +1965,18 @@ def _mark_line_limits(text: str, surface_id: str) -> str:
             "     $   (/k,j,l/),u)) si=1.0d0\n",
             1,
         )
+        # The coupling of the states takes the torsions of the ring as numbers.
+        replace(
+            r"^(?=C Test\nC +do i=1,nqtc *$)",
+            "      do i=1,ntot\n"
+            "        if (torsion_at_half_turn(qtc(i),(/\n"
+            "     $     X(itot(1,i)),Y(itot(1,i)),Z(itot(1,i)),\n"
+            "     $     X(itot(2,i)),Y(itot(2,i)),Z(itot(2,i)),\n"
+            "     $     X(itot(3,i)),Y(itot(3,i)),Z(itot(3,i)),\n"
+            "     $     X(itot(4,i)),Y(itot(4,i)),Z(itot(4,i))/))) continue\n"
+            "      enddo\n",
+            1,
+        )
     elif surface_id == "h2o2":
         replace(
             r"^( +)THOOH = ACOS\(N/D\).*$",

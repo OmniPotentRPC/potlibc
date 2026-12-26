@@ -351,11 +351,12 @@ All notable changes to potlibc are documented here. The format follows
   two sides differ, as they can by 4e-5 hartree. Rounding had decided which one
   came back. Where only the forces differ, it returns the energy and refuses the
   force.
-- `phsh-aprp` and the eight `phsch3` surfaces return the same error where a torsion
-  of the ring is exactly 180 degrees and the energy jumps. The coupling of their
-  states takes these torsions as numbers, and 180 degrees is also -180. The energy
-  steps by up to 6e-3 hartree there at strongly bent rings. A flat molecule has no
-  such step and keeps its energy and forces.
+- `phoh-aprp`, `phsh-aprp` and the eight `phsch3` surfaces return the same error
+  where a torsion of the ring is exactly 180 degrees and the energy jumps. The
+  coupling of their states takes these torsions as numbers, and 180 degrees is also
+  -180. The energy steps by up to 6e-3 hartree there at strongly bent rings, and by
+  up to 2e-2 hartree for `phoh-aprp` with a stretched O-H bond. A flat molecule has
+  no such step and keeps its energy and forces.
 - 40 surfaces of methane, ammonia, silane and germane reactions return
   `POTLIBC_ERROR_DISCONTINUOUS` where three hydrogens are exactly in line and
   the central atom is beside that line. Their out-of-plane bend uses the plane of

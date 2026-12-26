@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Rohit Goswami
 # SPDX-License-Identifier: BSD-3-Clause
-"""Check thiophenol and thioanisole where a torsion of the ring is 180 degrees.
+"""Check phenol, thiophenol and thioanisole where a torsion of the ring is 180 degrees.
 
 The coupling of the electronic states takes the torsions of the ring as numbers,
 and 180 degrees is also -180. Where the two give different energies, every call
@@ -29,6 +29,8 @@ JUMP = 2.0e-8
 SAME_FORCE = 1.0e-3
 SURFACES = {
     "phsh-aprp": _phenol(1.77, 96.0, 1.34),
+    # The two energies differ by less than 1e-8 at the bond length of 0.963.
+    "phoh-aprp": _phenol(1.37, 109.0, 1.3),
     **{f"phsch3-{name}": _thioanisole for name in (
         "aprp", "ia", "ii", "iii", "s-1-8", "s-2-0", "s-2-2", "s-2-5")},
 }
