@@ -246,10 +246,10 @@ where F is equally far from both hydrogens and the O-H bonds differ. With equal
 O-H bonds it returns the energy, but no force if the bonds are long. See
 :doc:`accuracy`.
 
-``phsh-aprp`` and the ``phsch3`` surfaces return the same status where a torsion of
-the carbon ring is exactly 180 degrees and the energy jumps. This happens only in a
-strongly bent ring. A shift of one carbon by 1e-9 bohr out of the plane gives the
-energy on that side.
+``phoh-aprp``, ``phsh-aprp`` and the ``phsch3`` surfaces return the same status
+where a torsion of the carbon ring is exactly 180 degrees and the energy jumps.
+This happens only in a strongly bent ring. A shift of one carbon by 1e-9 bohr out
+of the plane gives the energy on that side.
 
 Ownership and concurrency
 -------------------------
