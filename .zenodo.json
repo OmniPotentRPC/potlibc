@@ -2,7 +2,7 @@
   "title": "potlibc",
   "upload_type": "software",
   "description": "potlibc provides a stable C ABI for all 387 surface versions in the PotLib 2023 deposit. Each handle loads a private in-memory copy of its generated surface plugin, isolating Fortran COMMON and SAVE state without a global lock or an ELF namespace per handle. Every surface provides energy, analytic forces, and a forward-dual Hessian-vector product without materializing the Hessian.",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "creators": [
     {
       "name": "Goswami, Rohit",

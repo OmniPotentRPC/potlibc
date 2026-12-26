@@ -5,7 +5,51 @@
 All notable changes to potlibc are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-26
+
+**Read this first if you used 0.2.2.** Many surfaces return other numbers now.
+Repeat a calculation that used one of them. The entries under Fixed give the
+size of each change and its reason.
+
+- 83 surfaces have another energy at ordinary shapes, or had none:
+  - The 30 surfaces with a 2x2 diabatic matrix return the ground state instead of
+    the first element: `lifhd`, `lifhj`, `lifhjs`, `nafh1v`, `nafh1v2001`,
+    `nafh2d`, `nafh2v`, all `nah2*`, `mch-*` and `mxh-*` surfaces, `yrh-der`,
+    `brh2so`, `brh2so2001` and `brh2secd`.
+  - The four H3+ surfaces also return the ground state: `h3pluskbnn`,
+    `h3pluskbnnd`, `h3plusuno` and `h3plusunod`.
+  - 13 surfaces returned zero: `ch4cl`, `ch4o00`, `ch4o98`, `ch4oh`, `ch5j1`,
+    `ch5j2`, `ch5jgx`, `ch5jj`, `geh5`, `nh4`, `sih5-2`, `h3-bh` and `oh3`.
+  - Ten had lost parameters: `ch4t8`, `clh2dims`, `n4pes-l-imls-g2-v1`,
+    `oh2dim`, `oh2m2adp`, `oh2m2ap`, `oh2m3a`, `oh2m3n`, `oh2pol` and `pes-h3cl`.
+  - 17 have other corrections: `ch5jg2`, `ch5jg2x`, `ch5jj2`, `ch5jg2001`,
+    `ch5jg2008`, `ch4o95-2001`, `ch4f-so`, `ch4f-noso`, `f2h2s2`, `f2h2s2-2001`,
+    `f2h2sqsbde`, `bjkkl`, `h3dmbev`, `fh2o-pipnn`, `niheam5`, `oh2sl2001` with a
+    distance above 30 bohr, and `nh3cn` by up to 1e-8 hartree.
+  - Nine gave no energy, or ended the program: `clh2g1`, `soc-fh2o-nn`, `nich4`,
+    `niheam6`, `niheam7` and the four N2O surfaces.
+- The energies of the other 304 agree with 0.2.2 to 1e-11 hartree at ordinary
+  shapes. They need not have the same bits. A few of these surfaces change at
+  special shapes, such as atoms in line.
+- The forces, Hessian-vector products and jets of `ch52008` are larger by a factor
+  of 1 + 2.06e-6, so they no longer have the bits of the reference kernel. Its
+  energy has the same bits as before.
+- The forces of `nafh2d`, `clh2dima`, `oh2sl`, `oh2m3a`, `oh2m3n` and the 2001
+  editions of the last three were wrong at some shapes. So were Hessian-vector
+  products of many surfaces with three atoms in line or four in a plane.
+- 190 surfaces publish other atomic numbers. Check code that takes elements or
+  masses from `potlibc_metadata.atomic_numbers`. The order of the coordinates is
+  the same. The four N2O surfaces take three atoms instead of four.
+- More calls return an error, where the energy jumps or has a kink, and a surface
+  no longer ends the program with `STOP`. Treat every status other than
+  `POTLIBC_SUCCESS` as a failure. Four values are new.
+- `nich4` and `niheam5` to `niheam7` have a fixed size: create them with
+  `potlibc_create`.
+
+A program compiled with 0.2.2 runs with 0.3.0 without a new build. The library
+name `libpotlibc.so.0`, the structs and the old status values are the same.
+Install the library together with its surfaces: 0.3.0 refuses the surface files of
+0.2.2 with `POTLIBC_ERROR_PLUGIN_ABI`.
 
 ### Added
 
@@ -48,6 +92,8 @@ All notable changes to potlibc are documented here. The format follows
   their Morse term between carbon and fluorine or oxygen uses the C-H length, and
   why potlibc keeps it. Those of the first two name the paper with the published
   saddle points, which their headers do not cite.
+- `POTLIBC_ERROR_ATOM_INDEX` is appended to the status enum. `potlibc_get_atom()`
+  returns it for an atom that the surface does not have.
 - `POTLIBC_ERROR_SURFACE_STOPPED` is appended to the status enum. A deposited
   source that executes `STOP` now makes the call return this status. Before, it
   ended the calling program, with exit code 0. The handle stays usable. This
@@ -59,6 +105,10 @@ All notable changes to potlibc are documented here. The format follows
   energy of the surface jumps at the geometry, so that no value is right.
   `nich4` returns it with carbon at z = 0, where it had returned
   `POTLIBC_ERROR_NONFINITE_RESULT`.
+- The Meson option `derivatives` chooses where forces come from. The default,
+  `recorded`, uses the gradient of a source where a test found it exact.
+- The manual is at <https://potlibc.rgoswami.me/>. Its pages have descriptions and
+  a preview image for shared links.
 
 ### Changed
 
@@ -229,7 +279,8 @@ All notable changes to potlibc are documented here. The format follows
   geometry through a common block that the source does not read. Nine of them
   have a POTLIB 2001 edition and agree with it.
 - `clh2g1` and `nich4` ended the calling program at the first evaluation, and
-  `niheam6` and `niheam7` crashed. All of them, and `niheam5`, return energies.
+  `niheam6` and `niheam7` crashed. All of them return energies now. `niheam5` had
+  returned about -313 hartree, and now returns the energy of the deposit.
   The nickel surfaces reproduce the energies and gradients that the deposit
   ships for them.
 - `nich4` publishes the atoms H H H H C, and `niheam5`, `niheam6` and `niheam7`
