@@ -82,6 +82,19 @@ including the reported operation count and scale. Contraction is disabled so
 the compiler does not form fused multiply-add instructions on FMA targets,
 preserving bitwise reproducibility against the reference rounding.
 
+Diabatic states
+---------------
+
+A plugin whose source gives a diabatic matrix exports
+``potlib_plugin_diabatic_state_count`` and ``potlib_plugin_diabatic_states``.
+``create_handle()`` resolves both or neither, sets
+:c:macro:`POTLIBC_CAP_DIABATIC_STATES` when they are present, and refuses a
+plugin with only one of them or with fewer than two states. The plugin runs
+``potlibc_generated_diabats`` once for each three coordinates, as the energy
+does for forces, so :c:func:`potlibc_evaluate_diabatic_states` returns the
+elements and their gradients without an eigenvalue, and they keep their
+gradients where states meet.
+
 State isolation
 ---------------
 

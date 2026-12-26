@@ -276,20 +276,20 @@ surfaces also give the ground state, and it agrees with potlibc.
 themselves.
 :c:func:`potlibc_evaluate_diabatic_states` returns the elements of all these
 matrices with their gradients. They agree with the deposited files to 1e-9
-hartree, except for ``phsh-aprp`` and the ``phsch3-*`` surfaces. There the energies of
-the states differ by up to 4e-8 hartree, because the files round the force-field
-constants to single precision and potlibc reads them in double precision. The O3 files hold the
-matrix in eV, and potlibc converts it with the factor that they use for their
-energies.
+hartree, except for ``phsh-aprp`` and the ``phsch3-*`` surfaces. There the
+energies of the states differ by up to 4e-8 hartree, because the files round the
+force-field constants to single precision and potlibc reads them in double
+precision. The O3 files hold the matrix in eV, and potlibc converts it with the
+factor that they use for their energies.
 
 Where the two lowest states meet, the energy has a kink and no gradient, and
 every call that needs the energy returns
 :c:enumerator:`POTLIBC_ERROR_NONFINITE_RESULT`. The diabatic energies and the
-couplings have gradients there. The KBNN surfaces have such a kink at equilateral
-shapes with a side below 0.676 bohr. The NaH2 surfaces have one at some shapes with
-both hydrogens at the same distance from Na, and the ``mch-*`` surfaces along a line
-of bent shapes. States within 1e-13 hartree count as equal, so a crossing with a
-smaller coupling gives the same status.
+couplings have gradients there. The KBNN surfaces have such a kink at
+equilateral shapes with a side below 0.676 bohr. The NaH2 surfaces have one at
+some shapes with both hydrogens at the same distance from Na, and the ``mch-*``
+surfaces along a line of bent shapes. States within 1e-13 hartree count as equal,
+so a crossing with a smaller coupling gives the same status.
 Next to it the forces are right, and the curvature grows as the inverse of the
 distance from the kink.
 

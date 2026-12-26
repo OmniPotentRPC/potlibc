@@ -128,8 +128,9 @@ their gradients:
 With ``N`` states there are ``N (N - 1) / 2`` couplings, in the order 12, 13, ...,
 1N, 23, and so on. Both gradients are derivatives and not forces, and each may be
 ``NULL``. The order of the states and the sign of the couplings are those of the
-source. The catalog lists the number of states of each surface. These surfaces
-have them:
+source. These surfaces advertise :c:macro:`POTLIBC_CAP_DIABATIC_STATES`, and the
+others return :c:enumerator:`POTLIBC_ERROR_UNSUPPORTED` for the call. The catalog
+lists the number of states of each surface. These surfaces have them:
 
 .. list-table::
    :header-rows: 1
