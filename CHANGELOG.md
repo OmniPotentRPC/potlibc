@@ -65,7 +65,7 @@ All notable changes to potlibc are documented here. The format follows
   half of them 8 times. The other surfaces gain less, 1.4 times in the middle.
 - `data/gradients.json` records for each surface with a gradient in its source
   whether that gradient is the derivative of the energy, and has a derivative of
-  its own, at every tested shape. 49 of 248 fail, and potlibc does not use them.
+  its own, at every tested shape. 44 of 243 fail, and potlibc does not use them.
   `tools/audit_gradients.py` makes the record. At each call, potlibc also compares
   the gradient with the slope of the energy along one direction, and
   differentiates the energy where they differ.
@@ -426,6 +426,12 @@ All notable changes to potlibc are documented here. The format follows
   rest length can be refused too. The accuracy page lists the surfaces.
 - 14 surfaces, among them `h3dmbe`, `nafh2d`, `oh2m3n` and `oh2pol`, no longer
   write messages of their source to the output of the calling program.
+- The forces and Hessian-vector products of `clh2dima` are right with Cl or one
+  hydrogen far away. From 35 bohr on, about 4 in 1000 shapes had a force that was
+  off by more than 1e-6 hartree/bohr, in one case by 0.5. The coupling of the two
+  H-Cl states and the eigenvalue routine of the source lose their digits there.
+  Both keep them now. `clh2dims` has the same eigenvalue routine and also gets its
+  forces from LAPACK. No energy changes by more than 4e-15 hartree.
 
 ## [0.2.2] - 2026-11-22
 

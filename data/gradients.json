@@ -1,37 +1,5 @@
 {
   "surfaces": {
-    "brh2dim3c": {
-      "gradient": "lanes",
-      "shapes": 130,
-      "largest_difference": {
-        "energy": 0.0,
-        "force": 1.0,
-        "hessian": 2e-09
-      },
-      "disagreements": {
-        "force": 126,
-        "random_shapes": 19778
-      },
-      "nearer_hessian": {
-        "energy": 126
-      }
-    },
-    "brh2dim3c2001": {
-      "gradient": "lanes",
-      "shapes": 130,
-      "largest_difference": {
-        "energy": 0.0,
-        "force": 1.0,
-        "hessian": 2e-09
-      },
-      "disagreements": {
-        "force": 126,
-        "random_shapes": 19778
-      },
-      "nearer_hessian": {
-        "energy": 126
-      }
-    },
     "brh2leps": {
       "gradient": "deposited",
       "shapes": 130,
@@ -491,49 +459,6 @@
       "disagreements": {
         "force": 7,
         "random_shapes": 657
-      }
-    },
-    "clh2dim3c": {
-      "gradient": "lanes",
-      "shapes": 130,
-      "largest_difference": {
-        "energy": 0.0,
-        "force": 2.0,
-        "hessian": 4e-16
-      },
-      "disagreements": {
-        "force": 116,
-        "random_shapes": 19376
-      },
-      "nearer_hessian": {
-        "energy": 116
-      }
-    },
-    "clh2dima": {
-      "gradient": "lanes",
-      "shapes": 130,
-      "largest_difference": {
-        "energy": 0.0,
-        "force": 5e-13,
-        "hessian": 1e-09
-      },
-      "disagreements": {
-        "random_shapes": 1
-      },
-      "nearer_hessian": {
-        "undecided": 1
-      }
-    },
-    "clh2dims": {
-      "gradient": "lanes",
-      "shapes": 130,
-      "largest_difference": {
-        "energy": 0.0,
-        "force": 5e-13,
-        "hessian": 1e-09
-      },
-      "disagreements": {
-        "random_shapes": 1
       }
     },
     "clh2g1": {

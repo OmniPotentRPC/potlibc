@@ -552,6 +552,16 @@ inside is not that of the surface around it. The elements vanish on the line by
 themselves, so potlibc computes them everywhere. Energies on the line and outside
 the range do not change.
 
+``clh2dima`` keeps its energies, but its forces differ from those of the deposited
+formulas with one atom far away. The coupling of its two H-Cl states is a root of
+differences that are smaller than the rounding of the numbers they come from. The
+eigenvalue routine of the source also turns the matrix by angles without digits
+there. Of 20,000 shapes with one atom 20 to 60 bohr away, 50 had a force that was
+off by more than 1e-6 hartree/bohr, all from 35 bohr on. potlibc writes these
+differences as products and takes the slope from the LAPACK states. No energy
+changes by more than 4e-15 hartree. ``clh2dims`` has the same routine, but no such
+force was found. It takes the LAPACK states too.
+
 One difference is small. ``nh3cn`` rounds pi to 3.1415926 in the rest angle of
 H-C-N, and potlibc takes 180 degrees. That changes the energy by up to
 about 1e-8 hartree.
