@@ -1,0 +1,11 @@
+# potlibc
+
+> Evaluate the 387 potential energy surface versions in the PotLib 2023 deposit through a stable C interface. Load a surface and compute an energy.
+
+- [Install the library](https://potlibc.rgoswami.me/install.html)
+- [Evaluate a surface](https://potlibc.rgoswami.me/usage.html)
+- [Check units and accuracy](https://potlibc.rgoswami.me/accuracy.html)
+- [C API](https://potlibc.rgoswami.me/api.html)
+- [Surface catalogue](https://potlibc.rgoswami.me/surfaces.html)
+- [Provenance](https://potlibc.rgoswami.me/provenance.html)
+- [Source](https://github.com/OmniPotentRPC/potlibc)
