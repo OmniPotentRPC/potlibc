@@ -19,10 +19,10 @@ from typing import Any
 sys.dont_write_bytecode = True
 
 try:
-    from .generate_surface import _adapter, _plan, _transform
+    from .generate_surface import _plan, plugin_sources
     from .surface_inventory import inventory
 except ImportError:
-    from generate_surface import _adapter, _plan, _transform
+    from generate_surface import _plan, plugin_sources
     from surface_inventory import inventory
 
 
@@ -179,10 +179,10 @@ def main() -> int:
         directory.mkdir(exist_ok=True)
         try:
             plan = _plan(record, vendor)
-            source, utility = _transform(plan, vendor)
-            (directory / "source.f90").write_text(source)
-            (directory / "utility.f90").write_text(utility)
-            (directory / "adapter.f90").write_text(_adapter(plan))
+            for name, text in zip(
+                ("source", "utility", "adapter"), plugin_sources(plan, vendor)
+            ):
+                (directory / f"{name}.f90").write_text(text)
             used = _modules_used(directory)
         except Exception as error:
             failures.append(

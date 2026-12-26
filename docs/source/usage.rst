@@ -99,7 +99,7 @@ Hessian-vector products
 -----------------------
 
 :c:func:`potlibc_hessian_vector_product` computes
-:math:`H(x)v = \nabla^2 E(x)v` directly with mixed forward dual numbers. It
+:math:`H(x)v = \nabla^2 E(x)v` directly with forward dual numbers. It
 does not allocate or expose a dense Hessian.
 
 .. literalinclude:: ../../examples/hvp.c
