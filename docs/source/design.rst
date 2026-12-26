@@ -34,10 +34,11 @@ the coordinate count in both cases.
 ``data/gradients.json`` records which kind each surface uses and how far its
 deposited gradient is from the derivative of the energy.
 ``tools/audit_gradients.py`` makes that record from two builds, one with
-``-Dderivatives=deposited`` and one with ``-Dderivatives=lanes``. The library also
-compares each deposited gradient with the slope of the energy along one generic
-direction, which the same pass carries, and falls back to the derivatives of the
-energy where they differ.
+``-Dderivatives=deposited`` and one with ``-Dderivatives=lanes``. Both need
+``--buildtype=release``, because a source that reads an unset variable can pass
+without optimization. The library also compares each deposited gradient with the
+slope of the energy along one generic direction, which the same pass carries, and
+falls back to the derivatives of the energy where they differ.
 
 Three-atom surfaces need one more step. Their sources often branch where the
 atoms lie on a line, and the mixed lane then lacks the curvature of the skipped

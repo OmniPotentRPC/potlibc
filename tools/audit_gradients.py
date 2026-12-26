@@ -20,6 +20,10 @@ default build reads it. A surface takes its deposited gradient when
   changes in one of the two.
 
 Each surface runs in its own process, so one that crashes fails alone.
+
+A source can read a variable that it did not set or save. Its gradient can then be
+right at ``-O0`` or ``-O1`` and wrong in a release build, so the record needs builds
+with ``--buildtype=release``.
 """
 
 from __future__ import annotations
@@ -258,6 +262,12 @@ def disagreements(surface: Surface, count: int) -> int:
     return found
 
 
+def optimization(build: Path) -> str:
+    """Return the optimization level that Meson used for a build."""
+    options = json.loads((build / "meson-info" / "intro-buildoptions.json").read_text())
+    return next(row["value"] for row in options if row["name"] == "optimization")
+
+
 def _record(result: dict[str, object]) -> dict[str, object]:
     wrong = {name: count for name, count in result["wrong"].items() if count}
     nearer = {name: count for name, count in result["nearer"].items() if count}
@@ -320,6 +330,13 @@ def main() -> int:
         result["wrong"]["random_shapes"] = disagreements(deposited, args.random_shapes)
         print(json.dumps(result))
         return 0
+    if args.write:
+        for build in (args.deposited, args.lanes):
+            if (level := optimization(build)) not in {"2", "3"}:
+                parser.error(
+                    f"{build} has optimization={level}. The record needs a build "
+                    "with --buildtype=release."
+                )
     available = surfaces_with_gradient(VENDOR)
     # A build with deposited gradients differentiates the energy of the others.
     if missing := sorted(set(args.surfaces) - set(available)):

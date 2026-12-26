@@ -310,7 +310,7 @@ the deposited kernel. Those of the forces and products are multiplied by
 1 + 2.06e-6, because the source rounds the unit of its gradient to 0.0201723, where
 its energy and length units give 0.0201723416.
 
-The complete Meson run passed 430 of 430 tests. This includes 387 of 387
+The complete Meson run passed 436 of 436 tests. This includes 387 of 387
 per-surface dual consistency cases. For every catalog surface, that test:
 
 #. compares the dual directional energy derivative with

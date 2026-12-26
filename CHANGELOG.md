@@ -65,18 +65,24 @@ All notable changes to potlibc are documented here. The format follows
 - Energies and forces are faster for every surface but `ch52008`, which already
   used its deposited gradient. Half of the 387 surfaces are at least 5 times as
   fast, 385 are more than twice as fast, and 80 more than 10 times. `ch4oh2014`
-  goes from 2.0 ms to 0.02 ms, and `ch4t8` is 240 times as fast. 199 surfaces
+  goes from 2.0 ms to 0.02 ms, and `ch4t8` is 240 times as fast. 207 surfaces
   take the forces from the gradient in their source, in one pass. The others
   carry the three coordinates of an atom in one pass, where they took one pass
   for each coordinate. The ABI is the same.
-- Hessian-vector products of the 199 surfaces are at least 4 times as fast, and
+- Hessian-vector products of the 207 surfaces are at least 4 times as fast, and
   half of them 8 times. The other surfaces gain less, 1.4 times in the middle.
 - `data/gradients.json` records for each surface with a gradient in its source
   whether that gradient is the derivative of the energy, and has a derivative of
-  its own, at every tested shape. 44 of 243 fail, and potlibc does not use them.
-  `tools/audit_gradients.py` makes the record. At each call, potlibc also compares
-  the gradient with the slope of the energy along one direction, and
+  its own, at every tested shape. 36 of 243 fail, and potlibc does not use them.
+  `tools/audit_gradients.py` makes the record from two release builds, and refuses
+  to write it from a build without optimization. At each call, potlibc also
+  compares the gradient with the slope of the energy along one direction, and
   differentiates the energy where they differ.
+- `oh2m2ap`, `oh2m2adp`, `oh2m3n`, `oh2m3a` and their 2001 editions take the
+  forces from the gradient in their source. An optimized build had computed that
+  gradient wrongly, because the source reads the slope of a spline without saving
+  it, and `oh2m3a` also left out part of it. potlibc did not use it, so no result
+  was wrong. The build now repairs both.
 
 ### Fixed
 

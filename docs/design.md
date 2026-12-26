@@ -41,12 +41,20 @@ computes it, with a build that differentiates each energy. It does so at
 ordinary, bound, distant, straight and flat shapes, and compares the forces with
 the slope of the energy at 20,000 random shapes. `data/gradients.json` holds the
 decision and the largest differences for each surface, and the default build
-reads it. Three families of sources round the unit of their gradient, so it is
+reads it. Both builds need `--buildtype=release`: a source that reads an unset
+variable can pass without optimization and fail with it.
+
+Three families of sources round the unit of their gradient, so it is
 off by a constant factor of 2.1e-6, 4e-9 or 1.6e-9. The generator replaces that
 unit with the ratio of the energy and length units of the source. CBE retains
 the deposited analytic force path, whose unit is rounded by the first of these
 factors. Its adapter multiplies the forces, the Hessian-vector products and the
 jet by the exact unit over the rounded one.
+
+Eight OH2 sources return the slope of a spline from the call after the one that
+computes it, without saving it. The generator adds the missing `SAVE`. Each
+handle has the static data of its plugin to itself, so handles on different
+threads do not share that slope.
 
 `src/dual2_mod.f90` is the only source of the derivative rules.
 `tools/arithmetic.py` derives the types with one and three directions from it.

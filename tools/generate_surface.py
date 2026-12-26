@@ -2113,6 +2113,37 @@ _DISTANCE_SEEDS = (
     "     5   MAX(1.D0,MAXVAL(ABS(R(1:3)%B))))"
 )
 
+# Their gradient takes the slope of a spline from the function that evaluates it.
+_SPLINE_SLOPES = {
+    f"oh2m{name}{year}" for name in ("2ap", "2adp", "3n", "3a") for year in ("", "2001")
+}
+
+
+def _repair_spline_slope(text: str, surface_id: str) -> str:
+    """Keep the slope of an OH2 spline until the call that returns it.
+
+    The spline function computes ``DERIV`` with the value, and its next call returns
+    it. Without ``SAVE`` it was undefined there: the gradient was right without
+    optimization and wrong at ``-O2``. A handle has the static storage of its plugin
+    to itself, so the saved value is not shared.
+
+    ``PREM22`` of ``oh2m3a`` also left ``NSURF`` out of a common block, so its ``NDER``
+    was the zero of ``NSURF`` and it computed no derivative of the collinear energy.
+    """
+    text, found = re.subn(
+        r"^      N = NN *$", r"      SAVE DERIV\n\g<0>", text, flags=re.M
+    )
+    if found != 1:
+        raise ValueError(f"{surface_id} has {found} spline functions")
+    if surface_id == "oh2m3a":
+        text, found = re.subn(
+            r"^( +COMMON /PT2CM/ )NDER, NDUM\(21\) *$",
+            r"\1NSURF, NDER, NDUM(21)", text, flags=re.M,
+        )
+        if found != 1:
+            raise ValueError("oh2m3a has another common block for its flags")
+    return text
+
 
 def _keep_small_bends(text: str) -> str:
     """Keep the bend terms of a DIM-3C source close to the line.
@@ -2204,6 +2235,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
         original = _find_tied_hydrogens(original)
     if plan.record["id"] in {"oh2m3a", "oh2m3a2001", "oh2m3n", "oh2m3n2001"}:
         original = _always_interchange_bonds(original)
+    if plan.record["id"] in _SPLINE_SLOPES:
+        original = _repair_spline_slope(original, plan.record["id"])
     if plan.record["id"] in {"clh2g3", "clh2g3v", "clh2gq", "clh2gqq", "pes-h3cl"}:
         original = _drop_inverse_cosines(original, plan.record["id"])
     if plan.record["id"] == "nich4":
