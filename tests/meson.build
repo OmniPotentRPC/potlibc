@@ -354,6 +354,13 @@ test(
 )
 
 test(
+  'forces with an atom far away',
+  python,
+  args: [files('test_far_atoms.py')],
+  env: test_env,
+)
+
+test(
   'limits of atoms in line',
   python,
   args: [files('test_line_limits.py')],
