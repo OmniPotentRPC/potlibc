@@ -30,8 +30,14 @@ try:
         to_jet3,
     )
     from .deposited_gradient import exact_conversions, gradient_bridge
-    from .evaluation import DEPOSITED, LANES, assemble, evaluation_routines
-    from .surface_facts import c_tables
+    from .evaluation import (
+        DEPOSITED,
+        LANES,
+        assemble,
+        diabatic_routines,
+        evaluation_routines,
+    )
+    from .surface_facts import DIABATIC_STATES, c_tables, diabatic_states
     from .surface_inventory import inventory
 except ImportError:
     from catalog import (  # type: ignore[no-redef]
@@ -51,9 +57,14 @@ except ImportError:
         DEPOSITED,
         LANES,
         assemble,
+        diabatic_routines,
         evaluation_routines,
     )
-    from surface_facts import c_tables  # type: ignore[no-redef]
+    from surface_facts import (  # type: ignore[no-redef]
+        DIABATIC_STATES,
+        c_tables,
+        diabatic_states,
+    )
     from surface_inventory import inventory  # type: ignore[no-redef]
 
 
@@ -61,26 +72,6 @@ GRADIENTS = Path(__file__).resolve().parents[1] / "data" / "gradients.json"
 RECORDED = "recorded"
 PAIR_FAMILIES = {"3-XS", "3-1S"}
 DISTANCE_FAMILIES = {"3-1V", "3-2V"}
-# Surfaces whose source gives the elements of a diabatic matrix. NSURF counts the
-# elements of the upper triangle by columns. The library returns the lowest
-# eigenvalue.
-DIABATIC_STATES = {
-    "h3pluskbnn": 3,
-    "h3pluskbnnd": 3,
-    "h3plusuno": 3,
-    "h3plusunod": 3,
-    **dict.fromkeys(
-        (
-            "brh2secd", "brh2so", "brh2so2001", "lifhd", "lifhj", "lifhjs",
-            "mch-sb", "mch-sl", "mch-tl", "mch-wb", "mch-wl", "mxh-sbd",
-            "mxh-sld", "mxh-wld", "nafh1v", "nafh1v2001", "nafh2d", "nafh2v",
-            "nah2-7l", "nah2-7l2001", "nah2-7ld", "nah2-7s", "nah2-7s2001",
-            "nah2-7sd", "nah25f", "nah25f2001", "nah25g", "nah25g2001",
-            "nah26-der", "yrh-der",
-        ),
-        2,
-    ),
-}
 # The matrix of a POTLIB-2001 surface with two states. NASURF asks for both
 # diagonal elements and the coupling, and one call returns all three.
 COMMON_BLOCK_MATRIX = """\
@@ -2153,6 +2144,22 @@ def _keep_small_bends(text: str) -> str:
     return text
 
 
+def _keep_oxygen_matrix(text: str, states: int) -> str:
+    """Let the plugin read the diabatic matrix that an O3 source diagonalizes."""
+    for pattern, replacement in (
+        (
+            r"^( +)real\*8 :: dpem\(ns,ns\), dvdu\(ns,\d+\) *$",
+            rf"\g<0>\n\1real*8 :: matrix({states},{states})\n"
+            r"\1common /dpemcm/ matrix",
+        ),
+        (r"^( +)! diagonalize dpem *$", r"\1matrix = dpem"),
+    ):
+        text, found = re.subn(pattern, replacement, text, flags=re.M)
+        if found != 1:
+            raise ValueError(f"O3 source has {found} matches for {pattern!r}")
+    return text
+
+
 def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     original = _implementation_text(plan.record, vendor)
     if plan.record["id"] in {"brh2dim3c", "brh2dim3c2001", "clh2dim3c"}:
@@ -2175,6 +2182,8 @@ def _transform(plan: SurfacePlan, vendor: Path) -> tuple[str, str]:
     if plan.record["id"] == "c2h6f-rev2019":
         original = _mark_equally_near_atoms(original)
     original = _mark_line_limits(original, plan.record["id"])
+    if plan.strategy == "energy-gradient":
+        original = _keep_oxygen_matrix(original, diabatic_states(plan.record))
     # For oh2sl2001 this changes the deposited energies, which are wrong when a
     # distance is longer than 30 bohr. SURFACE_NOTES in surface_inventory.py tells it.
     if plan.record["id"] in {"oh2sl", "oh2sl2001"}:
@@ -2665,14 +2674,81 @@ def _distance_call(plan: SurfacePlan, nsurf: str = "1") -> str:
     return "\n".join(declarations)
 
 
+# The matrix of a source that also diagonalizes it, by the interface of the source.
+# An O3 source has its matrix in eV. The factor is its own for the energies.
+_MATRIX_OF_SOURCE = {
+    "multistate-cartesian": """\
+  type(dual2) :: xx(3,natoms),guu(3,natoms,{states},{states}),vv({states})
+  type(dual2) :: gvv(3,natoms,{states}),dvec(3,natoms,{states},{states})
+  type(dual2) :: cc({states},{states})
+  xx={xx}
+  call zpot(0,xx,matrix,guu,vv,gvv,dvec,cc,0)
+""",
+    "nh3-cartesian": """\
+  type(dual2) :: flat(3*natoms),v1,v2,gu11(3*natoms),gu22(3*natoms)
+  type(dual2) :: gu12(3*natoms),gv1(3*natoms),gv2(3*natoms)
+  flat=reshape(transpose(coords),[3*natoms])
+  call zpot(flat,matrix(1,1),matrix(2,2),matrix(1,2),v1,v2, &
+    gu11,gu22,gu12,gv1,gv2)
+  matrix(2,1)=matrix(1,2)
+""",
+    "energy-gradient": """\
+  type(dual2) :: energies({states}),gradient(3,natoms,{states})
+  type(dual2) :: coupling({states},{states},natoms,3)
+  type(dual2) :: transform({states},{states}),kept({states},{states})
+  common /zdpemcm/ kept
+  call zenergy_gradient(coords,energies,gradient,coupling,transform,natoms,{states})
+  matrix=kept*0.0367502d0
+""",
+}
+# Each element has to have one limit where atoms are in line, like the energy in
+# _line_limit_bridge.
+_DIABATS_AT_LINE = """
+subroutine potlibc_generated_diabats(coords,matrix,natoms)
+  use dual2_mod
+  implicit none
+  integer, intent(in) :: natoms
+  type(dual2), intent(in) :: coords(natoms,3)
+  type(dual2), intent(out) :: matrix({states},{states})
+  type(dual2) :: other({states},{states})
+  integer :: way,row,column
+  interface
+    subroutine potlibc_state_restore() bind(c)
+    end subroutine potlibc_state_restore
+  end interface
+  call potlibc_source_diabats(coords,matrix,natoms)
+  if (.not.line_met) return
+  do way=1,3
+    call potlibc_state_restore()
+    line_way=way
+    call potlibc_source_diabats(coords,other,natoms)
+    do column=1,{states}
+      do row=1,{states}
+        call same_limit(matrix(row,column),other(row,column))
+      end do
+    end do
+  end do
+end subroutine potlibc_generated_diabats
+"""
+
+
+def _state_coordinates(plan: SurfacePlan) -> str:
+    """Give the coordinates of an APRP source in its own unit."""
+    if plan.record["id"] == "ch3nh2":
+        return f"transpose(coords)*{BOHR_TO_ANGSTROM}"
+    return "transpose(coords)"
+
+
 def _diabatic_matrix(plan: SurfacePlan) -> str:
     """Give the subroutine that fills the diabatic matrix of the source."""
-    if plan.record["id"] not in DIABATIC_STATES:
+    states = diabatic_states(plan.record)
+    if not states:
         return ""
-    states = DIABATIC_STATES[plan.record["id"]]
+    checked = plan.record["id"] in _LINE_LIMITS
+    name = "potlibc_source_diabats" if checked else "potlibc_generated_diabats"
     heading = f"""\
 
-subroutine potlibc_generated_diabats(coords,matrix,natoms)
+subroutine {name}(coords,matrix,natoms)
   use dual2_mod
   implicit none
   integer, intent(in) :: natoms
@@ -2681,8 +2757,15 @@ subroutine potlibc_generated_diabats(coords,matrix,natoms)
 """
     if plan.strategy == "potlib-common":
         return f"""\
-{heading}{COMMON_BLOCK_MATRIX}end subroutine potlibc_generated_diabats
+{heading}{COMMON_BLOCK_MATRIX}end subroutine {name}
 """
+    if plan.record["id"] not in DIABATIC_STATES:
+        body = _MATRIX_OF_SOURCE[plan.strategy].format(
+            states=states, xx=_state_coordinates(plan)
+        )
+        return f"""\
+{heading}{body}end subroutine {name}
+""" + (_DIABATS_AT_LINE.format(states=states) if checked else "")
     return f"""\
 {heading}  integer :: row,column,nsurf
   interface
@@ -3212,7 +3295,7 @@ def _energy_bridge(plan: SurfacePlan) -> str:
   x=coords(:,1); y=coords(:,2); z=coords(:,3)
   call zn4pipnn(x,y,z,value,dx,dy,dz,0)"""
     elif plan.strategy == "energy-gradient":
-        states = int(plan.record["id"].split("-")[1])
+        states = diabatic_states(plan.record)
         body = f"""\
   type(dual2) :: energies({states}),gradient(3,natoms,{states})
   type(dual2) :: coupling({states},{states},natoms,3)
@@ -3285,15 +3368,10 @@ contains
         body = HF_DIMER_COORDINATES + HF_DIMER_VECTORS + """\
   call zpot(r1,r2,separation,cos1,cos2,align,value)"""
     elif plan.strategy == "multistate-cartesian":
-        xx_assignment = (
-            f"xx=transpose(coords)*{BOHR_TO_ANGSTROM}"
-            if plan.record["id"] == "ch3nh2"
-            else "xx=transpose(coords)"
-        )
         body = f"""\
   type(dual2) :: xx(3,natoms),uu(5,5),guu(3,natoms,5,5)
   type(dual2) :: vv(5),gvv(3,natoms,5),dvec(3,natoms,5,5),cc(5,5)
-  {xx_assignment}
+  xx={_state_coordinates(plan)}
   call zpot(0,xx,uu,guu,vv,gvv,dvec,cc,0)
   value=vv(1)"""
     elif plan.strategy == "nh3-cartesian":
@@ -3847,7 +3925,8 @@ integer(c_int) function potlib_plugin_metadata(natoms,derivatives,atomic_numbers
   potlib_plugin_metadata=0
 end function potlib_plugin_metadata
 
-{evaluation_routines(gradient, checked=checked)}"""
+{evaluation_routines(gradient, checked=checked)}\
+{diabatic_routines(gradient, diabatic_states(plan.record))}"""
     core = f"""\
 subroutine potlibc_generated_initialize()
 {init_use}  implicit none

@@ -69,13 +69,24 @@ Only a product that fails is replaced, or refused at a kink.
 
 Some deposits give the elements of a diabatic matrix. For the four H3+ surfaces
 and the 30 surfaces with two states, `DIABATIC_STATES` in
-`tools/generate_surface.py` names the size of the matrix. The plugin then has `potlibc_generated_diabats`, which fills the
-matrix with the first and second derivatives of each element. The energy routine
+`tools/surface_facts.py` names the size of the matrix. The plugin then has
+`potlibc_generated_diabats`, which fills the matrix with the first and second
+derivatives of each element. The energy routine
 passes it to `lowest_eigenvalue` in `src/dual2_mod.f90`, which differentiates the
 eigenvalue analytically. States within 1e-13 hartree of the lowest one meet it.
 The eigenvalue then has a derivative only if all of these states change alike,
 as they do where all atoms are far apart. Otherwise the derivative is NaN, and
 the call returns `POTLIBC_ERROR_NONFINITE_RESULT`.
+
+16 sources compute the eigenvalues themselves, and `DIAGONALIZING_SOURCES` names
+them. Their energy stays that of the source, and `potlibc_generated_diabats` takes
+the matrix from the arguments of the source routine. The O3 sources keep it in a
+local array, so the generator adds a common block that shares it.
+
+`potlib_plugin_diabatic_states` runs `potlibc_generated_diabats` once for each
+three coordinates, as the energy path does for forces, and returns the elements
+with their gradients. The host calls it from `potlibc_evaluate_diabatic_states()`.
+No eigenvalue is involved, so the elements have gradients where states meet.
 
 A bend term takes its angle from an inverse cosine, which has no derivative at
 180 degrees. The generator replaces it with `angle_at_kink`, and `src/kink.c`
