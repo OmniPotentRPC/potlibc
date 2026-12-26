@@ -22,8 +22,9 @@ meson compile -C build test-tsan
 `test-tsan` is defined only when the C compiler accepts `-fsanitize=thread`
 at compile time and at link time.
 
-The runnable C examples are in [`examples/`](examples/); Meson builds and
-executes them as part of the test suite.
+The runnable C examples are [`energy.c`](examples/energy.c) and
+[`hvp.c`](examples/hvp.c); Meson builds and executes them as part of the test
+suite.
 
 Use `potlibc_create()` for fixed-size surfaces or `potlibc_create_sized()` for
 variable-body surfaces with an id from [SURFACES.md](SURFACES.md), inspect
