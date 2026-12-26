@@ -1,0 +1,2540 @@
+{
+  "surfaces": {
+    "brh2dim3c": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 2e-09
+      },
+      "disagreements": {
+        "force": 126,
+        "random_shapes": 19778
+      },
+      "nearer_hessian": {
+        "energy": 126
+      }
+    },
+    "brh2dim3c2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 2e-09
+      },
+      "disagreements": {
+        "force": 126,
+        "random_shapes": 19778
+      },
+      "nearer_hessian": {
+        "energy": 126
+      }
+    },
+    "brh2leps": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brh2leps2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brh2sec": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brh2sec2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brhcleleps2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brhcleleps2-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 3e-15
+      }
+    },
+    "brhcleleps3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 2e-15
+      }
+    },
+    "brhcleleps3-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 2e-15
+      }
+    },
+    "brhcllepsk": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 2e-15
+      }
+    },
+    "brhcllepsk2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ch4br": {
+      "gradient": "deposited",
+      "shapes": 117,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4cl": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4cl2001": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4cl2005": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ch4cn-2016": {
+      "gradient": "lanes",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3.0,
+        "hessian": 8e-08
+      },
+      "disagreements": {
+        "force": 112,
+        "random_shapes": 19075
+      },
+      "nearer_hessian": {
+        "energy": 108
+      }
+    },
+    "ch4f-noso": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4f-so": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 3e-15
+      }
+    },
+    "ch4f2006": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4o-2014": {
+      "gradient": "deposited",
+      "shapes": 119,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ch4o00": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ch4o01-2001": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ch4o95-2001": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4o98": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4o98-2001": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "ch4oh": {
+      "gradient": "deposited",
+      "shapes": 108,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 4e-14,
+        "hessian": 1e-14
+      }
+    },
+    "ch4oh2001": {
+      "gradient": "deposited",
+      "shapes": 108,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 4e-14,
+        "hessian": 1e-14
+      }
+    },
+    "ch4oh2014": {
+      "gradient": "deposited",
+      "shapes": 108,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-14,
+        "hessian": 1e-14
+      }
+    },
+    "ch5jg2": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 8e-15,
+        "hessian": 3e-15
+      }
+    },
+    "ch5jg2001": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 8e-15,
+        "hessian": 3e-15
+      }
+    },
+    "ch5jg2001x": {
+      "gradient": "deposited",
+      "shapes": 129,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 6e-15
+      }
+    },
+    "ch5jg2008": {
+      "gradient": "deposited",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ch5jg2008x": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ch5jg2x": {
+      "gradient": "deposited",
+      "shapes": 129,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 6e-15
+      }
+    },
+    "ch5jgx": {
+      "gradient": "deposited",
+      "shapes": 129,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 6e-15
+      }
+    },
+    "ch5jj": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 2e-14
+      }
+    },
+    "ch5jj2": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 2e-14
+      }
+    },
+    "ch5jj2001": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 2e-14
+      }
+    },
+    "chc": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 2e-15
+      }
+    },
+    "chc5m0": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 3e-15
+      }
+    },
+    "chc6m0": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 3e-15
+      }
+    },
+    "chc7m0": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 3e-15
+      }
+    },
+    "chc7m1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 4e-15
+      }
+    },
+    "chc7m10": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 3e-15
+      }
+    },
+    "chc7m4": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 4e-15
+      }
+    },
+    "chc7m5": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-15
+      }
+    },
+    "chc7m7": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 6e-15
+      }
+    },
+    "chc7p2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "chc7p3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "chc7p5": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "clh2alab": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-07,
+        "hessian": 4e-08
+      },
+      "disagreements": {
+        "force": 7,
+        "random_shapes": 657
+      }
+    },
+    "clh2dim3c": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2.0,
+        "hessian": 4e-16
+      },
+      "disagreements": {
+        "force": 116,
+        "random_shapes": 19376
+      },
+      "nearer_hessian": {
+        "energy": 116
+      }
+    },
+    "clh2dima": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-13,
+        "hessian": 1e-09
+      },
+      "disagreements": {
+        "random_shapes": 1
+      },
+      "nearer_hessian": {
+        "undecided": 1
+      }
+    },
+    "clh2dims": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-13,
+        "hessian": 1e-09
+      },
+      "disagreements": {
+        "random_shapes": 1
+      }
+    },
+    "clh2g1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 1e-15
+      }
+    },
+    "clh2g3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clh2gq": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 9e-15
+      }
+    },
+    "clh2gqq": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 3e-15
+      }
+    },
+    "clh2gsi": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 1e-15
+      }
+    },
+    "clh2gsii": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clh2s1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 4e-15
+      }
+    },
+    "clh2s2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clh2s3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clh2spkgsw": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clhbrblm": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 4e-15
+      }
+    },
+    "clhbreleps": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 4e-15
+      }
+    },
+    "clhbrlepsk": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 3e-15
+      }
+    },
+    "clhclbcmr": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clhclbcmr2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clhclpk2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 3e-15
+      }
+    },
+    "clhclpk2-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 3e-15
+      }
+    },
+    "clhclpk3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clhclpk3-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 2e-15
+      }
+    },
+    "clnh3-2012": {
+      "gradient": "lanes",
+      "shapes": 145,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 0.01,
+        "hessian": 8e-08
+      },
+      "disagreements": {
+        "force": 112,
+        "random_shapes": 13854
+      },
+      "nearer_hessian": {
+        "energy": 88
+      }
+    },
+    "f2h2s2-2001": {
+      "gradient": "lanes",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 0.0
+      },
+      "disagreements": {
+        "force": 171,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 171
+      }
+    },
+    "f2h2sqsbde2001": {
+      "gradient": "lanes",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 7e-15,
+        "force": 1.0,
+        "hessian": 0.0
+      },
+      "disagreements": {
+        "force": 171,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 171
+      }
+    },
+    "fh25sec": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25sec2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25seccog1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25seccog1-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25seccog2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25seccog2-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25seccog3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25seccog3-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25secgm1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 1e-15,
+        "force": 1e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25secgm1-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 1e-15,
+        "force": 1e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25secgm2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secgm2-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secgm3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 1e-14
+      }
+    },
+    "fh25secgm3-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 1e-14
+      }
+    },
+    "fh25secgm4": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25secs1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25secs1-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh25secs2": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secs2-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secs3": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secs3-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh25secw": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh25secw2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "fh26sec": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh26sec2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-15,
+        "force": 2e-14,
+        "hessian": 8e-15
+      }
+    },
+    "fh2m5": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 5e-15
+      }
+    },
+    "fh2m5-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 5e-15
+      }
+    },
+    "fh2m5sk": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 7e-15
+      }
+    },
+    "fh2m5sk2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 7e-15
+      }
+    },
+    "fh2n1": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 9e-15
+      }
+    },
+    "fh2n1-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 9e-15
+      }
+    },
+    "fh2n2": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 3e-09
+      },
+      "disagreements": {
+        "force": 80,
+        "random_shapes": 17232
+      },
+      "nearer_hessian": {
+        "energy": 79,
+        "undecided": 1
+      }
+    },
+    "fh2n2-2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 3e-09
+      },
+      "disagreements": {
+        "force": 80,
+        "random_shapes": 17232
+      },
+      "nearer_hessian": {
+        "energy": 79,
+        "undecided": 1
+      }
+    },
+    "fh2n2a": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 0.9,
+        "hessian": 4e-08
+      },
+      "disagreements": {
+        "force": 38,
+        "random_shapes": 8337
+      },
+      "nearer_hessian": {
+        "energy": 36
+      }
+    },
+    "fh2n2a2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 0.9,
+        "hessian": 4e-08
+      },
+      "disagreements": {
+        "force": 38,
+        "random_shapes": 8337
+      },
+      "nearer_hessian": {
+        "energy": 36
+      }
+    },
+    "fh2n3": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 3e-09
+      },
+      "disagreements": {
+        "force": 80,
+        "random_shapes": 17234
+      },
+      "nearer_hessian": {
+        "energy": 80
+      }
+    },
+    "fh2n3-2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1.0,
+        "hessian": 3e-09
+      },
+      "disagreements": {
+        "force": 80,
+        "random_shapes": 17234
+      },
+      "nearer_hessian": {
+        "energy": 80
+      }
+    },
+    "fh2n4": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh2n4-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 7e-15
+      }
+    },
+    "fh2n5": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 1e-14
+      }
+    },
+    "fh2n5-2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 1e-14
+      }
+    },
+    "fh2n5a": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 1e-14
+      }
+    },
+    "fh2n5a2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 1e-14
+      }
+    },
+    "fh2n5b": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 2e-14
+      }
+    },
+    "fh2n5b2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 2e-14
+      }
+    },
+    "fh2n5z": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-14
+      }
+    },
+    "fh2n5z2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-14
+      }
+    },
+    "fh2sk": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 7e-15
+      }
+    },
+    "fh2sk2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 7e-15
+      }
+    },
+    "geh4oh-2014": {
+      "gradient": "lanes",
+      "shapes": 114,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-14,
+        "hessian": 5e-13
+      },
+      "disagreements": {
+        "hessian_missing": 4
+      }
+    },
+    "geh5": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 3e-16,
+        "force": 8e-15,
+        "hessian": 4e-15
+      }
+    },
+    "geh5-2001": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 3e-16,
+        "force": 8e-15,
+        "hessian": 4e-15
+      }
+    },
+    "h3-bh": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-09,
+        "hessian": 1e-08
+      },
+      "disagreements": {
+        "force": 8
+      }
+    },
+    "h3bkmp": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-12,
+        "hessian": 3e-12
+      }
+    },
+    "h3dmbe": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 9e-16,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "h3dmbe2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 9e-16,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "h3pk2": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 4e-14
+      },
+      "disagreements": {
+        "hessian_missing": 1
+      }
+    },
+    "h3pk2-2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 4e-14
+      },
+      "disagreements": {
+        "hessian_missing": 1
+      }
+    },
+    "h3tk": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-09,
+        "hessian": 5e-09
+      },
+      "disagreements": {
+        "force": 5,
+        "random_shapes": 59
+      }
+    },
+    "h3tk2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-09,
+        "hessian": 5e-09
+      },
+      "disagreements": {
+        "force": 5,
+        "random_shapes": 59
+      }
+    },
+    "hcl2lep": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-15
+      }
+    },
+    "hcl2lep2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-15
+      }
+    },
+    "hf2eleps": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "hf2eleps2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 9e-15
+      }
+    },
+    "hf2jotii": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 2e-15
+      }
+    },
+    "hf2jotii2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 3e-15
+      }
+    },
+    "hi2kka": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-15,
+        "hessian": 2e-15
+      }
+    },
+    "hi2kka2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ho2mb": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ho2mb2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 4e-15
+      }
+    },
+    "ih2eleps": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 4e-15
+      }
+    },
+    "ih2eleps2001": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-15,
+        "hessian": 4e-15
+      }
+    },
+    "ih2elepsa": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-15,
+        "hessian": 3e-15
+      }
+    },
+    "ih2elepsa2001": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-15,
+        "hessian": 3e-15
+      }
+    },
+    "ih2raff": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 2e-11
+      }
+    },
+    "ih2raff2001": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 2e-11
+      }
+    },
+    "ih2rmc1d": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-15,
+        "hessian": 1e-15
+      }
+    },
+    "ih2rmc1d2001": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-15,
+        "hessian": 1e-15
+      }
+    },
+    "ih2rmc3d": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-06,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 107,
+        "random_shapes": 14575
+      },
+      "nearer_hessian": {
+        "energy": 51
+      }
+    },
+    "ih2rmc3d2001": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-06,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 107,
+        "random_shapes": 14575
+      },
+      "nearer_hessian": {
+        "energy": 51
+      }
+    },
+    "ihielepsa": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ihielepsa2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-15,
+        "hessian": 2e-15
+      }
+    },
+    "ihielepsb": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 1e-15
+      }
+    },
+    "ihielepsb2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-15,
+        "hessian": 1e-15
+      }
+    },
+    "n2o-3ap-gpip": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-11,
+        "hessian": 5e-12
+      }
+    },
+    "n2o-3ap-mb-pip-meg2": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 3e-16,
+        "force": 5e-11,
+        "hessian": 6e-12
+      }
+    },
+    "n2o-3app-gpip": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-11,
+        "hessian": 3e-12
+      }
+    },
+    "n2o-3app-mb-pip-meg2": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 3e-16,
+        "force": 2e-11,
+        "hessian": 2e-12
+      }
+    },
+    "n2o2-3a-mb-pip-meg2": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 4e-11,
+        "hessian": 8e-12
+      }
+    },
+    "n3-4app-mb-pip-meg": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 5e-11,
+        "hessian": 4e-12
+      }
+    },
+    "n4-1a-mb-pip-meg3": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-10,
+        "hessian": 6e-12
+      }
+    },
+    "n4pes": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-11,
+        "hessian": 1e-11
+      }
+    },
+    "n4pes-gpip-meg": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-11,
+        "hessian": 5e-12
+      }
+    },
+    "n4pes-gpip-v2": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-11,
+        "hessian": 2e-12
+      }
+    },
+    "n4pes-gpip-v2-package": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-11,
+        "hessian": 8e-12
+      }
+    },
+    "n4pes-l-imls-g2-v1": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-11,
+        "hessian": 1e-11
+      }
+    },
+    "nh3cn": {
+      "gradient": "lanes",
+      "shapes": 136,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-05,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 135,
+        "random_shapes": 46
+      },
+      "nearer_hessian": {
+        "energy": 13
+      }
+    },
+    "nh3oh-2013": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-06,
+        "hessian": 9e-08
+      },
+      "disagreements": {
+        "force": 127,
+        "random_shapes": 8
+      },
+      "nearer_hessian": {
+        "energy": 6,
+        "undecided": 4
+      }
+    },
+    "nh4": {
+      "gradient": "deposited",
+      "shapes": 125,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-11,
+        "hessian": 4e-11
+      }
+    },
+    "nh42001": {
+      "gradient": "deposited",
+      "shapes": 125,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-11,
+        "hessian": 4e-11
+      }
+    },
+    "nh42009": {
+      "gradient": "deposited",
+      "shapes": 131,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 4e-15
+      }
+    },
+    "nich4": {
+      "gradient": "lanes",
+      "shapes": 40,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 100.0,
+        "hessian": 9e-08
+      },
+      "disagreements": {
+        "force": 20,
+        "hessian_missing": 8,
+        "random_shapes": 3178
+      },
+      "nearer_hessian": {
+        "energy": 7
+      }
+    },
+    "niheam5": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-14,
+        "hessian": 4e-15
+      }
+    },
+    "niheam6": {
+      "gradient": "lanes",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-14,
+        "hessian": 7e-11
+      },
+      "disagreements": {
+        "hessian_missing": 1
+      }
+    },
+    "niheam7": {
+      "gradient": "lanes",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-14,
+        "hessian": 7e-11
+      },
+      "disagreements": {
+        "hessian_missing": 1
+      }
+    },
+    "no2-2ap-mb-pip-meg": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-10,
+        "hessian": 9e-10
+      },
+      "disagreements": {
+        "random_shapes": 141
+      }
+    },
+    "no2-2ap-pip-nn": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-13,
+        "hessian": 3e-14
+      },
+      "disagreements": {
+        "random_shapes": 67
+      }
+    },
+    "no2-4ap-mb-pip-meg": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-11,
+        "hessian": 4e-12
+      }
+    },
+    "no2-4ap-pip-nn": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-13,
+        "hessian": 4e-14
+      }
+    },
+    "no2-6ap-mb-pip-meg": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-12,
+        "hessian": 4e-12
+      }
+    },
+    "no2-6ap-pip-nn": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-13,
+        "hessian": 2e-13
+      }
+    },
+    "np-ad": {
+      "gradient": "deposited",
+      "shapes": 166,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 1e-11,
+        "hessian": 2e-11
+      }
+    },
+    "np-bd": {
+      "gradient": "deposited",
+      "shapes": 166,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-14,
+        "hessian": 3e-14
+      }
+    },
+    "o3-1-1ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 6e-13,
+        "force": 7e-11,
+        "hessian": 1e-11
+      }
+    },
+    "o3-1-1app": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 6e-13,
+        "force": 8e-12,
+        "hessian": 2e-12
+      }
+    },
+    "o3-1-3ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 1e-12,
+        "force": 7e-12,
+        "hessian": 2e-12
+      }
+    },
+    "o3-1-3app": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 1e-12,
+        "force": 1e-11,
+        "hessian": 2e-12
+      }
+    },
+    "o3-1-5ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 3e-13,
+        "force": 5e-12,
+        "hessian": 2e-12
+      }
+    },
+    "o3-1-5app": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 4e-13,
+        "force": 3e-12,
+        "hessian": 2e-12
+      }
+    },
+    "o3-14-3ap-2022": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 8e-14,
+        "force": 30.0,
+        "hessian": 6e-11
+      },
+      "disagreements": {
+        "force": 133,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 132,
+        "undecided": 1
+      }
+    },
+    "o3-14-3ap-2023": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 30.0,
+        "hessian": 6e-11
+      },
+      "disagreements": {
+        "force": 133,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 133
+      }
+    },
+    "o3-2-1ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 4e-11,
+        "hessian": 5e-12
+      }
+    },
+    "o3-2-3ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 2e-12,
+        "hessian": 5e-13
+      }
+    },
+    "o3-2-5ap": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 1e-11,
+        "hessian": 3e-12
+      }
+    },
+    "o3-6-5ap-2023": {
+      "gradient": "lanes",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 4e-14,
+        "force": 40.0,
+        "hessian": 6e-11
+      },
+      "disagreements": {
+        "force": 133,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 133
+      }
+    },
+    "o4-quintet": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 2e-10,
+        "hessian": 3e-10
+      }
+    },
+    "o4-singlet": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 9e-11,
+        "hessian": 3e-11
+      }
+    },
+    "o4-triplet": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 6e-11,
+        "hessian": 4e-11
+      }
+    },
+    "o4-triplet-v2": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 6e-16,
+        "force": 6e-11,
+        "hessian": 2e-11
+      }
+    },
+    "oh2dim": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-05,
+        "hessian": 8e-08
+      },
+      "disagreements": {
+        "force": 130,
+        "random_shapes": 5982
+      },
+      "nearer_hessian": {
+        "energy": 99
+      }
+    },
+    "oh2dim2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 4e-05,
+        "hessian": 8e-08
+      },
+      "disagreements": {
+        "force": 130,
+        "random_shapes": 5982
+      },
+      "nearer_hessian": {
+        "energy": 99
+      }
+    },
+    "oh2jw": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-15
+      }
+    },
+    "oh2jw2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-15
+      }
+    },
+    "oh2jws": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 6e-15
+      }
+    },
+    "oh2jws2001": {
+      "gradient": "deposited",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 6e-15
+      }
+    },
+    "oh2m2adp": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 1.0,
+        "hessian": 1e-15
+      },
+      "disagreements": {
+        "force": 45,
+        "random_shapes": 7129
+      },
+      "nearer_hessian": {
+        "energy": 45
+      }
+    },
+    "oh2m2adp2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 1.0,
+        "hessian": 1e-15
+      },
+      "disagreements": {
+        "force": 45,
+        "random_shapes": 7129
+      },
+      "nearer_hessian": {
+        "energy": 45
+      }
+    },
+    "oh2m2ap": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 1.0,
+        "hessian": 3e-15
+      },
+      "disagreements": {
+        "force": 34,
+        "random_shapes": 6427
+      },
+      "nearer_hessian": {
+        "energy": 34
+      }
+    },
+    "oh2m2ap2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 1.0,
+        "hessian": 3e-15
+      },
+      "disagreements": {
+        "force": 34,
+        "random_shapes": 6427
+      },
+      "nearer_hessian": {
+        "energy": 34
+      }
+    },
+    "oh2m3a": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 10.0,
+        "hessian": 2e-08
+      },
+      "disagreements": {
+        "force": 124,
+        "random_shapes": 19838
+      },
+      "nearer_hessian": {
+        "energy": 122,
+        "undecided": 1
+      }
+    },
+    "oh2m3a2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 3e-14,
+        "force": 1.0,
+        "hessian": 2e-15
+      },
+      "disagreements": {
+        "force": 52,
+        "random_shapes": 7808
+      },
+      "nearer_hessian": {
+        "energy": 52
+      }
+    },
+    "oh2m3n": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 1e-14,
+        "force": 1.0,
+        "hessian": 1e-15
+      },
+      "disagreements": {
+        "force": 52,
+        "random_shapes": 8480
+      },
+      "nearer_hessian": {
+        "energy": 52
+      }
+    },
+    "oh2m3n2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 1e-14,
+        "force": 1.0,
+        "hessian": 1e-15
+      },
+      "disagreements": {
+        "force": 52,
+        "random_shapes": 8480
+      },
+      "nearer_hessian": {
+        "energy": 52
+      }
+    },
+    "oh2pol": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-05,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 130,
+        "random_shapes": 7893
+      },
+      "nearer_hessian": {
+        "energy": 96
+      }
+    },
+    "oh2pol2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-05,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 130,
+        "random_shapes": 7893
+      },
+      "nearer_hessian": {
+        "energy": 94
+      }
+    },
+    "oh2sl": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 6e-15,
+        "force": 60000000.0,
+        "hessian": 1e-14
+      },
+      "disagreements": {
+        "force": 16,
+        "random_shapes": 881
+      },
+      "nearer_hessian": {
+        "energy": 16
+      }
+    },
+    "oh2sl2001": {
+      "gradient": "lanes",
+      "shapes": 130,
+      "largest_difference": {
+        "energy": 6e-15,
+        "force": 100000000.0,
+        "hessian": 9e-08
+      },
+      "disagreements": {
+        "force": 130,
+        "random_shapes": 20000
+      },
+      "nearer_hessian": {
+        "energy": 129
+      }
+    },
+    "oh3": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 3e-14
+      }
+    },
+    "pes-n2o-3ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-11,
+        "hessian": 5e-12
+      }
+    },
+    "pes-n2o-3app-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 3e-11,
+        "hessian": 3e-12
+      }
+    },
+    "pes-n2o2-triplet-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 2e-10,
+        "hessian": 4e-12
+      }
+    },
+    "pes-n4-mb-pip-nn": {
+      "gradient": "lanes",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-06,
+        "hessian": 1e-07
+      },
+      "disagreements": {
+        "force": 168,
+        "hessian_missing": 2,
+        "random_shapes": 2791
+      },
+      "nearer_hessian": {
+        "energy": 35
+      }
+    },
+    "pes-n4-meg2": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-11,
+        "hessian": 4e-12
+      }
+    },
+    "pes-n4-singlet-umn-v3": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-11,
+        "hessian": 9e-12
+      }
+    },
+    "pes-o3-1-1ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 3e-12,
+        "force": 5e-11,
+        "hessian": 6e-12
+      }
+    },
+    "pes-o3-1-1app-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 6e-13,
+        "force": 5e-12,
+        "hessian": 3e-12
+      }
+    },
+    "pes-o3-1-3ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 1e-12,
+        "force": 1e-11,
+        "hessian": 3e-12
+      }
+    },
+    "pes-o3-1-3app-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 1e-12,
+        "force": 1e-11,
+        "hessian": 3e-12
+      }
+    },
+    "pes-o3-1-5ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 6e-13,
+        "force": 5e-12,
+        "hessian": 2e-12
+      }
+    },
+    "pes-o3-1-5app-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 1e-12,
+        "force": 3e-12,
+        "hessian": 4e-12
+      }
+    },
+    "pes-o3-2-1ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 5e-11,
+        "hessian": 5e-12
+      }
+    },
+    "pes-o3-2-3ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 2e-12,
+        "hessian": 5e-13
+      }
+    },
+    "pes-o3-2-5ap-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 135,
+      "largest_difference": {
+        "energy": 2e-13,
+        "force": 7e-12,
+        "hessian": 3e-12
+      }
+    },
+    "pes-o4-quintet-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 1e-10,
+        "hessian": 3e-10
+      }
+    },
+    "pes-o4-singlet-umn-v1": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 1e-10,
+        "hessian": 2e-11
+      }
+    },
+    "pes-o4-triplet-umn-v2": {
+      "gradient": "deposited",
+      "shapes": 171,
+      "largest_difference": {
+        "energy": 2e-16,
+        "force": 6e-11,
+        "hessian": 4e-11
+      }
+    },
+    "sih4cl": {
+      "gradient": "deposited",
+      "shapes": 116,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 7e-15,
+        "hessian": 6e-15
+      }
+    },
+    "sih5-1-2001": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 9e-15,
+        "hessian": 1e-14
+      }
+    },
+    "sih5-2": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 1e-14
+      }
+    },
+    "sih5-2-2001": {
+      "gradient": "deposited",
+      "shapes": 113,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 8e-15,
+        "hessian": 1e-14
+      }
+    },
+    "sioh": {
+      "gradient": "deposited",
+      "shapes": 166,
+      "largest_difference": {
+        "energy": 0.0,
+        "force": 6e-11,
+        "hessian": 4e-12
+      }
+    }
+  }
+}

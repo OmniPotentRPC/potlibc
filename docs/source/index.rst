@@ -7,7 +7,7 @@ potlibc
 
 ``potlibc`` is a stable C ABI over all 387 potential-energy surface versions
 in the PotLib 2023 deposit. Every surface provides energy, analytic force, and
-a mixed-forward-dual Hessian-vector product (HVP) without materializing the
+a forward-dual Hessian-vector product (HVP) without materializing the
 Hessian.
 
 Each handle receives a private image of the generated surface plugin. This

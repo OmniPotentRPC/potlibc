@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import struct
 import sys
@@ -28,6 +29,8 @@ try:
         to_dual2,
         to_jet3,
     )
+    from .deposited_gradient import exact_conversions, gradient_bridge
+    from .evaluation import DEPOSITED, LANES, assemble, evaluation_routines
     from .surface_facts import c_tables
     from .surface_inventory import inventory
 except ImportError:
@@ -40,10 +43,22 @@ except ImportError:
         to_dual2,
         to_jet3,
     )
+    from deposited_gradient import (  # type: ignore[no-redef]
+        exact_conversions,
+        gradient_bridge,
+    )
+    from evaluation import (  # type: ignore[no-redef]
+        DEPOSITED,
+        LANES,
+        assemble,
+        evaluation_routines,
+    )
     from surface_facts import c_tables  # type: ignore[no-redef]
     from surface_inventory import inventory  # type: ignore[no-redef]
 
 
+GRADIENTS = Path(__file__).resolve().parents[1] / "data" / "gradients.json"
+RECORDED = "recorded"
 PAIR_FAMILIES = {"3-XS", "3-1S"}
 DISTANCE_FAMILIES = {"3-1V", "3-2V"}
 # Surfaces whose source gives the elements of a diabatic matrix. NSURF counts the
@@ -729,7 +744,7 @@ def _suppress_formatted_output(text: str) -> str:
                 character_names.add(name.group(1).lower())
 
     statement = re.compile(
-        r"(?im)^([ \t]*(?:\d+[ \t]+)?)(?:"
+        r"(?im)^([ \t]*(?:\d+[ \t]+)?)(?:if[ \t]*\([^\n]*\)[ \t]*)?(?:"
         r"write\s*\(\s*([a-z]\w*|\d+|\*)[^\n]*|print\s+[^\n]*)$"
     )
 
@@ -1463,8 +1478,11 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
                 r"\2acos(-1.0d0)-\3,fdelta(i))"
             )
         replace(bend, tilt, 1)
-    if surface_id == "ch52008":
-        # The deposit computes these forces itself.
+    if re.search(r"(?im)^ +termth=-1\.0d0/sqrt\(", text):
+        # The deposit computes these forces itself. Where the cosine keeps its
+        # sign, its angle is that of -abs(cosine), which turns the slope.
+        turn = "sign(1.0d0,-argd(in(ii)))*" "\n     *       " if groups else ""
+        plane_rest = re.search(r"(?im)-((?:op)?theta0)\(i,in\(ii\)\) *$", text)[1]
         replace(
             r"^( +)termth=(-1\.0d0/sqrt\(1\.0d0-costh\(i,j\)\*costh\(i,j\)\)) *$",
             r"\1termth=slope_at_kink(\2," "\n"
@@ -1473,8 +1491,16 @@ def _mark_bend_kinks(text: str, surface_id: str) -> str:
         )
         replace(
             r"^( +)deldot=(-?1\.0d0/sqrt\(1\.0d0-argd\(in\(ii\)\)\*\*2\))\*",
-            r"\1deldot=slope_at_fold(\2," "\n"
-            r"     *       argd(in(ii)),theta0(i,in(ii)),fdelta(i))*",
+            (
+                rf"\1deldot={turn}slope_at_fold(\2," "\n"
+                rf"     *       argd(in(ii)),{plane_rest}(i,in(ii)),fdelta(i))*"
+            )
+            if hand or groups
+            else (
+                r"\1deldot=slope_at_kink(\2," "\n"
+                rf"     *       argd(in(ii)),{plane_rest}(i,in(ii)),fdelta(i),"
+                "\n     *       1.0d0,1.0d0)*"
+            ),
             2,
         )
     if "angh2o(i) = acos(cosine)" in text:
@@ -3467,10 +3493,14 @@ subroutine potlibc_generated_energy(coords,value,natoms)
   type(dual2), intent(out) :: value
   type(dual2) :: other
   integer :: way
+  interface
+    subroutine potlibc_state_restore() bind(c)
+    end subroutine potlibc_state_restore
+  end interface
   call potlibc_source_energy(coords,value,natoms)
   if (.not.line_met) return
   do way=1,3
-    call potlibc_generated_restore()
+    call potlibc_state_restore()
     line_way=way
     call potlibc_source_energy(coords,other,natoms)
     call same_limit(value,other)
@@ -3684,9 +3714,10 @@ end subroutine potlibc_generated_first_call
 """
 
 
-def _adapter(plan: SurfacePlan) -> str:
-    if plan.record["path"] == "src/CH5/ch52008.f":
-        return _cbe_adapter()
+def _adapter(
+    plan: SurfacePlan, gradient: str, *, checked: bool
+) -> tuple[str, str]:
+    """Return the C ABI and the routines that each derivative type needs."""
     fixed_atoms = 0 if plan.variable_atoms else plan.atoms
     init_name = _initialization_name(plan)
     if plan.strategy in {"triatomic-function", "distance-function"}:
@@ -3764,7 +3795,14 @@ def _adapter(plan: SurfacePlan) -> str:
   do index=1,natoms
     atomic_numbers(index)=0
   end do"""
-    return f"""\
+    second_prepare = ""
+    if gradient == LANES:
+        # After the first copy has closed the Fortran units that both read.
+        second_prepare = (
+            "  call potlibc_generated_initialize_second()\n"
+            "  call potlibc_generated_prepare_second(natoms)\n"
+        )
+    entry = f"""\
 module potlibc_generated_state
   use iso_c_binding, only: c_int
   implicit none
@@ -3772,8 +3810,9 @@ module potlibc_generated_state
 end module potlibc_generated_state
 
 subroutine potlib_plugin_initialize() bind(c)
-{init_use}  implicit none
-{init_call}end subroutine potlib_plugin_initialize
+  implicit none
+  call potlibc_generated_initialize()
+end subroutine potlib_plugin_initialize
 
 integer(c_int) function potlib_plugin_atom_count() bind(c)
   use iso_c_binding, only: c_int
@@ -3798,7 +3837,8 @@ integer(c_int) function potlib_plugin_metadata(natoms,derivatives,atomic_numbers
     return
   end if
   selected_atoms=natoms
-{metadata_init}  derivatives=2
+  call potlibc_generated_prepare(natoms)
+{second_prepare}  derivatives=2
 {atom_metadata}
   do index=1,3*natoms
     reference(index)=0.0_c_double
@@ -3807,114 +3847,21 @@ integer(c_int) function potlib_plugin_metadata(natoms,derivatives,atomic_numbers
   potlib_plugin_metadata=0
 end function potlib_plugin_metadata
 
-subroutine potlib_plugin_evaluate(n,x,energy,force) bind(c)
-  use dual2_mod
-  use iso_c_binding, only: c_double,c_int
-  use potlibc_generated_state, only: selected_atoms
-  implicit none
-  integer(c_int), value :: n
-  real(c_double), intent(in) :: x(*)
-  real(c_double), intent(out) :: energy(*),force(*)
-  type(dual2), allocatable :: coords(:,:)
-  type(dual2) :: value
-  integer :: sample,target,atom,axis,k
-  integer(c_int) :: natoms
-  natoms=selected_atoms
-  allocate(coords(natoms,3))
-  do sample=1,n
-    do target=1,3*natoms
-      do atom=1,natoms
-        do axis=1,3
-          k=(sample-1)*3*natoms+3*(atom-1)+axis
-          coords(atom,axis)%re=x(k)
-          coords(atom,axis)%a=0.0d0
-          coords(atom,axis)%b=merge(1.0d0,0.0d0,3*(atom-1)+axis==target)
-          coords(atom,axis)%ab=0.0d0
-        end do
-      end do
-      call potlibc_generated_restore()
-      call potlibc_generated_energy(coords,value,natoms)
-      energy(sample)=value%re
-      k=(sample-1)*3*natoms+target
-      force(k)=-value%b
-    end do
-  end do
-end subroutine potlib_plugin_evaluate
+{evaluation_routines(gradient, checked=checked)}"""
+    core = f"""\
+subroutine potlibc_generated_initialize()
+{init_use}  implicit none
+{init_call}end subroutine potlibc_generated_initialize
 
-subroutine potlib_plugin_energy_directional(n,x,direction,derivative) bind(c)
-  use dual2_mod
-  use iso_c_binding, only: c_double,c_int
-  use potlibc_generated_state, only: selected_atoms
+subroutine potlibc_generated_prepare(natoms)
+  use iso_c_binding, only: c_int
   implicit none
-  integer(c_int), value :: n
-  real(c_double), intent(in) :: x(*),direction(*)
-  real(c_double), intent(out) :: derivative(*)
-  type(dual2), allocatable :: coords(:,:)
-  type(dual2) :: value
-  integer :: sample,atom,axis,k
-  integer(c_int) :: natoms
-  natoms=selected_atoms
-  allocate(coords(natoms,3))
-  do sample=1,n
-    do atom=1,natoms
-      do axis=1,3
-        k=(sample-1)*3*natoms+3*(atom-1)+axis
-        coords(atom,axis)%re=x(k)
-        coords(atom,axis)%a=0.0d0
-        coords(atom,axis)%b=direction(k)
-        coords(atom,axis)%ab=0.0d0
-      end do
-    end do
-    call potlibc_generated_restore()
-    call potlibc_generated_energy(coords,value,natoms)
-    derivative(sample)=value%b
-  end do
-end subroutine potlib_plugin_energy_directional
-
-subroutine potlib_plugin_hvp(n,x,direction,product) bind(c)
-  use dual2_mod
-  use iso_c_binding, only: c_double,c_int
-  use potlibc_generated_state, only: selected_atoms
-  implicit none
-  integer(c_int), value :: n
-  real(c_double), intent(in) :: x(*),direction(*)
-  real(c_double), intent(out) :: product(*)
-  type(dual2), allocatable :: coords(:,:)
-  type(dual2) :: value
-  integer :: sample,target,atom,axis,k
-  integer(c_int) :: natoms
-  natoms=selected_atoms
-  allocate(coords(natoms,3))
-  do sample=1,n
-    do target=1,3*natoms
-      do atom=1,natoms
-        do axis=1,3
-          k=(sample-1)*3*natoms+3*(atom-1)+axis
-          coords(atom,axis)%re=x(k)
-          coords(atom,axis)%a=merge(1.0d0,0.0d0,3*(atom-1)+axis==target)
-          coords(atom,axis)%b=direction(k)
-          coords(atom,axis)%ab=0.0d0
-        end do
-      end do
-      call potlibc_generated_restore()
-      call potlibc_generated_energy(coords,value,natoms)
-      k=(sample-1)*3*natoms+target
-      product(k)=value%ab
-    end do
-  end do
-end subroutine potlib_plugin_hvp
-
-subroutine potlibc_generated_restore()
-  implicit none
-  interface
-    subroutine potlibc_state_restore() bind(c)
-    end subroutine potlibc_state_restore
-  end interface
-  call potlibc_state_restore()
-end subroutine potlibc_generated_restore
+  integer(c_int), intent(in) :: natoms
+{metadata_init}end subroutine potlibc_generated_prepare
 
 {_line_limit_bridge(plan)}{_diabatic_matrix(plan)}
 {first_call}"""
+    return entry, core
 
 
 def _pseudo_atom_table(plan: SurfacePlan) -> str:
@@ -3950,6 +3897,59 @@ const potlibc_atom potlib_plugin_pseudo_atoms[{len(metadata['atoms'])}] = {{
 """
 
 
+def _gradient_kind(plan: SurfacePlan, derivatives: str) -> str:
+    """Choose between the deposited gradient and derivatives of the energy."""
+    if derivatives == RECORDED:
+        record = json.loads(GRADIENTS.read_text(encoding="utf-8"))["surfaces"]
+        derivatives = record.get(plan.record["id"], {"gradient": LANES})["gradient"]
+    if derivatives == DEPOSITED and _deposited_bridge(plan) is None:
+        return LANES
+    return derivatives
+
+
+def _deposited_bridge(plan: SurfacePlan) -> str | None:
+    if plan.record["id"] in {*DIABATIC_STATES, "ch5j1", "ch5j2", *_LINE_LIMITS}:
+        # The source has the gradients of the matrix elements, or of one choice
+        # of the incoming hydrogen, but not those of the energy. The last group
+        # needs the energies of several ways off a line.
+        return None
+    return gradient_bridge(
+        plan,
+        _energy_bridge(plan),
+        _internal_distance_order(plan)
+        if plan.strategy in {"pair-common", "distance-batch"}
+        else None,
+        BOHR_TO_ANGSTROM,
+        EV_PER_HARTREE,
+    )
+
+
+def surfaces_with_gradient(vendor: Path) -> list[str]:
+    """Return the ids of the surfaces whose source has a gradient to call."""
+    return [
+        item["id"]
+        for item in inventory(vendor)["surfaces"]
+        if item["path"] != "src/CH5/ch52008.f"
+        and _deposited_bridge(_plan(item, vendor)) is not None
+    ]
+
+
+def plugin_sources(
+    plan: SurfacePlan, vendor: Path, derivatives: str = RECORDED
+) -> tuple[str, str, str]:
+    """Return the surface, utility and adapter files of one plugin."""
+    source, utility = _transform(plan, vendor)
+    if plan.record["path"] == "src/CH5/ch52008.f":
+        return source, utility, _cbe_adapter()
+    gradient = _gradient_kind(plan, derivatives)
+    # The audit builds with -Dderivatives=deposited to see the source's own gradient.
+    entry, core = _adapter(plan, gradient, checked=derivatives == RECORDED)
+    if gradient == DEPOSITED:
+        source = exact_conversions(source)
+        core += _deposited_bridge(plan) or ""
+    return assemble(gradient, source, utility, entry, core)
+
+
 def generate(
     vendor: Path,
     surface_id: str,
@@ -3958,18 +3958,19 @@ def generate(
     output_adapter: Path,
     output_data_c: Path | None = None,
     output_data_bin: Path | None = None,
+    derivatives: str = RECORDED,
 ) -> SurfacePlan:
     catalog = inventory(vendor)
     matches = [item for item in catalog["surfaces"] if item["id"] == surface_id]
     if not matches:
         raise ValueError(f"unknown surface id {surface_id!r}")
     plan = _plan(matches[0], vendor)
-    transformed_source, transformed_utility = _transform(plan, vendor)
-    for output in (output_source, output_utility, output_adapter):
+    for output, text in zip(
+        (output_source, output_utility, output_adapter),
+        plugin_sources(plan, vendor, derivatives),
+    ):
         output.parent.mkdir(parents=True, exist_ok=True)
-    output_source.write_text(transformed_source, encoding="utf-8")
-    output_utility.write_text(transformed_utility, encoding="utf-8")
-    output_adapter.write_text(_adapter(plan), encoding="utf-8")
+        output.write_text(text, encoding="utf-8")
     if output_data_c is not None and output_data_bin is not None:
         output_data_c.parent.mkdir(parents=True, exist_ok=True)
         output_data_bin.parent.mkdir(parents=True, exist_ok=True)
@@ -4060,6 +4061,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("output_adapter", type=Path)
     parser.add_argument("output_data_c", type=Path, nargs="?")
     parser.add_argument("output_data_bin", type=Path, nargs="?")
+    parser.add_argument(
+        "--derivatives",
+        choices=(RECORDED, DEPOSITED, LANES),
+        default=RECORDED,
+        help="use the deposited gradient where data/gradients.json records it as "
+        "exact, wherever there is one, or nowhere",
+    )
     args = parser.parse_args(argv)
     try:
         plan = generate(
@@ -4070,6 +4078,7 @@ def main(argv: list[str] | None = None) -> int:
             args.output_adapter,
             args.output_data_c,
             args.output_data_bin,
+            args.derivatives,
         )
     except (OSError, RuntimeError, ValueError, StopIteration) as error:
         parser.error(str(error))

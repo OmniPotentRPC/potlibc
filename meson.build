@@ -18,6 +18,23 @@ libm = cc.find_library('m', required: false)
 catalog = files('tools/catalog.py')
 inventory = files('tools/surface_inventory.py')
 generator = files('tools/generate_surface.py')
+derivatives = get_option('derivatives')
+derivative_inputs = files(
+  'data/gradients.json',
+  'src/dual2_mod.f90',
+  'tools/arithmetic.py',
+  'tools/deposited_gradient.py',
+  'tools/evaluation.py',
+)
+# The linker gathers the storage of each copy of a surface where it accepts this
+# script. Without it every pass restores both copies.
+surface_copies = files('src/surface_copies.ld')
+surface_copies_args = [
+  '-Wl,-T,' + meson.current_source_dir() / 'src/surface_copies.ld',
+]
+if not cc.has_multi_link_arguments(surface_copies_args)
+  surface_copies_args = []
+endif
 vendor = meson.current_source_dir() / 'upstream/potlib2023'
 plugin_install_dir = get_option('libdir') / 'potlibc'
 
@@ -50,9 +67,11 @@ foreach row : surface_rows
   generated_command = [
     python, generator, vendor, surface_id,
     '@OUTPUT0@', '@OUTPUT1@', '@OUTPUT2@', '@OUTPUT3@', '@OUTPUT4@',
+    '--derivatives', derivatives,
   ]
   generator_inputs = [
     generator,
+    derivative_inputs,
     inventory,
     catalog,
     vendor_source,
@@ -71,8 +90,10 @@ foreach row : surface_rows
   )
   module = shared_module(
     'potlibc-' + surface_id,
-    files('src/dual2_mod.f90', 'src/plugin_state.c', 'src/kink.c') + (
-      surface_id == 'ch52008' ? files('src/jet3_mod.f90') : []
+    files('src/plugin_state.c', 'src/kink.c') + (
+      # The other plugins hold their arithmetic in the generated sources.
+      surface_id == 'ch52008' ?
+        files('src/dual2_mod.f90', 'src/jet3_mod.f90') : []
     ) + [
       generated[0],
       generated[1],
@@ -80,7 +101,10 @@ foreach row : surface_rows
       generated[3],
     ],
     fortran_args: (
-      surface_id == 'ch52008' ? ['-O3', '-ffp-contract=off'] : []
+      # -fPIC alone keeps the compiler from inlining the arithmetic, because
+      # another library could replace a public procedure.
+      surface_id == 'ch52008' ?
+        ['-O3', '-ffp-contract=off'] : ['-fno-semantic-interposition']
     ) + (
       surface_id in [
         'phsch3-ia', 'phsch3-s-1-8', 'phsch3-s-2-0', 'phsch3-ii',
@@ -100,6 +124,9 @@ foreach row : surface_rows
     ) + (
       surface_id.startswith('c2h6') ?
         ['-finit-derived', '-finit-real=zero'] : []
+    ) + (
+      # Inlining the arithmetic into its 20,000 statements takes many minutes.
+      surface_id == 'pes-shell' ? ['-fno-inline'] : []
     ) + [
       '-std=legacy',
       '-ffree-line-length-none',
@@ -109,7 +136,8 @@ foreach row : surface_rows
       '-fPIC',
     ],
     include_directories: potlibc_inc,
-    link_args: ['-Wl,-z,defs', '-Wl,-Bsymbolic'],
+    link_args: ['-Wl,-z,defs', '-Wl,-Bsymbolic'] + surface_copies_args,
+    link_depends: surface_copies,
     dependencies: [lapack, dl],
     override_options: ['warning_level=0'],
     install: true,

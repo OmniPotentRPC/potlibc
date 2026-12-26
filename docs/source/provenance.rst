@@ -32,8 +32,9 @@ build directory. For each surface,
 * a private surface plugin.
 
 The transform normalizes legacy fixed-form declarations, applies documented
-modern-compiler repairs, replaces supported arithmetic with mixed forward
-duals, and embeds packaged parameter records. A small, enumerated set of
+modern-compiler repairs, replaces supported arithmetic with forward duals,
+makes a rounded gradient unit the ratio of the energy and length units, and
+embeds packaged parameter records. A small, enumerated set of
 legacy implementations receives compiler initialization or optimization
 flags in ``meson.build``. These operations do not rewrite the deposited
 files.

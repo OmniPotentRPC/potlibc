@@ -52,6 +52,24 @@ All notable changes to potlibc are documented here. The format follows
   `nich4` returns it with carbon at z = 0, where it had returned
   `POTLIBC_ERROR_NONFINITE_RESULT`.
 
+### Changed
+
+- Energies and forces are faster for every surface but `ch52008`, which already
+  used its deposited gradient. Half of the 387 surfaces are at least 5 times as
+  fast, 385 are more than twice as fast, and 80 more than 10 times. `ch4oh2014`
+  goes from 2.0 ms to 0.02 ms, and `ch4t8` is 240 times as fast. 199 surfaces
+  take the forces from the gradient in their source, in one pass. The others
+  carry the three coordinates of an atom in one pass, where they took one pass
+  for each coordinate. The ABI is the same.
+- Hessian-vector products of the 199 surfaces are at least 4 times as fast, and
+  half of them 8 times. The other surfaces gain less, 1.4 times in the middle.
+- `data/gradients.json` records for each surface with a gradient in its source
+  whether that gradient is the derivative of the energy, and has a derivative of
+  its own, at every tested shape. 49 of 248 fail, and potlibc does not use them.
+  `tools/audit_gradients.py` makes the record. At each call, potlibc also compares
+  the gradient with the slope of the energy along one direction, and
+  differentiates the energy where they differ.
+
 ### Fixed
 
 - Shapes with three atoms exactly in line no longer depend on rounding. Some
@@ -406,6 +424,8 @@ All notable changes to potlibc are documented here. The format follows
   the force of one side, although the two sides differ by up to 0.2 hartree/bohr.
   The energy is still returned. A free flat CH3 whose bonds do not have their
   rest length can be refused too. The accuracy page lists the surfaces.
+- 14 surfaces, among them `h3dmbe`, `nafh2d`, `oh2m3n` and `oh2pol`, no longer
+  write messages of their source to the output of the calling program.
 
 ## [0.2.2] - 2026-11-22
 

@@ -14,6 +14,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from generate_surface import _plan, _transform  # noqa: E402
+from surface_inventory import inventory  # noqa: E402
+
+VENDOR = ROOT / "upstream" / "potlib2023"
+RECORDS = {record["id"]: record for record in inventory(VENDOR)["surfaces"]}
+
 
 class PotlibcMetadata(ctypes.Structure):
     _fields_ = [
@@ -74,7 +82,6 @@ def _distance(a: tuple[float, float, float], b: tuple[float, float, float]) -> f
 
 
 def _fortran_reference(
-    build_root: Path,
     surface_id: str,
     distances: tuple[float, float, float],
     geometry: list[tuple[float, float, float]],
@@ -152,9 +159,13 @@ def _fortran_reference(
         driver = work / "driver.f"
         binary = work / "driver.exe"
         driver.write_text(program, encoding="ascii")
-        surface = build_root / f"{surface_id}-surface.f90"
-        utility = build_root / f"{surface_id}-utility.f90"
-        dual2 = Path(__file__).resolve().parents[1] / "src" / "dual2_mod.f90"
+        surface = work / "surface.f90"
+        utility = work / "utility.f90"
+        for path, text in zip(
+            (surface, utility), _transform(_plan(RECORDS[surface_id], VENDOR), VENDOR)
+        ):
+            path.write_text(text, encoding="utf-8")
+        dual2 = ROOT / "src" / "dual2_mod.f90"
         compile_run = subprocess.run(
             [
                 "gfortran",
@@ -447,7 +458,6 @@ def main() -> int:
         r13 = _distance(geometry[0], geometry[2])
         distances = {"r12": r12, "r23": r23, "r13": r13}
         reference = _fortran_reference(
-            build_root,
             surface_id,
             tuple(distances[name] for name in coordinate_order),
             geometry,

@@ -72,12 +72,12 @@ def test_internal_coordinate_order() -> None:
         "hi2kka2001": ["I", "H", "I"],
     }
     for surface_id in surface_expectations:
-        adapter = (build_root / f"{surface_id}-adapter.f90").read_text(
+        generated = (build_root / f"{surface_id}-surface.f90").read_text(
             encoding="utf-8"
         )
         assignments = re.findall(
             r"r\((?:1,)?(\d)\)=distance3\(coords\((\d),:\),coords\((\d),:\)\)",
-            adapter,
+            generated,
         )
         if assignments[:3] != expected.get(surface_id, standard):
             raise SystemExit(
