@@ -15,6 +15,33 @@ lapack = dependency('lapack')
 threads = dependency('threads')
 dl = cc.find_library('dl')
 libm = cc.find_library('m', required: false)
+rgsafemath = dependency(
+  'rgsafemath',
+  version: '>=0.25.0',
+  fallback: ['rgsafemath', 'rgsafemath_dep'],
+  default_options: [
+    'build_tests=false',
+    'build_fortran=false',
+    'with_par=false',
+  ],
+)
+# Shared bridge loaded once by libpotlibc and every surface plugin so plugins
+# stay small and plugin_state.c never snapshots rgsafemath runtime storage.
+potlib_rgsafemath = shared_library(
+  'potlib_rgsafemath',
+  ['src/rgsafemath_bridge.c'],
+  dependencies: [rgsafemath],
+  install: true,
+  version: meson.project_version(),
+)
+potlibc_math_dep = declare_dependency(
+  link_with: potlib_rgsafemath,
+  dependencies: [rgsafemath.partial_dependency(includes: true)],
+)
+rgsafemath_inc_dir = rgsafemath.get_variable(
+  pkgconfig: 'includedir',
+  default_value: meson.current_source_dir() / 'subprojects' / 'rgsafemath' / 'include',
+)
 catalog = files('tools/catalog.py')
 inventory = files('tools/surface_inventory.py')
 generator = files('tools/generate_surface.py')
@@ -138,11 +165,12 @@ foreach row : surface_rows
     include_directories: potlibc_inc,
     link_args: ['-Wl,-z,defs', '-Wl,-Bsymbolic'] + surface_copies_args,
     link_depends: surface_copies,
-    dependencies: [lapack, dl],
+    dependencies: [lapack, dl, potlibc_math_dep],
     override_options: ['warning_level=0'],
     install: true,
     install_dir: plugin_install_dir,
-    install_rpath: get_option('libdir'),
+    build_rpath: meson.current_build_dir(),
+    install_rpath: get_option('prefix') / get_option('libdir'),
   )
   surface_modules += module
 endforeach
@@ -157,7 +185,7 @@ potlibc = library(
       get_option('prefix') / plugin_install_dir
     ),
   ],
-  dependencies: [dl, libm, threads],
+  dependencies: [dl, libm, threads, potlibc_math_dep],
   gnu_symbol_visibility: 'hidden',
   install: true,
   version: meson.project_version(),

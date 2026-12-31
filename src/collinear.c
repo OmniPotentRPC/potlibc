@@ -18,6 +18,8 @@
  */
 #include "collinear.h"
 
+#include <rgsafemath.h>
+
 #include <math.h>
 #include <stdbool.h>
 #include <string.h>
@@ -54,11 +56,7 @@ typedef struct limit {
 
 static double dot(const double *left, const double *right, int n)
 {
-    double sum = 0.0;
-    for (int i = 0; i < n; ++i) {
-        sum += left[i] * right[i];
-    }
-    return sum;
+    return rgsafemath_dot2(left, right, (size_t)n);
 }
 
 static double tolerance(double left, double right)
@@ -236,7 +234,7 @@ static bool find_line(const double x[9], line *found)
             for (int k = 0; k < 3; ++k) {
                 separation[k] = x[3 * j + k] - x[3 * i + k];
             }
-            r = sqrt(dot(separation, separation, 3));
+            r = rgsafemath_blue_norm2(separation, 3);
             if (r > found->length) {
                 found->length = r;
                 found->first = i;
@@ -258,7 +256,7 @@ static bool find_line(const double x[9], line *found)
     for (int k = 0; k < 3; ++k) {
         arm[k] -= found->left * found->axis[k];
     }
-    found->offset = sqrt(dot(arm, arm, 3));
+    found->offset = rgsafemath_blue_norm2(arm, 3);
     return found->left > 0.0 && found->right > 0.0 &&
            found->offset <= NEAR_LINE * found->length;
 }
@@ -298,7 +296,7 @@ static double find_motions(const line *at, const double direction[9],
     weight[at->first] = at->right;
     weight[at->last] = at->left;
     weight[at->middle] = -at->length;
-    norm = sqrt(dot(weight, weight, 3));
+    norm = rgsafemath_blue_norm2(weight, 3);
     *scale = norm / at->length;
     for (int atom = 0; atom < 3; ++atom) {
         weight[atom] /= norm;
@@ -306,8 +304,8 @@ static double find_motions(const line *at, const double direction[9],
             share[n] += weight[atom] * dot(direction + 3 * atom, normal[n], 3);
         }
     }
-    amount = hypot(share[0], share[1]);
-    if (amount <= 1e-12 * sqrt(dot(direction, direction, 9))) {
+    amount = rgsafemath_hypot_certified(share[0], share[1]);
+    if (amount <= 1e-12 * rgsafemath_blue_norm2(direction, 9)) {
         amount = 0.0;
         share[0] = 1.0;
         share[1] = 0.0;

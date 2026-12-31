@@ -92,6 +92,52 @@ module dual_mod
   interface sign
     module procedure sign_dd
   end interface
+  interface
+    pure real(c_double) function rgsafemath_exp_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_ln_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_pow_certified(x, y) bind(c)
+      import c_double
+      real(c_double), value :: x, y
+    end function
+    pure real(c_double) function rgsafemath_sin_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_sinh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cosh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tanh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_acos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_atan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+  end interface
 contains
   elemental subroutine assign_d(a,b)
     type(dual),intent(out)::a
@@ -230,28 +276,32 @@ contains
   end function
   elemental function pow_dd(a,b) result(c)
     type(dual),intent(in)::a,b; type(dual)::c
-    c%re=a%re**b%re
-    c%du=c%re*(b%du*log(a%re)+b%re*a%du/a%re)
+    c%re=rgsafemath_pow_certified(a%re,b%re)
+    c%du=c%re*(b%du*rgsafemath_ln_certified(a%re)+b%re*a%du/a%re)
   end function
   elemental function pow_ds(a,b) result(c)
     type(dual),intent(in)::a; real,intent(in)::b; type(dual)::c
-    c%re=a%re**b
-    c%du=b*a%re**(b-1)*a%du
+    real(c_double)::bd
+    bd=real(b,c_double)
+    c%re=rgsafemath_pow_certified(a%re,bd)
+    c%du=bd*rgsafemath_pow_certified(a%re,bd-1d0)*a%du
   end function
   elemental function pow_dr(a,b) result(c)
     type(dual),intent(in)::a; real(c_double),intent(in)::b; type(dual)::c
-    c%re=a%re**b
-    c%du=b*a%re**(b-1)*a%du
+    c%re=rgsafemath_pow_certified(a%re,b)
+    c%du=b*rgsafemath_pow_certified(a%re,b-1d0)*a%du
   end function
   elemental function pow_sd(a,b) result(c)
     real,intent(in)::a; type(dual),intent(in)::b; type(dual)::c
-    c%re=a**b%re
-    c%du=c%re*log(real(a,c_double))*b%du
+    real(c_double)::ad
+    ad=real(a,c_double)
+    c%re=rgsafemath_pow_certified(ad,b%re)
+    c%du=c%re*rgsafemath_ln_certified(ad)*b%du
   end function
   elemental function pow_rd(a,b) result(c)
     real(c_double),intent(in)::a; type(dual),intent(in)::b; type(dual)::c
-    c%re=a**b%re
-    c%du=c%re*log(a)*b%du
+    c%re=rgsafemath_pow_certified(a,b%re)
+    c%du=c%re*rgsafemath_ln_certified(a)*b%du
   end function
   elemental real(c_double) function real_d(a)
     type(dual),intent(in)::a
@@ -267,11 +317,11 @@ contains
   end function
   elemental function exp_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=exp(a%re); c%du=c%re*a%du
+    c%re=rgsafemath_exp_certified(a%re); c%du=c%re*a%du
   end function
   elemental function log_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=log(a%re); c%du=a%du/a%re
+    c%re=rgsafemath_ln_certified(a%re); c%du=a%du/a%re
   end function
   elemental function abs_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
@@ -279,31 +329,33 @@ contains
   end function
   elemental function sin_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=sin(a%re); c%du=cos(a%re)*a%du
+    c%re=rgsafemath_sin_certified(a%re); c%du=rgsafemath_cos_certified(a%re)*a%du
   end function
   elemental function cos_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=cos(a%re); c%du=-sin(a%re)*a%du
+    c%re=rgsafemath_cos_certified(a%re); c%du=-rgsafemath_sin_certified(a%re)*a%du
   end function
   elemental function tan_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=tan(a%re); c%du=a%du/(cos(a%re)**2)
+    real(c_double)::co
+    co=rgsafemath_cos_certified(a%re)
+    c%re=rgsafemath_tan_certified(a%re); c%du=a%du/(co*co)
   end function
   elemental function tanh_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=tanh(a%re); c%du=(1d0-c%re*c%re)*a%du
+    c%re=rgsafemath_tanh_certified(a%re); c%du=(1d0-c%re*c%re)*a%du
   end function
   elemental function cosh_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=cosh(a%re); c%du=sinh(a%re)*a%du
+    c%re=rgsafemath_cosh_certified(a%re); c%du=rgsafemath_sinh_certified(a%re)*a%du
   end function
   elemental function acos_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=acos(a%re); c%du=-a%du/sqrt(1d0-a%re*a%re)
+    c%re=rgsafemath_acos_certified(a%re); c%du=-a%du/sqrt(1d0-a%re*a%re)
   end function
   elemental function atan_d(a) result(c)
     type(dual),intent(in)::a; type(dual)::c
-    c%re=atan(a%re); c%du=a%du/(1d0+a%re*a%re)
+    c%re=rgsafemath_atan_certified(a%re); c%du=a%du/(1d0+a%re*a%re)
   end function
   elemental function max_dd(a,b) result(c)
     type(dual),intent(in)::a,b; type(dual)::c

@@ -85,6 +85,7 @@ def _compile(item: dict[str, Any]) -> dict[str, Any]:
         item["state_object"],
         item["kink_object"],
         item["data_stub_object"],
+        *item["rgsafemath_ldflags"],
         "-ldl",
         "-llapack",
         "-lblas",
@@ -127,7 +128,35 @@ def main() -> int:
     parser.add_argument("vendor", type=Path)
     parser.add_argument("build_directory", type=Path)
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    parser.add_argument(
+        "--rgsafemath-include",
+        type=str,
+        default=os.environ.get("POTLIBC_RGSM_INCLUDE"),
+    )
+    parser.add_argument(
+        "--rgsafemath-lib",
+        type=str,
+        default=os.environ.get("POTLIBC_MATH_LIB"),
+    )
     args = parser.parse_args()
+    rgsm_cflags: list[str] = []
+    rgsm_ldflags: list[str] = []
+    if args.rgsafemath_include:
+        rgsm_cflags.append(f"-I{args.rgsafemath_include}")
+    if args.rgsafemath_lib:
+        lib_path = Path(args.rgsafemath_lib).resolve()
+        rgsm_ldflags.extend([str(lib_path), f"-Wl,-rpath,{lib_path.parent}"])
+    elif not rgsm_cflags:
+        rgsm_cflags.extend(
+            subprocess.check_output(
+                ["pkg-config", "--cflags", "rgsafemath"], text=True
+            ).split()
+        )
+        rgsm_ldflags.extend(
+            subprocess.check_output(
+                ["pkg-config", "--libs", "rgsafemath"], text=True
+            ).split()
+        )
     vendor = args.vendor.resolve()
     build = args.build_directory.resolve()
     build.mkdir(parents=True, exist_ok=True)
@@ -156,7 +185,7 @@ def main() -> int:
     subprocess.run(state_command, check=True)
     kink_object = build / "kink.o"
     kink_command = [
-        "cc", "-c", "-fPIC", str(source_root / "kink.c"),
+        "cc", "-c", "-fPIC", *rgsm_cflags, str(source_root / "kink.c"),
         "-o", str(kink_object),
     ]
     subprocess.run(kink_command, check=True)
@@ -204,6 +233,7 @@ def main() -> int:
                 "state_object": str(state_object),
                 "kink_object": str(kink_object),
                 "data_stub_object": str(data_stub_object),
+                "rgsafemath_ldflags": rgsm_ldflags,
             }
         )
 

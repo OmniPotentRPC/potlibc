@@ -116,6 +116,42 @@ module jet3_mod
       import c_double, c_int
       real(c_double), value :: cosine, rest, factor
     end function
+    pure real(c_double) function rgsafemath_exp_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_sin_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_sinh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cosh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tanh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_acos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_atan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
   end interface
   interface atan
     module procedure jet3_atan
@@ -462,7 +498,7 @@ contains
     type(jet3), intent(in) :: a
     type(jet3) :: c
     call tally()
-    c%re = exp(a%re)
+    c%re = rgsafemath_exp_certified(a%re)
     c%d1 = c%re * a%d1
     c%d2 = c%re * (a%d1 * a%d1 + a%d2)
     c%d3 = c%re * (a%d1 * (a%d1 * a%d1 + a%d2) + 2d0 * a%d1 * a%d2 + a%d3)
@@ -485,8 +521,8 @@ contains
     type(jet3) :: c
     real(c_double) :: s, co
     call tally()
-    s = sin(a%re)
-    co = cos(a%re)
+    s = rgsafemath_sin_certified(a%re)
+    co = rgsafemath_cos_certified(a%re)
     c%re = s
     c%d1 = co * a%d1
     c%d2 = co * a%d2 - s * a%d1 * a%d1
@@ -498,8 +534,8 @@ contains
     type(jet3) :: c
     real(c_double) :: s, co
     call tally()
-    s = sin(a%re)
-    co = cos(a%re)
+    s = rgsafemath_sin_certified(a%re)
+    co = rgsafemath_cos_certified(a%re)
     c%re = co
     c%d1 = -s * a%d1
     c%d2 = -co * a%d1 * a%d1 - s * a%d2
@@ -511,8 +547,8 @@ contains
     type(jet3) :: c
     real(c_double) :: co, sec2, t
     call tally()
-    t = tan(a%re)
-    co = cos(a%re)
+    t = rgsafemath_tan_certified(a%re)
+    co = rgsafemath_cos_certified(a%re)
     sec2 = 1d0 / (co * co)
     c%re = t
     c%d1 = a%d1 / (co * co)
@@ -525,7 +561,7 @@ contains
     type(jet3) :: c
     real(c_double) :: t, u
     call tally()
-    t = tanh(a%re)
+    t = rgsafemath_tanh_certified(a%re)
     u = 1d0 - t * t
     c%re = t
     if (u == 0d0) then
@@ -543,8 +579,8 @@ contains
     type(jet3) :: c
     real(c_double) :: ch, sh
     call tally()
-    ch = cosh(a%re)
-    sh = sinh(a%re)
+    ch = rgsafemath_cosh_certified(a%re)
+    sh = rgsafemath_sinh_certified(a%re)
     c%re = ch
     c%d1 = sh * a%d1
     c%d2 = ch * a%d1 * a%d1 + sh * a%d2
@@ -558,7 +594,7 @@ contains
     call tally()
     s = sqrt(1d0 - a%re * a%re)
     inv = -1d0 / s
-    c%re = acos(a%re)
+    c%re = rgsafemath_acos_certified(a%re)
     c%d1 = -a%d1 / sqrt(1d0 - a%re * a%re)
     c%d2 = inv * a%d2 + inv * inv * inv * a%re * a%d1 * a%d1
     c%d3 = inv * a%d3 + 3d0 * inv * inv * inv * a%re * a%d1 * a%d2 &
@@ -589,7 +625,7 @@ contains
       c = jet3_acos(cosine)
       return
     end if
-    c = jet3(acos(max(-1d0, min(1d0, cosine%re))), 0d0, 0d0, 0d0)
+    c = jet3(rgsafemath_acos_certified(max(-1d0, min(1d0, cosine%re))), 0d0, 0d0, 0d0)
     if (kind == 2_c_int) then
       c%d1 = ieee_value(0d0, ieee_quiet_nan)
       c%d2 = c%d1
@@ -681,7 +717,7 @@ contains
     call tally()
     den = 1d0 + a%re * a%re
     den2 = den * den
-    c%re = atan(a%re)
+    c%re = rgsafemath_atan_certified(a%re)
     c%d1 = a%d1 / (1d0 + a%re * a%re)
     c%d2 = a%d2 / den - 2d0 * a%re * a%d1 * a%d1 / den2
     c%d3 = a%d3 / den - 6d0 * a%re * a%d1 * a%d2 / den2 &
