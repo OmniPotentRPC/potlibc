@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://potlibc.rgoswami.me/sitemap.xml

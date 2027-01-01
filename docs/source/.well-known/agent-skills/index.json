@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "potlibc",
+      "type": "skill-md",
+      "description": "Stable C ABI documentation for evaluating the 387 potential energy surface versions in the PotLib 2023 catalog.",
+      "url": "https://potlibc.rgoswami.me/.well-known/agent-skills/potlibc/SKILL.md",
+      "digest": "sha256:1422c4863c441a932ab93c3e85511d05d0c709c791fd3f5a1cdf726fe189d8ba"
+    }
+  ]
+}
