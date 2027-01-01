@@ -35,8 +35,8 @@ static const double reference_force[18] = {
     -0x1.8f9e358890dfcp-14, 0x1.4e114dfa1455fp-16,
 };
 static const double reference_hvp[18] = {
-    -0x1.7ddbef4065ddcp-11, 0x1.997d00896570cp-6,
-    0x1.95c8d5837a79cp-9, 0x1.1e7f15301e18dp-4,
+    -0x1.7ddbef4065de2p-11, 0x1.997d00896570cp-6,
+    0x1.95c8d5837a799p-9, 0x1.1e7f15301e18dp-4,
     -0x1.9c2884f59d46fp-4, 0x1.67ba3cb02433dp-5,
     -0x1.8c6d9a9cfce27p-10, 0x1.b8cfc35517323p-6,
     -0x1.86658c96a6ee4p-6, -0x1.bdfab35359e1ap-6,

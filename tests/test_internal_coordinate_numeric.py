@@ -81,6 +81,42 @@ def _distance(a: tuple[float, float, float], b: tuple[float, float, float]) -> f
     return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
 
 
+def _rgsafemath_flags() -> tuple[list[str], list[str]]:
+    cflags: list[str] = []
+    ldflags: list[str] = []
+    inc = os.environ.get("POTLIBC_RGSM_INCLUDE")
+    if not inc:
+        subproj_inc = ROOT / "subprojects" / "rgsafemath" / "include"
+        if subproj_inc.is_dir():
+            inc = str(subproj_inc)
+    if inc:
+        cflags.append(f"-I{inc}")
+    lib = os.environ.get("POTLIBC_MATH_LIB")
+    if lib:
+        lib_path = Path(lib).resolve()
+        ldflags.extend([str(lib_path), f"-Wl,-rpath,{lib_path.parent}"])
+    else:
+        build_root = Path(
+            os.environ.get("POTLIBC_PLUGIN_DIR", str(ROOT / "build"))
+        ).resolve()
+        candidates = sorted(build_root.glob("libpotlib_rgsafemath.so*"))
+        if candidates:
+            lib_path = candidates[0].resolve()
+            ldflags.extend([str(lib_path), f"-Wl,-rpath,{lib_path.parent}"])
+        else:
+            cflags.extend(
+                subprocess.check_output(
+                    ["pkg-config", "--cflags", "rgsafemath"], text=True
+                ).split()
+            )
+            ldflags.extend(
+                subprocess.check_output(
+                    ["pkg-config", "--libs", "rgsafemath"], text=True
+                ).split()
+            )
+    return cflags, ldflags
+
+
 def _fortran_reference(
     surface_id: str,
     distances: tuple[float, float, float],
@@ -166,17 +202,20 @@ def _fortran_reference(
         ):
             path.write_text(text, encoding="utf-8")
         dual2 = ROOT / "src" / "dual2_mod.f90"
+        rgsm_cflags, rgsm_ldflags = _rgsafemath_flags()
         compile_run = subprocess.run(
             [
                 "gfortran",
                 "-ffree-line-length-none",
                 f"-J{work}",
+                *rgsm_cflags,
                 str(dual2.with_name("kink.c")),
                 str(dual2.with_name("plugin_state.c")),
                 str(dual2),
                 str(utility),
                 str(surface),
                 str(driver),
+                *rgsm_ldflags,
                 "-llapack",
                 "-lblas",
                 "-o",

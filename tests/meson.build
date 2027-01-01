@@ -4,6 +4,8 @@
 threads = dependency('threads')
 test_env = environment()
 test_env.set('POTLIBC_PLUGIN_DIR', meson.current_build_dir() / '..')
+test_env.set('POTLIBC_MATH_LIB', potlib_rgsafemath.full_path())
+test_env.set('POTLIBC_RGSM_INCLUDE', rgsafemath_inc_dir)
 test_env.set(
   'TSAN_OPTIONS',
   'suppressions=' + (meson.current_source_dir() / 'tsan.supp'),
@@ -13,7 +15,7 @@ dual_edge_test = executable(
   'test-dual2',
   ['test_dual2.f90', '../src/dual2_mod.f90', '../src/kink.c',
    '../src/plugin_state.c'],
-  dependencies: lapack,
+  dependencies: [lapack, potlibc_math_dep],
 )
 test('dual intrinsic edge cases', dual_edge_test)
 
@@ -48,6 +50,7 @@ jet3_powers_test = executable(
   'test-jet3-powers',
   ['test_jet3_powers.f90', '../src/jet3_mod.f90', '../src/kink.c',
    '../src/plugin_state.c'],
+  dependencies: [potlibc_math_dep],
 )
 test('jet3 integer powers at zero', jet3_powers_test)
 
@@ -171,6 +174,7 @@ test(
   python,
   args: [files('test_internal_coordinate_numeric.py')],
   env: test_env,
+  depends: [potlibc, potlib_rgsafemath],
 )
 
 test(
@@ -388,6 +392,8 @@ test(
   'first-order arithmetic',
   python,
   args: [files('test_first_order_arithmetic.py')],
+  env: test_env,
+  depends: potlib_rgsafemath,
   timeout: 120,
 )
 
@@ -427,7 +433,7 @@ if cc.has_argument('-fsanitize=thread') and cc.has_link_argument('-fsanitize=thr
       '-DPOTLIBC_PLUGIN_DIR="@0@"'.format(meson.current_build_dir() / '..'),
     ],
     link_args: ['-fsanitize=thread'],
-    dependencies: [threads, dl, libm],
+    dependencies: [threads, dl, libm, potlibc_math_dep],
   )
   run_target(
     'test-tsan',

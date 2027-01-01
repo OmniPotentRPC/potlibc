@@ -5,6 +5,19 @@
 All notable changes to potlibc are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2027-01-01
+
+### Added
+
+- Shared `libpotlib_rgsafemath` bridge built against `rgsafemath` 0.28.1 so `libpotlibc` and all 387 surface plugins share one certified math runtime without snapshotting runtime state per handle.
+- Documentation site discovery endpoints under `.well-known/security.txt`, `.well-known/agent-skills/`, and `robots.txt` directives.
+
+### Changed
+
+- First-order dual, second-order dual, third-order jet, collinear-angle, aligned-frame, and kink routines evaluate elementary functions and dot products through `rgsafemath` 0.28.1 for reproducible results across hosts and compilers.
+- Refreshed `ch52008` bit goldens for the two Hessian-vector product entries (up to 6 units in the last place) and five displaced jet entries (up to 3 units in the last place) shifted by certified rounding. Energies and forces keep identical bits.
+- Documentation pages drop external webfont stylesheets in favor of local system fonts.
+
 ## [0.3.0] - 2026-12-26
 
 **Read this first if you used 0.2.2.** Many surfaces return other numbers now.

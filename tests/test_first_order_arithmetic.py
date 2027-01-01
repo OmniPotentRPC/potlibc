@@ -11,6 +11,7 @@ value and slope has to be the same number.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -123,16 +124,53 @@ def _program(
     return "\n".join(lines) + "\n" + _JUMP
 
 
+def _rgsafemath_flags() -> tuple[list[str], list[str]]:
+    cflags: list[str] = []
+    ldflags: list[str] = []
+    inc = os.environ.get("POTLIBC_RGSM_INCLUDE")
+    if not inc:
+        subproj_inc = ROOT / "subprojects" / "rgsafemath" / "include"
+        if subproj_inc.is_dir():
+            inc = str(subproj_inc)
+    if inc:
+        cflags.append(f"-I{inc}")
+    lib = os.environ.get("POTLIBC_MATH_LIB")
+    if lib:
+        lib_path = Path(lib).resolve()
+        ldflags.extend([str(lib_path), f"-Wl,-rpath,{lib_path.parent}"])
+    else:
+        build_root = Path(
+            os.environ.get("POTLIBC_PLUGIN_DIR", str(ROOT / "build"))
+        ).resolve()
+        candidates = sorted(build_root.glob("libpotlib_rgsafemath.so*"))
+        if candidates:
+            lib_path = candidates[0].resolve()
+            ldflags.extend([str(lib_path), f"-Wl,-rpath,{lib_path.parent}"])
+        else:
+            cflags.extend(
+                subprocess.check_output(
+                    ["pkg-config", "--cflags", "rgsafemath"], text=True
+                ).split()
+            )
+            ldflags.extend(
+                subprocess.check_output(
+                    ["pkg-config", "--libs", "rgsafemath"], text=True
+                ).split()
+            )
+    return cflags, ldflags
+
+
 def _table(directory: Path, name: str, module: str, program: str) -> list[list[str]]:
     build = directory / name
     build.mkdir()
     (build / "module.f90").write_text(module)
     (build / "program.f90").write_text(program)
+    cflags, ldflags = _rgsafemath_flags()
     subprocess.run(
         [
-            "gfortran", "-O0", "-ffree-line-length-none", "module.f90",
-            "program.f90", str(ROOT / "src" / "kink.c"), "-llapack", "-o",
-            "compare",
+            "gfortran", "-O0", "-ffree-line-length-none", *cflags,
+            "module.f90", "program.f90", str(ROOT / "src" / "kink.c"),
+            *ldflags, "-llapack", "-o", "compare",
         ],
         cwd=build, check=True,
     )
