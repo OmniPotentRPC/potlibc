@@ -1,0 +1,16 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:security@turtletech.us
+Expires: 2027-12-31T23:59:59Z
+Encryption: openpgp4fpr:74B1F67D8E43A94A755407689CCCE36402CB49A6
+Preferred-Languages: en
+Canonical: https://potlibc.rgoswami.me/.well-known/security.txt
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTLWnIjE7Jxfx+YNxaG0nKo6W94UwUCazdBegAKCRCG0nKo6W94
+U6j6AP0XrapoAKiE91Aa6j1bb6TAea8uew2hctZqJyEw0juY6QD/eeUsauLQ/6+B
+gxBI3TepcgBOkihJZaYarsD77fRHdws=
+=ls3D
+-----END PGP SIGNATURE-----
