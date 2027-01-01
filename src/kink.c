@@ -22,6 +22,8 @@
  * A surface that picks an atom by its distance has one branch for each choice.
  * Where two choices tie, the branches meet in a jump, in a kink, or smoothly.
  */
+#include <rgsafemath.h>
+
 #include <float.h>
 #include <math.h>
 #include <stdbool.h>
@@ -93,7 +95,7 @@ int potlibc_kink_kind(double cosine, double rest, double factor)
         return FLAT;
     }
     return kind_of_slope(factor *
-                         ((cosine > 0.0 ? 0.0 : acos(-1.0)) - rest));
+                         ((cosine > 0.0 ? 0.0 : rgsafemath_acos_certified(-1.0)) - rest));
 }
 
 /* The same for the angle whose cosine is -fabs(`cosine`), at 90 degrees. FLAT
@@ -103,18 +105,18 @@ int potlibc_fold_kind(double cosine, double rest, double factor)
     if (!(fabs(cosine) <= FOLD_WIDTH)) {
         return NO_KINK;
     }
-    double slope = factor * (acos(0.0) - rest);
+    double slope = factor * (rgsafemath_acos_certified(0.0) - rest);
     return fabs(slope) <= SAME_BRANCH ? FLAT : kind_of_slope(slope);
 }
 
 static double length(const double v[3])
 {
-    return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    return rgsafemath_blue_norm2(v, 3);
 }
 
 static double dot(const double a[3], const double b[3])
 {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    return rgsafemath_dot2(a, b, 3);
 }
 
 static void cross(const double a[3], const double b[3], double product[3])

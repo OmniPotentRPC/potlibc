@@ -14,6 +14,8 @@
  */
 #include "aligned.h"
 
+#include <rgsafemath.h>
+
 #include <float.h>
 #include <math.h>
 #include <string.h>
@@ -57,11 +59,7 @@ typedef struct slope {
 
 static double dot(const double *left, const double *right, size_t size)
 {
-    double sum = 0.0;
-    for (size_t i = 0; i < size; ++i) {
-        sum += left[i] * right[i];
-    }
-    return sum;
+    return rgsafemath_dot2(left, right, size);
 }
 
 static void subtract(double *result, const double *x, size_t i, size_t j)
@@ -73,14 +71,12 @@ static void subtract(double *result, const double *x, size_t i, size_t j)
 
 static double cross(double *result, const double *left, const double *right)
 {
-    double square = 0.0;
     for (size_t k = 0; k < 3; ++k) {
         const size_t n = (k + 1) % 3;
         const size_t o = (k + 2) % 3;
         result[k] = left[n] * right[o] - left[o] * right[n];
-        square += result[k] * result[k];
     }
-    return sqrt(square);
+    return rgsafemath_blue_norm2(result, 3);
 }
 
 static void add_shape(potlibc_alignment *shape, double offset, double length)
@@ -96,9 +92,9 @@ potlibc_alignment potlibc_find_alignment(const double *x, size_t atoms)
     for (size_t i = 0; i < atoms; ++i) {
         for (size_t j = i + 1; j < atoms; ++j) {
             double first[3];
-            double size;
+            double first_len;
             subtract(first, x, j, i);
-            size = dot(first, first, 3);
+            first_len = rgsafemath_blue_norm2(first, 3);
             for (size_t k = j + 1; k < atoms; ++k) {
                 double second[3];
                 double third[3];
@@ -108,8 +104,8 @@ potlibc_alignment potlibc_find_alignment(const double *x, size_t atoms)
                 subtract(second, x, k, i);
                 subtract(third, x, k, j);
                 area = cross(normal, first, second);
-                length = sqrt(fmax(size, fmax(dot(second, second, 3),
-                                              dot(third, third, 3))));
+                length = fmax(first_len, fmax(rgsafemath_blue_norm2(second, 3),
+                                              rgsafemath_blue_norm2(third, 3)));
                 if (area <= NEAR_LINE * length * length) {
                     add_shape(&shape, area / length, length);
                     continue;

@@ -2,7 +2,7 @@
 ! SPDX-License-Identifier: BSD-3-Clause
 ! Two-direction forward-mode arithmetic with the mixed epsilon_a*epsilon_b term.
 module dual2_mod
-  use iso_c_binding, only: c_double, c_int
+  use iso_c_binding, only: c_double, c_int, c_size_t
   use ieee_arithmetic, only: ieee_quiet_nan, ieee_value
   implicit none
 
@@ -176,6 +176,80 @@ module dual2_mod
     pure integer(c_int) function potlibc_choice_kind(step, slope) bind(c)
       import c_double, c_int
       real(c_double), value :: step, slope
+    end function
+    pure real(c_double) function rgsafemath_dot2(x, y, n) bind(c)
+      import c_double, c_size_t
+      real(c_double), intent(in) :: x(*), y(*)
+      integer(c_size_t), value :: n
+    end function
+    pure real(c_double) function rgsafemath_blue_norm2(x, n) bind(c)
+      import c_double, c_size_t
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: n
+    end function
+    pure real(c_double) function rgsafemath_exp_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_ln_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_log10_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_pow_certified(x, y) bind(c)
+      import c_double
+      real(c_double), value :: x, y
+    end function
+    pure real(c_double) function rgsafemath_sin_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_sinh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_cosh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_tanh_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_asin_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_acos_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_atan_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_atan2_certified(y, x) bind(c)
+      import c_double
+      real(c_double), value :: y, x
+    end function
+    pure real(c_double) function rgsafemath_erf_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
+    end function
+    pure real(c_double) function rgsafemath_erfc_certified(x) bind(c)
+      import c_double
+      real(c_double), value :: x
     end function
   end interface
   interface asin
@@ -616,8 +690,9 @@ contains
       ! same choice that sqrt_d makes.
       z = constant_d(0.0_c_double)
     else
-      z = unary_d(x, x%re**n, n*x%re**(n-1.0_c_double), &
-                  n*(n-1.0_c_double)*x%re**(n-2.0_c_double))
+      z = unary_d(x, rgsafemath_pow_certified(x%re, n), &
+                  n*rgsafemath_pow_certified(x%re, n-1.0_c_double), &
+                  n*(n-1.0_c_double)*rgsafemath_pow_certified(x%re, n-2.0_c_double))
     end if
   end function
 
@@ -643,7 +718,8 @@ contains
     type(dual2), intent(in) :: y
     type(dual2) :: z
     real(c_double) :: value, lx
-    value = x**y%re; lx = log(x)
+    value = rgsafemath_pow_certified(x, y%re)
+    lx = rgsafemath_ln_certified(x)
     z = unary_d(y, value, value*lx, value*lx*lx)
   end function
 
@@ -675,7 +751,7 @@ contains
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: value
-    value = exp(x%re)
+    value = rgsafemath_exp_certified(x%re)
     if (is_constant(x)) then
       z = constant_d(value)
     else
@@ -689,7 +765,7 @@ contains
   elemental function log_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    z = unary_d(x, log(x%re), 1.0_c_double/x%re, -1.0_c_double/x%re**2)
+    z = unary_d(x, rgsafemath_ln_certified(x%re), 1.0_c_double/x%re, -1.0_c_double/x%re**2)
     z%a = x%a/x%re
     z%b = x%b/x%re
   end function
@@ -698,7 +774,7 @@ contains
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double), parameter :: ln10 = log(10.0_c_double)
-    z = unary_d(x, log10(x%re), 1.0_c_double/(x%re*ln10), -1.0_c_double/(x%re**2*ln10))
+    z = unary_d(x, rgsafemath_log10_certified(x%re), 1.0_c_double/(x%re*ln10), -1.0_c_double/(x%re**2*ln10))
   end function
 
   elemental function abs_d(x) result(z)
@@ -730,7 +806,7 @@ contains
     type(dual2), intent(in) :: x, y
     type(dual2) :: z
     z = 0.5_c_double*(abs_d(x) + abs_d(y))
-    if (max(abs(sin(x%re)), abs(sin(y%re))) < 1.0e-8_c_double) then
+    if (max(abs(rgsafemath_sin_certified(x%re)), abs(rgsafemath_sin_certified(y%re))) < 1.0e-8_c_double) then
       z%a = 0.5_c_double*(x%a - y%a)
       z%b = 0.5_c_double*(x%b - y%b)
       z%ab = 0.5_c_double*(x%ab - y%ab)
@@ -740,30 +816,38 @@ contains
   elemental function sin_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    z = unary_d(x, sin(x%re), cos(x%re), -sin(x%re))
+    real(c_double) :: s, co
+    s = rgsafemath_sin_certified(x%re)
+    co = rgsafemath_cos_certified(x%re)
+    z = unary_d(x, s, co, -s)
   end function
 
   elemental function cos_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    z = unary_d(x, cos(x%re), -sin(x%re), -cos(x%re))
+    real(c_double) :: s, co
+    s = rgsafemath_sin_certified(x%re)
+    co = rgsafemath_cos_certified(x%re)
+    z = unary_d(x, co, -s, -co)
   end function
 
   elemental function tan_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    real(c_double) :: value, sec2
-    value = tan(x%re); sec2 = 1.0_c_double/cos(x%re)**2
+    real(c_double) :: value, co, sec2
+    value = rgsafemath_tan_certified(x%re)
+    co = rgsafemath_cos_certified(x%re)
+    sec2 = 1.0_c_double/(co*co)
     z = unary_d(x, value, sec2, 2.0_c_double*value*sec2)
-    z%a = x%a/(cos(x%re)**2)
-    z%b = x%b/(cos(x%re)**2)
+    z%a = x%a/(co*co)
+    z%b = x%b/(co*co)
   end function
 
   elemental function tanh_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: value, first
-    value = tanh(x%re); first = 1.0_c_double-value**2
+    value = rgsafemath_tanh_certified(x%re); first = 1.0_c_double-value**2
     if (first == 0.0_c_double) then
       ! The argument may have overflowed, which leaves its derivatives
       ! infinite or undefined where tanh itself is flat.
@@ -776,13 +860,19 @@ contains
   elemental function sinh_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    z = unary_d(x, sinh(x%re), cosh(x%re), sinh(x%re))
+    real(c_double) :: sh, ch
+    sh = rgsafemath_sinh_certified(x%re)
+    ch = rgsafemath_cosh_certified(x%re)
+    z = unary_d(x, sh, ch, sh)
   end function
 
   elemental function cosh_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
-    z = unary_d(x, cosh(x%re), sinh(x%re), cosh(x%re))
+    real(c_double) :: sh, ch
+    sh = rgsafemath_sinh_certified(x%re)
+    ch = rgsafemath_cosh_certified(x%re)
+    z = unary_d(x, ch, sh, ch)
   end function
 
   ! Rounding can take the cosine of atoms in line past 1 or -1, where the
@@ -812,11 +902,11 @@ contains
     real(c_double) :: den, cosine
     cosine = rounded_cosine(x%re)
     if (no_slope(x, cosine)) then
-      z = constant_d(acos(cosine))
+      z = constant_d(rgsafemath_acos_certified(cosine))
       return
     end if
     den = sqrt(1.0_c_double-cosine**2)
-    z = unary_d(x, acos(cosine), -1.0_c_double/den, -cosine/den**3)
+    z = unary_d(x, rgsafemath_acos_certified(cosine), -1.0_c_double/den, -cosine/den**3)
     z%a = -x%a/den
     z%b = -x%b/den
     if (x%a == 0d0) z%a = 0d0
@@ -869,7 +959,7 @@ contains
       z = acos_d(cosine)
       return
     end if
-    z = constant_d(acos(max(-1.0_c_double, min(1.0_c_double, cosine%re))))
+    z = constant_d(rgsafemath_acos_certified(max(-1.0_c_double, min(1.0_c_double, cosine%re))))
     if (kind == 2_c_int) then
       z%a = ieee_value(0.0_c_double, ieee_quiet_nan)
       z%b = z%a
@@ -1023,10 +1113,13 @@ contains
   ! 3, so a step along any plane through the line is found.
   pure function way_off_line(atom) result(step)
     integer, intent(in) :: atom
-    real(c_double) :: step(3)
-    step = cos([1.3_c_double, 2.7_c_double, 4.1_c_double]*atom + &
+    real(c_double) :: step(3), arg(3)
+    arg = [1.3_c_double, 2.7_c_double, 4.1_c_double]*atom + &
       [2.1_c_double, 0.9_c_double, 3.3_c_double]*(line_way/2) + &
-      [0.0_c_double, 1.0_c_double, 2.0_c_double])
+      [0.0_c_double, 1.0_c_double, 2.0_c_double]
+    step = [rgsafemath_cos_certified(arg(1)), &
+      rgsafemath_cos_certified(arg(2)), &
+      rgsafemath_cos_certified(arg(3))]
     if (mod(line_way, 2) == 1) step = -step
   end function
 
@@ -1044,7 +1137,10 @@ contains
 
   pure real(c_double) function sine_r(a, b)
     real(c_double), intent(in) :: a(3), b(3)
-    sine_r = norm2(cross_r(a, b))/(norm2(a)*norm2(b))
+    real(c_double) :: c(3)
+    c = cross_r(a, b)
+    sine_r = rgsafemath_blue_norm2(c, 3_c_size_t) / &
+      (rgsafemath_blue_norm2(a, 3_c_size_t)*rgsafemath_blue_norm2(b, 3_c_size_t))
   end function
 
   ! Set `normal` to the unit vector along (first-center) x (last-center) and
@@ -1067,7 +1163,7 @@ contains
     middle = way_off_line(atoms(2))
     n = cross_r(a, way_off_line(atoms(3))-middle) + &
       cross_r(way_off_line(atoms(1))-middle, b)
-    normal = constant_d(n/norm2(n))
+    normal = constant_d(n/rgsafemath_blue_norm2(n, 3_c_size_t))
   end function
 
   ! Set `angle` to the torsion of four atoms and return true if three neighbors
@@ -1099,9 +1195,9 @@ contains
       x(7:9)%re-x(4:6)%re, x(10:12)%re-x(7:9)%re) /= 0_c_int
     if (.not. torsion_at_half_turn) return
     if (btest(turn_signs, half_turns)) then
-      angle%re = -acos(-1.0_c_double)
+      angle%re = -rgsafemath_acos_certified(-1.0_c_double)
     else
-      angle%re = acos(-1.0_c_double)
+      angle%re = rgsafemath_acos_certified(-1.0_c_double)
     end if
     half_turns = half_turns+1
   end function
@@ -1113,13 +1209,15 @@ contains
     type(dual2), intent(in) :: bond(3), axis(3)
     integer, intent(in) :: atoms(2)
     type(dual2), intent(inout) :: part(3)
-    real(c_double) :: step(3)
-    no_perpendicular_part = potlibc_in_line(bond%re, axis%re) /= 0_c_int
+    real(c_double) :: step(3), ax(3)
+    ax = axis%re
+    no_perpendicular_part = potlibc_in_line(bond%re, ax) /= 0_c_int
     if (.not. no_perpendicular_part) return
     line_ways = max(line_ways, 4)
     step = way_off_line(atoms(2))-way_off_line(atoms(1))
-    step = step-axis%re*dot_product(axis%re, step)/dot_product(axis%re, axis%re)
-    part = constant_d(step/norm2(step))
+    step = step-ax*rgsafemath_dot2(ax, step, 3_c_size_t)/ &
+      rgsafemath_dot2(ax, ax, 3_c_size_t)
+    part = constant_d(step/rgsafemath_blue_norm2(step, 3_c_size_t))
   end function
 
   ! Set `axis` to the direction with the same angle to all three bonds of the
@@ -1138,32 +1236,33 @@ contains
     trisector_at_line = .false.
     do i = 1, 3
       u(:, i) = x(3*i+1:3*i+3)%re-x(1:3)%re
-      length = norm2(u(:, i))
+      length = rgsafemath_blue_norm2(u(:, i), 3_c_size_t)
       u(:, i) = u(:, i)/length
       turn(:, i) = (way_off_line(i+1)-way_off_line(1))/length
-      turn(:, i) = turn(:, i)-u(:, i)*dot_product(u(:, i), turn(:, i))
+      turn(:, i) = turn(:, i)-u(:, i)*rgsafemath_dot2(u(:, i), turn(:, i), 3_c_size_t)
     end do
     do i = 1, 3
       j = mod(i, 3)+1
       k = mod(j, 3)+1
-      if (dot_product(u(:, i), u(:, j)) < 0.0_c_double) cycle
+      if (rgsafemath_dot2(u(:, i), u(:, j), 3_c_size_t) < 0.0_c_double) cycle
       trisector_at_line = potlibc_in_line(u(:, i), u(:, j)) /= 0_c_int
       if (.not. trisector_at_line) cycle
       line_ways = ways
-      if (dot_product(u(:, i), u(:, k)) > 0.0_c_double .and. &
+      if (rgsafemath_dot2(u(:, i), u(:, k), 3_c_size_t) > 0.0_c_double .and. &
           potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) then
         n = cross_r(turn(:, j)-turn(:, i), turn(:, k)-turn(:, i))
       else
-        side = u(:, k)-u(:, i)*dot_product(u(:, i), u(:, k))
+        side = u(:, k)-u(:, i)*rgsafemath_dot2(u(:, i), u(:, k), 3_c_size_t)
         ! With all atoms in line every plane is the same.
         if (potlibc_in_line(u(:, i), u(:, k)) /= 0_c_int) side = turn(:, j)-turn(:, i)
-        side = side/norm2(side)
+        side = side/rgsafemath_blue_norm2(side, 3_c_size_t)
         associate (angle => (2*line_way+0.25_c_double)*pi/ways)
-          n = cross_r(cos(angle)*side+sin(angle)*cross_r(u(:, i), side), &
+          n = cross_r(rgsafemath_cos_certified(angle)*side + &
+            rgsafemath_sin_certified(angle)*cross_r(u(:, i), side), &
             u(:, k)-u(:, i))
         end associate
       end if
-      axis = constant_d(n/norm2(n))
+      axis = constant_d(n/rgsafemath_blue_norm2(n, 3_c_size_t))
       return
     end do
   end function
@@ -1210,7 +1309,7 @@ contains
           +u*64/1001.0_c_double)))))
       return
     end if
-    bend = acos(-c)
+    bend = rgsafemath_acos_certified(-c)
     kind = potlibc_kink_kind(c, straight, f%re*g*h)
     if (kind == 0_c_int) then
       square = (1.0_c_double-c)*u
@@ -1260,11 +1359,11 @@ contains
     real(c_double) :: den, cosine
     cosine = rounded_cosine(x%re)
     if (no_slope(x, cosine)) then
-      z = constant_d(asin(cosine))
+      z = constant_d(rgsafemath_asin_certified(cosine))
       return
     end if
     den = sqrt(1.0_c_double-cosine**2)
-    z = unary_d(x, asin(cosine), 1.0_c_double/den, cosine/den**3)
+    z = unary_d(x, rgsafemath_asin_certified(cosine), 1.0_c_double/den, cosine/den**3)
     z%a = x%a/den
     z%b = x%b/den
     if (x%a == 0d0) z%a = 0d0
@@ -1276,7 +1375,7 @@ contains
     type(dual2) :: z
     real(c_double) :: den
     den = 1.0_c_double+x%re**2
-    z = unary_d(x, atan(x%re), 1.0_c_double/den, -2.0_c_double*x%re/den**2)
+    z = unary_d(x, rgsafemath_atan_certified(x%re), 1.0_c_double/den, -2.0_c_double*x%re/den**2)
     z%a = x%a/den
     z%b = x%b/den
   end function
@@ -1290,7 +1389,7 @@ contains
     fyy = -2.0_c_double*x%re*y%re/r4
     fyx = (y%re**2-x%re**2)/r4
     fxx = 2.0_c_double*x%re*y%re/r4
-    z%re = atan2(y%re, x%re)
+    z%re = rgsafemath_atan2_certified(y%re, x%re)
     z%a = fy*y%a + fx*x%a
     z%b = fy*y%b + fx*x%b
     z%ab = fy*y%ab + fx*x%ab + fyy*y%a*y%b + &
@@ -1329,16 +1428,16 @@ contains
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: first
-    first = 2.0_c_double/sqrt(acos(-1.0_c_double))*exp(-x%re**2)
-    z = unary_d(x, erf(x%re), first, -2.0_c_double*x%re*first)
+    first = 2.0_c_double/sqrt(rgsafemath_acos_certified(-1.0_c_double))*rgsafemath_exp_certified(-x%re**2)
+    z = unary_d(x, rgsafemath_erf_certified(x%re), first, -2.0_c_double*x%re*first)
   end function
 
   elemental function erfc_d(x) result(z)
     type(dual2), intent(in) :: x
     type(dual2) :: z
     real(c_double) :: first
-    first = -2.0_c_double/sqrt(acos(-1.0_c_double))*exp(-x%re**2)
-    z = unary_d(x, erfc(x%re), first, -2.0_c_double*x%re*first)
+    first = -2.0_c_double/sqrt(rgsafemath_acos_certified(-1.0_c_double))*rgsafemath_exp_certified(-x%re**2)
+    z = unary_d(x, rgsafemath_erfc_certified(x%re), first, -2.0_c_double*x%re*first)
   end function
 
   elemental function min_dd(x, y) result(z)
