@@ -17,7 +17,7 @@ dl = cc.find_library('dl')
 libm = cc.find_library('m', required: false)
 rgsafemath = dependency(
   'rgsafemath',
-  version: '>=0.25.0',
+  version: '>=0.28.1',
   fallback: ['rgsafemath', 'rgsafemath_dep'],
   default_options: [
     'build_tests=false',
