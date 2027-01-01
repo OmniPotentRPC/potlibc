@@ -132,7 +132,7 @@ static const double displaced_cubic[18] = {
     -0x1.3957a3abace6dp-3,    -0x1.cdd4c62a5d851p-5,
     -0x1.14a1f2d280ce1p-6,    0x1.35af043e96642p+0,
     -0x1.20128e8c5fe36p+0,    -0x1.b2cc83c64b8e7p-1,
-    -0x1.350542feb0d28p-4,    -0x1.49fb4b193f2e1p-5,
+    -0x1.350542feb0d29p-4,    -0x1.49fb4b193f2e1p-5,
     0x1.7361433aacbe1p-4,    -0x1.ea3a1d099d956p-1,
     0x1.28b813e2d135ap+0,    0x1.8b547b39bb36ep-1,
     -0x1.14db18db781d4p-4,    0x1.26bf1b2e0745p-6,
@@ -142,15 +142,15 @@ static const double displaced_cubic[18] = {
 static const double displaced_quartic[18] = {
     0x1.cfbfd1cace8c2p-5,    0x1.3ed13fe51f2a7p-2,
     0x1.baac4c75d109bp-2,    -0x1.8bb7d085dc47ap-1,
-    0x1.ef2c05d909bbap+1,    0x1.06a492ada3c94p+0,
+    0x1.ef2c05d909bb9p+1,    0x1.06a492ada3c94p+0,
     0x1.181300d0674ecp-4,    -0x1.23019c6c087bcp-3,
-    0x1.0a2f4bac4d6adp-4,    0x1.4507ff956abc4p-1,
+    0x1.0a2f4bac4d6aep-4,    0x1.4507ff956abc4p-1,
     -0x1.ea369bbacd5d7p+1,    -0x1.66ba7ad6e3b68p+0,
-    0x1.df13681415f31p-4,    -0x1.f669c85d6bb5ep-5,
+    0x1.df13681415f2fp-4,    -0x1.f669c85d6bb5bp-5,
     0x1.2212f492e45e8p-8,    -0x1.a987ca46582e6p-4,
     -0x1.2c5d132aa0d13p-3,    -0x1.02d1951c60838p-3,
 };
 static const long displaced_hvp_operations = 17172;
 static const double displaced_hvp_scale = 0x1.70b3c31a6ef4fp-2;
 static const long displaced_jet_operations = 17172;
-static const double displaced_jet_scale = 0x1.ef2c05d909bbap+1;
+static const double displaced_jet_scale = 0x1.ef2c05d909bb9p+1;
