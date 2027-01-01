@@ -6,7 +6,7 @@ from pathlib import Path
 project = "potlibc"
 author = "Rohit Goswami"
 copyright = "2026, Rohit Goswami"
-version = "0.3.0"
+version = "0.4.0"
 release = version
 
 extensions = [
